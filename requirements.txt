@@ -4,6 +4,6 @@ segno>=1.6
 gunicorn>=22.0
 psycopg[binary]>=3.1
 whitenoise>=6.6
-Pillow>=10.0
+Pillow>=10.3
 redis>=5.0
 sentry-sdk>=2.0

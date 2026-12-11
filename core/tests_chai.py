@@ -8,7 +8,7 @@ from . import counter
 from .chai import _mutual_preferences
 from .models import (Business, ChaiInviteSettings, ChaiMatch, ChaiRequest, ChaiRequestInvite,
                      ChaiReport, CoinAccount, CoinTransaction, CustomerProfile, Notification, PurchaseEntry,
-                     Subscription, User)
+                     ShopChaiSettings, Subscription, User)
 
 
 @override_settings(CHAI_INVITE_ENABLED=True)
@@ -47,7 +47,15 @@ class ChaiInviteTests(APITestCase):
             "note": "A short hello",
         }
 
+    def fund(self, user, coins=10):
+        # Creating a Chai Invite holds coins in escrow (default cost 10), so requesters need a balance.
+        profile, _ = CustomerProfile.objects.get_or_create(user=user, business=self.shop)
+        account, _ = CoinAccount.objects.get_or_create(profile=profile)
+        account.balance += coins
+        account.save(update_fields=["balance"])
+
     def create_request(self, user):
+        self.fund(user)
         self.client.force_authenticate(user)
         response = self.client.post("/api/chai/requests/", self.request_data(), format="json")
         self.assertEqual(response.status_code, 201, response.data)
@@ -66,6 +74,8 @@ class ChaiInviteTests(APITestCase):
     def test_profile_created_request_joins_shop_notifies_shop_and_reports_reward(self):
         requester, _ = self.make_customer("9100000015", join_shop=False)
         self.make_customer("9100000016")
+        # A customer with no shop profile has no coins there, so use a free invite to test the join flow.
+        ShopChaiSettings.objects.create(shop=self.shop, invite_cost_coins=0, approval_mode="auto", bonus_coins=25)
         self.client.force_authenticate(requester)
         response = self.client.post("/api/chai/requests/", self.request_data(), format="json")
         self.assertEqual(response.status_code, 201, response.data)
