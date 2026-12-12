@@ -1258,7 +1258,6 @@
     const hidden = S.role === 'customer' ? await api('me/shops/hidden/') : [];
     const old = inp({ type: 'password', autocomplete: 'current-password' }), nw = inp({ type: 'password', autocomplete: 'new-password' });
     const photo = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async e => { const f = e.target.files[0]; if (!f) return; e.target.value = ''; const fd = new FormData(); fd.append('profile_image', f); try { await api('me/profile-image/', 'PATCH', fd); toast(t('Photo updated')); FX.render(true); } catch (x) { toast(x.message, true); } } });
-    const designCard = me.is_superuser ? await designPicker() : null;
     const profilePanel = section('account-section--profile', 'Profile',
       h('div.account-identity', avatar(me.name, img), h('div.grow', h('b', me.name || t('Add your name')), h('div.muted.small', me.mobile)),
         h('button.btn.ghost.sm', { onclick: () => photo.click() }, t('Change photo')), photo),
@@ -1267,7 +1266,8 @@
         S.user = null;
         await FX.render(true);
         toast(t('Saved'));
-      }) }, t('Save name'))));
+      }) }, t('Save name'))),
+      pushToggleCard());
     const securityPanel = section('account-section--security', 'Sign-in & recovery',
       h('div.stack.s', h('h4', t('Password recovery')),
         h('p.small.muted', t('Add a verified email to receive password-reset codes when SMS is unavailable.')),
@@ -1290,13 +1290,6 @@
           old.value = nw.value = '';
           toast(t('Password changed.'));
         }) }, t('Update password'))));
-    const languagePanel = section('account-section--preferences', 'Preferences',
-      h('div.seg', ['en', 'hi'].map(l => h('button', {
-        'aria-selected': String(FX.lang === l),
-        onclick: () => { FX.setLang(l); FX.start(true); }
-      }, l === 'en' ? 'English' : 'हिन्दी'))));
-    languagePanel.append(pushToggleCard());
-    const preferencesPanel = designCard ? h('div.stack.account-settings-stack', languagePanel, designCard) : languagePanel;
     const privacyPanel = section('account-section--privacy', 'Privacy & data',
       hidden.length ? h('div.stack.s.account-hidden-shops', h('h4', t('Hidden shops')), hidden.map(s => h('div.li',
         h('span.grow', s.business__name),
@@ -1313,13 +1306,13 @@
           }
         } }, t('Delete my account'))),
       h('button.btn.ghost.account-signout', { onclick: FX.signOut }, t('Log out')));
-    const panels = { profile: profilePanel, security: securityPanel, preferences: preferencesPanel, privacy: privacyPanel };
+    const panels = { profile: profilePanel, security: securityPanel, privacy: privacyPanel };
     const tabs = [['profile', 'Profile']];
     if (chaiProfileSection) {
       tabs.push(['chai', 'Chai Invite']);
       panels.chai = chaiProfileSection;
     }
-    tabs.push(['security', 'Security'], ['preferences', 'Preferences'], ['privacy', 'Privacy']);
+    tabs.push(['security', 'Security'], ['privacy', 'Privacy']);
     let active = 'profile';
     const tabBar = h('div.seg.account-settings-tabs', { role: 'tablist', 'aria-label': t('Account sections') });
     const panel = h('div.account-settings-panel');
@@ -1335,7 +1328,7 @@
       h('span', '🍵'), h('span', t(me.chai_suspended ? 'Chai access paused' : 'Open Chai Invites')), h('span', '→')) : null;
     return h('div.stack.l.account-page',
       h('div.account-page-heading', h('div', h('h1', t('Account')),
-        h('p.small.muted', t('Manage your profile, sign-in, preferences and privacy.'))), chaiShortcut),
+        h('p.small.muted', t('Manage your profile, sign-in and privacy.'))), chaiShortcut),
       tabBar, panel);
   };
 
