@@ -65,3 +65,12 @@ trusted across builds.
 On an Android device, download the APK, allow installation from the browser or
 file manager when prompted, and install it. Do not send release keystore files
 or passwords through chat or commit them to the repository.
+
+
+## v1.1.0 additions
+- **Deep links:** `https://offlet.in/app...` and `https://offlet.in/b/...` links (shop QR codes, shared reward links) open in the app.
+  Only those two paths on our own host are accepted; anything else opens the home screen. Verification uses the same
+  `assetlinks.json` as the full-screen mode (set `ANDROID_TWA_SHA256_CERT_FINGERPRINTS`).
+- **Launcher shortcuts:** long-press the icon for Rewards, Scan and Offers.
+- Cloud backup/device transfer are excluded (the app stores nothing locally).
+- Web Push needs no native code: Chrome delivers it to the verified TWA once the server has VAPID keys.

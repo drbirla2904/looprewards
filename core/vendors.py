@@ -3,6 +3,8 @@ import re
 from datetime import datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from django.conf import settings
+from rest_framework.authtoken.models import Token
+from .security import weak_password
 from django.db import transaction
 from django.db.models import Count, Max, Q, Sum
 from django.http import HttpResponse
@@ -269,9 +271,14 @@ def change_password(request):
     if (not isinstance(old_password, str) or not request.user.check_password(old_password)
             or not isinstance(new_password, str) or len(new_password) < 6):
         raise ValidationError("Wrong old password or new password too short.")
+    weak = weak_password(new_password, request.user.username)
+    if weak:
+        raise ValidationError(weak)
     request.user.set_password(new_password)
     request.user.save()
-    return Response({"detail": "Changed."})
+    # Sign out every other device: replace the token, hand the new one to this device.
+    Token.objects.filter(user=request.user).delete()
+    return Response({"detail": "Changed.", "token": Token.objects.create(user=request.user).key})
 
 
 # ---------------------------------------------------------------- marketing kit

@@ -289,10 +289,12 @@ class ShopOfferTests(GrowthBase):
         self.addCleanup(media.cleanup)
         with override_settings(MEDIA_ROOT=media.name):
             self.as_owner()
+            image = BytesIO()
+            Image.new("RGB", (4, 4), "white").save(image, format="PNG")
             response = self.client.post(f"/api/b/{self.code}/offers/", {
                 "offer_type": "fixed_price",
                 "items": json.dumps([{"name": "Masala chai", "price": "40", "offer_price": "30"}]),
-                "image_0": SimpleUploadedFile("chai.png", b"image", content_type="image/png"),
+                "image_0": SimpleUploadedFile("chai.png", image.getvalue(), content_type="image/png"),
             }, format="multipart")
             self.assertEqual(response.status_code, 201, response.data)
             self.assertEqual(response.data["items"][0]["name"], "Masala chai")

@@ -54,7 +54,16 @@
     scan: '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16"/>',
     pie: '<path d="M12 3v9h9a9 9 0 1 1-9-9z"/>',
     palette: '<path d="M12 3a9 9 0 1 0 0 18h1.2a1.8 1.8 0 0 0 1.3-3.1 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.9-4-8.8-9-8.8z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="10" cy="6.8" r=".8"/><circle cx="14" cy="7" r=".8"/>',
-    out: '<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9"/>'
+    out: '<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9"/>',
+    ticket: '<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6.5v1.5M14 11v2M14 16v1.5"/>',
+    chai: '<path d="M4 9h12v4.5A5.5 5.5 0 0 1 10.5 19h-1A5.5 5.5 0 0 1 4 13.5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H15.5M8 3.5c-.8 1 .8 1.8 0 3M12 3.5c-.8 1 .8 1.8 0 3M3 21h14"/>',
+    qr: '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h3v3h-3zM20.5 14v.5M14 20.5h.5M17 20.5h3.5V17"/>',
+    share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.3 13.2 7.4 4.1M15.7 6.7l-7.4 4.1"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+    pin: '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+    arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'
   };
   const ico = n => { const s = h('span'); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; return s.firstChild; };
   FX.ico = ico;
@@ -160,7 +169,58 @@
   };
 
   /* ---------------- overlays ---------------- */
+  /* ---- phone notifications (Web Push): optional, only shown when the server has VAPID keys ---- */
+  const b64ToBytes = str => {
+    const raw = atob((str + '='.repeat((4 - str.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/'));
+    return Uint8Array.from(raw, c => c.charCodeAt(0));
+  };
+  FX.pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+  FX.pushState = async () => {
+    if (!FX.pushSupported()) return 'unsupported';
+    try {
+      const cfg = await api('push/config/');
+      if (!cfg.enabled) return 'unavailable';
+      if (Notification.permission === 'denied') return 'blocked';
+      const reg = await navigator.serviceWorker.ready;
+      return (await reg.pushManager.getSubscription()) ? 'on' : 'off';
+    } catch (e) { return 'unavailable'; }
+  };
+  FX.pushEnable = async () => {
+    const cfg = await api('push/config/');
+    if (!cfg.enabled) throw new Error(t('Phone notifications are not enabled on this server.'));
+    if (await Notification.requestPermission() !== 'granted') throw new Error(t('Notifications are blocked. Allow them in your browser settings.'));
+    const reg = await navigator.serviceWorker.ready;
+    const sub = (await reg.pushManager.getSubscription()) || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToBytes(cfg.public_key) });
+    await api('push/subscribe/', 'POST', sub.toJSON());
+  };
+  FX.pushDisable = async () => {
+    const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription();
+    if (sub) { try { await api('push/unsubscribe/', 'POST', { endpoint: sub.endpoint }); } catch (e) { /* ignore */ } await sub.unsubscribe(); }
+  };
+  function pushToggleCard() {
+    const box = h('label.check', { hidden: true }), input = h('input', { type: 'checkbox', 'aria-label': t('Notifications on this phone') });
+    const note = h('small.muted');
+    box.append(h('span', h('b', t('Notifications on this phone')), h('br'), note), input);
+    input.addEventListener('change', () => busy(input, async () => {
+      try {
+        if (input.checked) await FX.pushEnable(); else await FX.pushDisable();
+        toast(t(input.checked ? 'Notifications turned on.' : 'Notifications turned off.'));
+      } catch (e) { input.checked = !input.checked; toast(e.message, true); }
+    }));
+    FX.pushState().then(state => {
+      if (state === 'unsupported' || state === 'unavailable') return;
+      box.hidden = false; input.checked = state === 'on';
+      if (state === 'blocked') { input.disabled = true; note.textContent = t('Blocked in browser settings'); }
+      else note.textContent = t('Rewards, approvals and offers, even when the app is closed');
+    });
+    return box;
+  }
+  /* tiny vibration on supported phones (Android Chrome); skipped when the person asked for reduced motion */
+  FX.haptic = pattern => {
+    try { if (navigator.vibrate && !matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(pattern); } catch (e) { /* optional */ }
+  };
   function toast(msg, bad, action, kind) {
+    FX.haptic(bad ? [28, 40, 28] : 12);
     const marks = { coin: '🪙', scratch: '🎟️', reward: '🎁', booking: '📅', notification: '🔔' };
     const el = h('div.toast' + (bad ? '.bad' : ''), { role: bad ? 'alert' : 'status' },
       h('span.toast-mark' + (kind ? '.' + kind : ''), { 'aria-hidden': 'true' }, bad ? '!' : marks[kind] || '✓'),
@@ -328,8 +388,11 @@
       h('button.btn.block', { type: 'submit' }, t('Open shop')));
     const m = modal(t('Scan shop QR'), h('div.stack', camera, status, manual), { cls: 'scan-modal' });
     let stream = null, frame = 0, checking = false, stopped = false;
+    let wakeLock = null;
+    try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { wakeLock = l; if (stopped) l.release().catch(() => {}); }).catch(() => {}); } catch (e) { /* optional */ }
     function stopCamera() {
       stopped = true;
+      if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
       if (frame) cancelAnimationFrame(frame);
       if (stream) stream.getTracks().forEach(track => track.stop());
       video.srcObject = null;
@@ -371,6 +434,7 @@
                 status.textContent = t('That QR code is not a shop QR code. Keep scanning or enter the shop code.');
                 continue;
               }
+              FX.haptic(18);
               stopCamera();
               m.close();
               location.href = target;
@@ -583,7 +647,7 @@
   };
   /* icon tiles: [emoji, label, href | function, badge?] */
   FX.tiles = items => h('div.tiles', items.map(([em, label, go, badge]) => {
-    const inner = [h('span.ti', em, badge ? h('span.dot', badge) : null), h('span', t(label))];
+    const inner = [h('span.ti', ICONS[em] ? ico(em) : em, badge ? h('span.dot', badge) : null), h('span', t(label))];
     return typeof go === 'function' ? h('button.tile', { type: 'button', onclick: go }, ...inner) : h('a.tile', { href: go }, ...inner);
   }));
   const TEXT_SIZES = [
@@ -648,12 +712,12 @@
     staff: [['', 'Queue', 'check'], ['bookings', 'Bookings', 'cal'], ['counter', 'Counter code', 'scan'], ['account', 'Account', 'user']],
     vendor: [['', 'Dashboard', 'home'], ['kit', 'Marketing kit', 'mega'], ['statements', 'Earnings', 'card'], ['account', 'Account', 'user']],
     owner: [['', 'Today', 'home'], ['customers', 'Customers', 'users'], ['rewards', 'Rewards', 'gift'], ['campaigns', 'Offers', 'mega'],
-      ['bookings', 'Bookings', 'cal'], ['insights', 'Insights', 'chart'], ['qr', 'QR card', 'shop'], ['shop', 'Chai settings', 'chai'], ['account', 'Account', 'user'],
-      ['spin', 'Spin & Win', 'pie'], ['chai', 'Chai Invites', 'shop'], ['refer', 'Refer & Earn', 'gift'], ['billing', 'Billing', 'card']]
+      ['bookings', 'Bookings', 'cal'], ['insights', 'Insights', 'chart'], ['qr', 'QR card', 'qr'], ['shop', 'Chai settings', 'sliders'], ['account', 'Account', 'user'],
+      ['spin', 'Spin & Win', 'pie'], ['chai', 'Chai Invites', 'chai'], ['refer', 'Refer & Earn', 'share'], ['billing', 'Billing', 'card']]
   };
   function navItems() {
     let items = NAV[S.role] || [];
-    if (S.role === 'staff' && S.user && S.user.chai_enabled) items = [...items.slice(0, 2), ['chai', 'Chai Invites', 'shop'], ...items.slice(2)];
+    if (S.role === 'staff' && S.user && S.user.chai_enabled) items = [...items.slice(0, 2), ['chai', 'Chai Invites', 'chai'], ...items.slice(2)];
     if (S.role === 'owner' && S.biz && !S.biz.bookings_enabled) items = items.filter(i => i[0] !== 'bookings');
     if ((S.role === 'owner' || S.role === 'staff') && !(S.user && S.user.chai_enabled)) items = items.filter(i => i[0] !== 'chai');
     return items;
@@ -667,11 +731,44 @@
     const badge = (i[0] === '' && S.pending && (S.role === 'owner' || S.role === 'staff')) || (i[0] === 'rewards' && false) ? h('span.dot', S.pending) : null;
     return h('a.nav', { href: '#/' + i[0], 'aria-current': curPath() === i[0] ? 'page' : null, onclick: () => { const d = document.querySelector('dialog.more'); if (d) d.remove(); } }, ico(i[2]), t(i[1]), badge);
   }
+  /* Sidebar sections (wide screens). Routes not listed fall into the last section, in their NAV order. */
+  const NAV_GROUPS = {
+    owner: [['Overview', ['', 'insights']], ['Customers', ['customers', 'bookings', 'chai']],
+      ['Grow', ['rewards', 'campaigns', 'spin', 'refer']], ['Shop', ['qr', 'shop', 'billing', 'account']]]
+  };
+  function sideNav(items) {
+    const groups = NAV_GROUPS[S.role];
+    if (!groups) return items.map(i => navLink(i));
+    const out = [], used = new Set();
+    groups.forEach(([label, keys], gi) => {
+      const list = keys.map(k => items.find(i => i[0] === k)).filter(Boolean);
+      if (gi === groups.length - 1) list.push(...items.filter(i => !groups.some(g => g[1].includes(i[0]))));
+      if (!list.length) return;
+      out.push(h('div.nav-group', t(label)));
+      list.forEach(i => { used.add(i[0]); out.push(navLink(i)); });
+    });
+    return out;
+  }
+  function drawBadge() {
+    try {
+      if (!navigator.setAppBadge) return;
+      const n = (S.unread || 0) + (S.pending || 0);
+      (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
+    } catch (e) { /* optional */ }
+  }
   function drawNav() {
+    drawBadge();
     const items = navItems();
     const side = $('.side nav'), tabs = $('.tabs');
     if (!side) return;
-    side.replaceChildren(...items.filter(i => !(S.role === 'customer' && i[0] === 'scan')).map(i => navLink(i)));
+    side.replaceChildren(...sideNav(items.filter(i => !(S.role === 'customer' && i[0] === 'scan'))));
+    const title = $('#topTitle');
+    if (title) {
+      // Owners and staff see which shop they are working in; the page itself carries its own heading.
+      const shopName = (S.role === 'owner' || S.role === 'staff') && S.biz && !(S.role === 'owner' && S.shops.length > 1) ? S.biz.name : '';
+      const cur = items.find(i => i[0] === curPath());
+      title.textContent = shopName || (cur && cur[0] ? t(cur[1]) : '');
+    }
     const main = items.slice(0, items.length > 5 ? 4 : 5), rest = items.length > 5 ? items.slice(4) : [];
     tabs.replaceChildren(...main.map(i => navLink(i)));
     if (rest.length) tabs.appendChild(h('button.nav', { onclick: () => { const m = modal(t('More'), h('div.stack.s', rest.map(i => navLink(i)))); m.el.classList.add('more'); } }, ico('more'), t('More')));
@@ -683,6 +780,7 @@
       notificationButton.title = label;
     }
   }
+  const ROLE_LABEL = { owner: 'Shop owner', staff: 'Staff', customer: 'Customer', vendor: 'Partner' };
   function layout() {
     const root = $('#root');
     const shopSwitch = S.role === 'owner' && S.shops.length > 1 ? sel(S.shops.map(s => [s.shop_code, s.name]), S.biz && S.biz.shop_code, { 'aria-label': t('Switch shop'), onchange: e => { localStorage.fx_biz = e.target.value; S.biz = S.shops.find(s => s.shop_code === e.target.value); FX.render(); } }) : null;
@@ -691,9 +789,11 @@
       onclick: FX.openDesignSettings
     }, ico('palette')) : null;
     root.replaceChildren(h('div.app',
-      h('aside.side', h('a.logo', { href: '#/' }, h('img', { src: FX.designIcon(), alt: '' }), 'OFFLet'), h('nav', { style: 'display:grid;gap:2px' }), h('div.grow'),
-        h('button.nav', { onclick: FX.signOut }, ico('out'), t('Log out'))),
-      h('div', h('header.top', h('a.logo', { href: '#/' }, h('img', { src: FX.designIcon(), alt: '' }), 'OFFLet'), shopSwitch, h('div.grow'),
+      h('aside.side', h('a.logo', { href: '#/' }, h('img', { src: FX.designIcon(), alt: '' }), h('span', 'OFFLet')), h('nav.side-nav', { 'aria-label': t('Main') }), h('div.grow'),
+        S.user ? h('a.side-user', { href: '#/account' }, FX.avatar(S.user.name || S.user.mobile || '', S.user.profile_image_url),
+          h('span.grow', h('b', S.user.name || S.user.mobile || t('Account')), h('small', t(ROLE_LABEL[S.role] || '')))) : null,
+        h('button.nav.side-out', { onclick: FX.signOut }, ico('out'), t('Log out'))),
+      h('div.app-main', h('header.top', h('a.logo', { href: '#/' }, h('img', { src: FX.designIcon(), alt: '' }), h('span', 'OFFLet')), h('h2.top-title#topTitle'), shopSwitch, h('div.grow'),
         h('button.btn.ghost.sm', { onclick: () => { FX.setLang(FX.lang === 'hi' ? 'en' : 'hi'); FX.start(true); } }, FX.lang === 'hi' ? 'English' : 'हिन्दी'),
         designTool,
         h('button.iconbtn#textSize', {
@@ -979,6 +1079,7 @@
     try { if (S.token) await fetch('/api/auth/logout/', { method: 'POST', headers: { Authorization: 'Token ' + S.token } }); } catch (e) { /* ignore */ }
     localStorage.removeItem('t'); localStorage.removeItem('r');
     S.token = ''; S.role = ''; S.user = null; S.shops = []; S.biz = null;
+    try { if (navigator.clearAppBadge) navigator.clearAppBadge().catch(() => {}); } catch (e) { /* optional */ }
     location.href = location.pathname.startsWith('/b/') ? location.pathname : '/app/';
   };
   async function loadShops() {
@@ -1184,7 +1285,8 @@
       h('div.stack.s.account-password', h('h4', t('Change password')),
         field('Current password', old), field('New password', nw),
         h('button.btn.ghost', { onclick: e => busy(e.target, async () => {
-          await api('auth/change-password/', 'POST', { old: old.value, new: nw.value });
+          const changed = await api('auth/change-password/', 'POST', { old: old.value, new: nw.value });
+          if (changed && changed.token) { S.token = changed.token; localStorage.t = changed.token; }
           old.value = nw.value = '';
           toast(t('Password changed.'));
         }) }, t('Update password'))));
@@ -1193,6 +1295,7 @@
         'aria-selected': String(FX.lang === l),
         onclick: () => { FX.setLang(l); FX.start(true); }
       }, l === 'en' ? 'English' : 'हिन्दी'))));
+    languagePanel.append(pushToggleCard());
     const preferencesPanel = designCard ? h('div.stack.account-settings-stack', languagePanel, designCard) : languagePanel;
     const privacyPanel = section('account-section--privacy', 'Privacy & data',
       hidden.length ? h('div.stack.s.account-hidden-shops', h('h4', t('Hidden shops')), hidden.map(s => h('div.li',

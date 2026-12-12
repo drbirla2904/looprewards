@@ -3,6 +3,7 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils import timezone
 from .private_storage import PrivateMediaStorage
+from .security import safe_ext
 
 
 def new_shop_code():
@@ -15,32 +16,32 @@ def new_reward_code():
 
 def _bill_path(instance, filename):  # unguessable file names
     import os, uuid
-    return f"bills/{uuid.uuid4().hex}{os.path.splitext(filename)[1][:6]}"
+    return f"bills/{uuid.uuid4().hex}{safe_ext(filename)}"
 
 
 def _profile_image_path(instance, filename):
     import os, uuid
-    return f"profiles/{uuid.uuid4().hex}{os.path.splitext(filename)[1][:6]}"
+    return f"profiles/{uuid.uuid4().hex}{safe_ext(filename)}"
 
 
 def _payment_proof_path(instance, filename):
     import os, uuid
-    return f"payment-proofs/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+    return f"payment-proofs/{uuid.uuid4().hex}{safe_ext(filename)}"
 
 
 def _offer_image_path(instance, filename):
     import os, uuid
-    return f"offers/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+    return f"offers/{uuid.uuid4().hex}{safe_ext(filename)}"
 
 
 def _offer_media_path(instance, filename):
     import os, uuid
-    return f"offer-media/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+    return f"offer-media/{uuid.uuid4().hex}{safe_ext(filename)}"
 
 
 def _banner_image_path(instance, filename):
     import os, uuid
-    return f"banners/{uuid.uuid4().hex}{os.path.splitext(filename)[1].lower()}"
+    return f"banners/{uuid.uuid4().hex}{safe_ext(filename)}"
 
 
 class User(AbstractUser):  # username == mobile number
@@ -582,6 +583,16 @@ class Notification(models.Model):
     text = models.CharField(max_length=240)
     link = models.CharField(max_length=200, blank=True)  # in-app path opened when the notification is tapped
     read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+
+class PushSubscription(models.Model):
+    """A browser/phone that agreed to receive Web Push notifications for this user."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="push_subscriptions")
+    endpoint = models.TextField(unique=True)
+    p256dh = models.CharField(max_length=200)
+    auth = models.CharField(max_length=100)
+    user_agent = models.CharField(max_length=200, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
 

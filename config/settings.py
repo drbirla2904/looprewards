@@ -46,7 +46,8 @@ MIDDLEWARE = ["django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware", "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware", "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
-    "django.middleware.clickjacking.XFrameOptionsMiddleware", "core.middleware.ApiNoStoreMiddleware"]
+    "django.middleware.clickjacking.XFrameOptionsMiddleware", "core.middleware.ApiNoStoreMiddleware",
+    "core.middleware.SecurityHeadersMiddleware"]
 ROOT_URLCONF = "config.urls"
 WSGI_APPLICATION = "config.wsgi.application"
 TEMPLATES = [{"BACKEND": "django.template.backends.django.DjangoTemplates", "APP_DIRS": True,
@@ -71,11 +72,18 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = env("SECURE_SSL_REDIRECT", "1") == "1"
 X_FRAME_OPTIONS = "DENY"
 REST_FRAMEWORK = {
-    "DEFAULT_AUTHENTICATION_CLASSES": ["rest_framework.authentication.TokenAuthentication"],
+    "DEFAULT_AUTHENTICATION_CLASSES": ["core.auth.ExpiringTokenAuthentication"],
     "DEFAULT_PERMISSION_CLASSES": ["rest_framework.permissions.IsAuthenticated"],
     "DEFAULT_THROTTLE_CLASSES": ["rest_framework.throttling.AnonRateThrottle"],
     "DEFAULT_THROTTLE_RATES": {"anon": "60/min"},
 }
+
+TOKEN_TTL_DAYS = int(env("TOKEN_TTL_DAYS", "90"))  # sliding login lifetime; 0 = never expire
+
+# ---- Web push (optional). Generate keys once:  python manage.py generate_vapid_keys ----
+VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY", "")
+VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY", "")
+VAPID_SUBJECT = env("VAPID_SUBJECT", "") or "mailto:" + env("SUPPORT_EMAIL", "support@offlet.in")
 
 # ---- Billing ----
 TRIAL_DAYS, GRACE_DAYS = 14, 30
@@ -131,8 +139,13 @@ if env("REDIS_URL"):  # shared across workers; without it throttling is per-proc
     CACHES = {"default": {"BACKEND": "django.core.cache.backends.redis.RedisCache", "LOCATION": env("REDIS_URL")}}
 if not DEBUG:
     SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = env("HSTS_INCLUDE_SUBDOMAINS", "0") == "1"  # turn on only if every subdomain is HTTPS
+    SESSION_COOKIE_SAMESITE = CSRF_COOKIE_SAMESITE = "Lax"
+    SESSION_COOKIE_HTTPONLY = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
+FILE_UPLOAD_PERMISSIONS = 0o640
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # admin sessions: 14 days
 LOGGING = {"version": 1, "disable_existing_loggers": False,
            "handlers": {"console": {"class": "logging.StreamHandler"}},
            "root": {"handlers": ["console"], "level": env("LOG_LEVEL", "INFO")}}

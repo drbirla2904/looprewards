@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">OFFLet</string>
+    <string name="shortcut_rewards">Rewards</string>
+    <string name="shortcut_rewards_long">My rewards</string>
+    <string name="shortcut_scan">Scan</string>
+    <string name="shortcut_scan_long">Scan a shop QR</string>
+    <string name="shortcut_offers">Offers</string>
+    <string name="shortcut_offers_long">Local offers</string>
 </resources>

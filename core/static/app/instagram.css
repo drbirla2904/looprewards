@@ -1,0 +1,493 @@
+/* OFFLet — Instagram-style interface layer.
+   Loaded LAST (after app.css and brand.css). Pattern language: white canvas, hairline borders, flat surfaces,
+   icon-only bottom tabs on phones, a slim icon sidebar on desktop, story rings, feed posts, profile header,
+   explore grid. No build step; all rules sit on top of the existing markup. */
+
+:root:root[data-design]{
+  --ig-bg:#fff;--ig-sub:#fafafa;--ig-line:#dbdbdb;--ig-fill:#efefef;--ig-ink:#262626;--ig-mute:#737373;
+  --ig-blue:#0b78d8;--ig-blue-h:#0866b8;--ig-red:#ed4956;
+  --ig-story:conic-gradient(from 210deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75);
+  --bg:var(--ig-bg);--card:var(--ig-bg);--line:var(--ig-line);--ink:var(--ig-ink);--ink2:#404040;--mute:var(--ig-mute);
+  --brand:var(--ig-blue);--brand-d:#0a5fb0;--brand-s:#e8f3fd;
+  --ui-line:var(--ig-line);--ui-radius:8px;--ui-radius-s:8px;--ui-radius-l:12px;--ui-shadow:none;--ui-shadow-h:none;
+  --ui-ring:0 0 0 3px #0b78d833;
+  --ui-hero:var(--ig-blue);
+  --side:244px;--tabs:50px;
+}
+:root:root[data-design] body{
+  background:var(--ig-bg)!important;color:var(--ig-ink)!important;letter-spacing:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans Devanagari",Roboto,Helvetica,Arial,sans-serif!important;
+  font-feature-settings:normal;
+}
+h1,h2,h3,h4,.logo,.num,.kpi .v,.empty b,.role b{font-family:inherit!important;letter-spacing:0!important}
+h1{font-weight:600}h2,h3,h4{font-weight:600}
+a{color:#00376b}
+:focus-visible{outline:2px solid var(--ig-blue)!important;outline-offset:2px}
+
+/* ---------- surfaces: flat, hairline ---------- */
+.app-screen .card,.app-screen .kpi,.app-screen .task,.app-screen .plan,.app-screen .state-card,.app-screen .focus,
+.app-screen .approval-panel,.card{background:var(--ig-bg)!important;border:1px solid var(--ig-line)!important;border-radius:8px!important;box-shadow:none!important}
+.app-screen .shopcard:hover,.app-screen .reward-tile:hover,.app-screen .li.click:hover{box-shadow:none!important;border-color:#a8a8a8!important;transform:none!important}
+.pill{background:var(--ig-fill)!important;color:var(--ig-ink)!important;border:0!important;font-weight:500}
+.pill.glow,.pill.gold{background:#fff3d6!important;color:#6b4a00!important}
+.pill.info{background:var(--ig-fill)!important;color:var(--ig-mute)!important}
+.banner{border-radius:8px!important}
+
+/* ---------- buttons + fields ---------- */
+.btn{background:var(--ig-blue)!important;color:#fff!important;border:0!important;border-radius:8px!important;font-weight:600!important;box-shadow:none!important;min-height:36px;transition:background .15s}
+.btn:hover{background:var(--ig-blue-h)!important;filter:none!important;transform:none!important}
+.btn.ghost,.btn.secondary{background:var(--ig-fill)!important;color:var(--ig-ink)!important}
+.btn.ghost:hover,.btn.secondary:hover{background:#dbdbdb!important}
+.btn.gold{background:var(--ig-ink)!important;color:#fff!important}
+.btn.danger{background:var(--ig-red)!important;color:#fff!important}
+.btn[disabled]{opacity:.4}
+input,select,textarea{background:var(--ig-sub)!important;border:1px solid var(--ig-line)!important;border-radius:6px!important;color:var(--ig-ink)!important;box-shadow:none!important}
+input:focus,select:focus,textarea:focus{border-color:#a8a8a8!important;outline:none!important}
+input::placeholder{color:var(--ig-mute)}
+
+/* ---------- story ring (shared) ---------- */
+.ig-ring{display:inline-grid;place-items:center;flex:none;width:44px;height:44px;border-radius:50%;padding:2px;background:var(--ig-line)}
+.ig-ring.hot{background:var(--ig-story)}
+.ig-ring.plain{background:var(--ig-line)}
+.ig-ring-in{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--ig-bg);border:2px solid var(--ig-bg);overflow:hidden;color:var(--ig-ink);font-weight:600}
+.ig-ring-in img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.ig-ring-in svg{width:60%;height:60%;stroke:currentColor;fill:none;stroke-width:1.8}
+.ig-initial{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:var(--ig-fill);font-size:1.05em}
+
+/* ---------- stories row ---------- */
+.ig-stories{display:flex;gap:14px;overflow-x:auto;padding:12px 2px 8px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+.ig-stories::-webkit-scrollbar{display:none}
+.ig-story{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:68px;border:0;background:none!important;padding:0;color:var(--ig-ink)!important;text-decoration:none;cursor:pointer;scroll-snap-align:start;font:inherit}
+.ig-story .ig-ring{width:66px;height:66px;padding:3px}
+.ig-story.add .ig-ring-in{background:var(--ig-sub);color:var(--ig-blue)}
+.ig-story-name{display:block;max-width:100%;font-size:12px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ig-ink)}
+
+/* ---------- home ---------- */
+.customer-home{max-width:630px;margin:0 auto;width:100%;gap:16px!important}
+.app .customer-home .section-t{font-size:15px;font-weight:600;margin:4px 0 -4px;color:var(--ig-ink)}
+.hero-me{background:var(--ig-bg)!important;color:var(--ig-ink)!important;border:0!important;border-bottom:1px solid var(--ig-line)!important;border-radius:0!important;padding:6px 0 16px!important;box-shadow:none!important}
+.hero-me h1,.hero-me p,.hero-me b{color:var(--ig-ink)!important}
+.hero-me h1{font-size:20px!important;font-weight:600!important}
+.hero-me p{opacity:1;color:var(--ig-mute)!important}
+.hero-me .hero-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-top:14px;text-align:center}
+.hero-me .hero-stat{background:none!important;border:0!important;padding:0!important}
+.hero-me .hero-stat b{display:block;font-size:17px;font-weight:600}
+.hero-me .hero-stat span{font-size:13px;color:var(--ig-mute)!important}
+.hero-me .tiles{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px!important;margin-top:14px!important}
+.hero-me .tile{background:var(--ig-fill)!important;border:0!important;border-radius:8px!important;color:var(--ig-ink)!important;padding:10px 4px!important;box-shadow:none!important}
+.hero-me .tile:hover{background:#dbdbdb!important}
+.hero-me .tile .ti,.hero-me .tile:nth-child(n) .ti{background:none!important;color:var(--ig-ink)!important;width:28px!important;height:28px!important}
+.hero-me .tile .ti .dot{background:var(--ig-red)!important;color:#fff;border:2px solid var(--ig-fill)}
+.hero-me .tile span,.hero-me .tile b{color:var(--ig-ink)!important;font-size:12px;font-weight:500}
+.chai-home-cta{border-radius:8px!important}
+
+/* ---------- feed post ---------- */
+.ig-feed{display:grid;gap:18px}
+.ig-post{padding:0!important;overflow:hidden;background:var(--ig-bg)!important;border:0!important;border-bottom:1px solid var(--ig-line)!important;border-radius:0!important;display:block;color:var(--ig-ink)!important}
+.app-screen .ig-post{border:0!important;border-bottom:1px solid var(--ig-line)!important;border-radius:0!important}
+.ig-post-head{display:flex;align-items:center;gap:10px;padding:6px 0 10px}
+.ig-post-who{flex:1;min-width:0;display:grid;line-height:1.25;color:var(--ig-ink)!important;text-decoration:none}
+.ig-post-who b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ig-post-who small{font-size:12px;color:var(--ig-mute)}
+.ig-post-media{display:block;color:inherit!important;text-decoration:none;border:1px solid var(--ig-line);border-radius:4px;overflow:hidden}
+.ig-stamp-card{aspect-ratio:16/10;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:8% 9%;background:var(--shop,#5e35b1);color:var(--shop-ink,#fff);position:relative;
+  background-image:radial-gradient(circle at 85% 12%,rgba(255,255,255,.22),transparent 45%),linear-gradient(160deg,rgba(0,0,0,.12) 20%,rgba(0,0,0,.38))}
+.ig-post .ig-stamp-card,.ig-post .ig-stamp-card *:not(.stamp):not(.stamp *){color:#fff!important}
+.app-screen .shopcard.ig-post.ready,.app-screen .shopcard.ig-post{box-shadow:none!important;outline:0!important;border:0!important;border-bottom:1px solid var(--ig-line)!important;border-radius:0!important;background:var(--ig-bg)!important}
+.ig-post.ready::before,.ig-post.ready::after{display:none!important}
+.ig-stamp-card small{font-size:13px;opacity:.9}
+.ig-stamp-card b.num{font-size:34px;font-weight:600;line-height:1}
+.ig-stamp-card .meter{background:rgba(255,255,255,.28)!important;height:8px}
+.ig-stamp-card .meter i{background:currentColor!important}
+.ig-stamp-card .stamps,.ig-stamp-card [class*=stamp]{color:inherit}
+.ig-stamp-card.empty{text-align:center;align-items:center;aspect-ratio:2/1}
+.ig-stamp-card.empty b{font-size:15px;font-weight:600;line-height:1.35}
+.ig-stamp-reward{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;background:rgba(255,255,255,.2);padding:5px 10px;border-radius:99px;align-self:flex-start}
+.ig-stamp-reward svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:2}
+.ig-actions{display:flex;gap:4px;padding:8px 0 2px;margin-left:-8px}
+.ig-act{display:grid;place-items:center;width:40px;height:40px;color:var(--ig-ink)!important;border-radius:8px}
+.ig-act:hover{color:var(--ig-mute)!important}
+.ig-act svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8}
+.ig-caption{display:grid;gap:6px;padding:2px 0 14px;font-size:14px}
+.ig-caption .meta{display:flex;flex-wrap:wrap;gap:6px}
+
+/* ---------- explore grid ---------- */
+.ig-explore{display:grid;gap:12px}
+.ig-explore h3{font-size:15px}
+.ig-search{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;background:var(--ig-fill);border-radius:10px;padding:0 6px 0 12px}
+.ig-search>svg{width:18px;height:18px;stroke:var(--ig-mute);fill:none;stroke-width:2}
+.ig-search input,.ig-search select{background:transparent!important;border:0!important;min-height:40px;padding:0 4px!important;font-size:15px}
+.ig-search select{max-width:140px;font-size:13px;color:var(--ig-mute)!important}
+.ig-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+.ig-grid>:not(.ig-tile){grid-column:1/-1}
+.ig-tile{position:relative;aspect-ratio:1;display:grid;place-items:center;overflow:hidden;background:var(--shop,var(--ig-fill));color:var(--shop-ink,var(--ig-ink))!important;text-decoration:none}
+.ig-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ig-tile-emoji{font-size:clamp(30px,9vw,54px);line-height:1}
+.ig-tile-cap{position:absolute;left:0;right:0;bottom:0;display:grid;gap:1px;padding:18px 7px 6px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.68));line-height:1.2}
+.ig-tile-cap b{font-size:12px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ig-tile-cap small{font-size:11px;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ig-tile-flag{position:absolute;top:6px;right:6px;font-size:10.5px;font-weight:600;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:2px 7px}
+.ig-tile-flag.dist{right:auto;left:6px}
+.ig-tile:hover .ig-tile-cap{background:linear-gradient(transparent,rgba(0,0,0,.82))}
+
+/* ---------- shop profile ---------- */
+.shophead.ig-profile{background:var(--ig-bg)!important;color:var(--ig-ink)!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:4px 0 12px!important;display:grid;gap:14px}
+.shophead.ig-profile h1{font-size:16px;font-weight:600;color:var(--ig-ink)!important}
+.ig-prof-top{display:flex;align-items:center;gap:clamp(18px,6vw,48px)}
+.ig-ring.big{width:86px;height:86px;padding:3px}
+.ig-ring.big .ig-initial{font-size:34px}
+.ig-stats{flex:1;display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.ig-stat b{display:block;font-size:17px;font-weight:600}
+.ig-stat span{font-size:13px;color:var(--ig-ink)}
+.ig-bio{display:grid;gap:3px;font-size:14px;line-height:1.4}
+.ig-cat{color:var(--ig-mute);font-size:13px}
+.ig-prof-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ig-prof-actions .shop-follow-button{flex:1;min-width:120px}
+.shop-contact-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0}
+.shop-contact-action,.social-link{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--ig-fill)!important;color:var(--ig-ink)!important;border:0!important}
+.shop-contact-action svg,.social-link svg{width:18px;height:18px;stroke:currentColor}
+.shop-hours{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ig-mute)!important;background:none!important}
+.shop-hours svg{width:14px;height:14px;stroke:currentColor}
+.app-screen--customer .avatar,.app-screen--customer .logo-s{border-radius:50%}
+
+/* tabs: the profile tab strip */
+.seg{display:flex!important;gap:0!important;padding:0!important;background:none!important;border:0!important;border-top:1px solid var(--ig-line)!important;border-radius:0!important;overflow-x:auto;scrollbar-width:none}
+.seg::-webkit-scrollbar{display:none}
+.seg button{flex:1 0 auto;background:none!important;color:var(--ig-mute)!important;box-shadow:none!important;border-radius:0!important;border-top:1px solid transparent!important;margin-top:-1px;min-height:44px;font-size:13px;font-weight:600;padding:0 16px}
+.seg button[aria-selected=true]{background:none!important;color:var(--ig-ink)!important;border-top-color:var(--ig-ink)!important}
+.seg.account-settings-tabs,.seg.chai-tabs{display:grid!important}
+
+/* ---------- offers feed ---------- */
+.local-offers-template{max-width:470px!important;margin:0 auto}
+.local-offers-heading h1{font-size:20px}
+.local-offers-feed,.local-offer-card{border-radius:4px!important}
+.local-offer-badge{background:var(--ig-blue)!important;color:#fff!important;border-radius:4px}
+.local-offer-card .btn{background:#fff!important;color:var(--ig-ink)!important}
+.local-offer-card .btn.ghost{background:rgba(255,255,255,.22)!important;color:#fff!important;backdrop-filter:blur(6px)}
+.offer-badge{background:var(--ig-fill)!important;color:var(--ig-ink)!important;border-radius:99px}
+.offer-customer-item{border-radius:8px!important;border-color:var(--ig-line)!important;box-shadow:none!important}
+.offer-customer-items{gap:3px}
+
+/* ---------- app shell ---------- */
+.app{background:var(--ig-bg)!important}
+.app #view{padding:24px 24px 48px!important}
+.side{background:var(--ig-bg)!important;border-right:1px solid var(--ig-line)!important;padding:8px 12px 20px!important}
+.side .logo{padding:26px 12px 22px!important;font-size:0!important;gap:0!important}
+.side .logo img{display:none!important}
+.side .logo span,.top .logo span{font-family:"Grand Hotel","Snell Roundhand","Segoe Script",cursive!important;font-size:30px;font-weight:400;line-height:1;letter-spacing:0;color:var(--ig-ink)}
+.side .nav{border-radius:8px!important;min-height:48px!important;padding:12px!important;gap:16px!important;font-size:16px!important;font-weight:400!important;color:var(--ig-ink)!important}
+.side .nav svg{width:24px!important;height:24px!important;stroke-width:1.8}
+.side .nav:hover{background:var(--ig-fill)!important}
+.side .nav[aria-current=page]{background:none!important;color:var(--ig-ink)!important;font-weight:700!important}
+.side .nav[aria-current=page]::before{display:none!important;content:none!important}
+.side .nav[aria-current=page] svg{stroke:var(--ig-ink)!important;stroke-width:2.4}
+.side .nav .dot{background:var(--ig-red)!important;color:#fff}
+.nav-group{color:var(--ig-mute)!important;font-size:12px!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important;padding:18px 12px 4px}
+.side-user{border:0!important;background:none!important;padding:8px 12px!important}
+.top{background:var(--ig-bg)!important;border-bottom:1px solid var(--ig-line)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.top .btn.ghost,.top .iconbtn{border:0!important;background:none!important;color:var(--ig-ink)!important}
+.top .btn.ghost{font-size:13px;font-weight:600!important}
+.top .iconbtn:hover,.top .btn.ghost:hover{background:var(--ig-fill)!important}
+.top .iconbtn svg{stroke:var(--ig-ink)!important;stroke-width:1.9}
+.top .iconbtn .dot{background:var(--ig-red)!important;color:#fff;border:2px solid var(--ig-bg)}
+.top-title{font-size:16px;font-weight:600}
+.avatar{background:var(--ig-fill)!important;color:var(--ig-ink)!important;box-shadow:none!important}
+
+/* ---------- phone ---------- */
+@media(max-width:860px){
+  .app #view{padding:8px 14px calc(var(--tabs) + 24px + env(safe-area-inset-bottom))!important}
+  .top{height:48px!important;min-height:48px!important;padding:calc(4px + env(safe-area-inset-top)) 12px 4px!important}
+  .top .logo{display:flex!important}
+  .top .logo img{display:none!important}
+  .top .logo span{font-size:28px}
+  .top-title{display:none}
+  .top #textSize{display:none}
+  .tabs{background:var(--ig-bg)!important;border-top:1px solid var(--ig-line)!important;box-shadow:none!important;backdrop-filter:none!important;height:calc(var(--tabs) + env(safe-area-inset-bottom))!important}
+  .tabs .nav{font-size:0!important;line-height:0;gap:0!important;color:var(--ig-ink)!important;display:grid!important;place-items:center;padding:0!important}
+  .tabs .nav svg{width:26px!important;height:26px!important;stroke:var(--ig-ink)!important;stroke-width:1.8;fill:none}
+  .tabs .nav[aria-current=page] svg{stroke-width:2.5}
+  .tabs .nav[aria-current=page]::before{display:none!important}
+  .tabs .scan-bubble{width:auto!important;height:auto!important;margin:0!important;border:0!important;background:none!important;box-shadow:none!important;color:var(--ig-ink)}
+  .tabs .scan-bubble svg{stroke:var(--ig-ink)!important}
+  .tabs .scan-label{display:none}
+  .tabs .nav .dot{font-size:10px;line-height:1;top:8px!important;left:calc(50% + 6px)!important;background:var(--ig-red)!important;color:#fff;padding:3px 5px}
+  .app-legal-footer{padding-bottom:calc(var(--tabs) + 16px)}
+  .customer-home{gap:12px!important}
+}
+@media(min-width:861px){
+  .customer-home,.shop-page-wrap{margin-top:8px}
+  .ig-stories{padding-top:0}
+}
+@media(prefers-reduced-motion:reduce){.btn{transition:none!important}}
+
+/* specificity fixes for legacy rules */
+.app .shopcard.ig-post.ready,.app .customer-home .shopcard.ig-post.ready{outline:0!important;box-shadow:none!important}
+.app .ig-post .stamp.on span{color:var(--shop,#5e35b1)!important}
+.app .side .nav[aria-current=page]::before{display:none!important;content:none!important}
+html body .app .nav[aria-current=page]::before,html body .app .nav[aria-current=page]::after{display:none!important;content:none!important}
+
+/* =====================================================================
+   PART 2 — every other component, every role
+   ===================================================================== */
+
+/* ---------- toggle switches (all checkboxes) + radios ---------- */
+input[type=checkbox]{-webkit-appearance:none;appearance:none;position:relative;width:44px!important;min-width:44px;height:26px!important;min-height:26px!important;border-radius:99px!important;border:0!important;background:#c7c7c7!important;cursor:pointer;transition:background .18s;flex:none;margin:0;vertical-align:middle}
+input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .18s}
+input[type=checkbox]:checked{background:var(--ig-blue)!important}
+input[type=checkbox]:checked::after{transform:translateX(18px)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--ig-blue)!important;outline-offset:2px}
+input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed}
+input[type=radio]{accent-color:var(--ig-blue);width:20px!important;height:20px!important}
+label.check{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:14px;line-height:1.35}
+.notif-sound{display:inline-flex;align-items:center;gap:8px;color:var(--ig-ink)}
+@media(prefers-reduced-motion:reduce){input[type=checkbox],input[type=checkbox]::after{transition:none}}
+
+/* ---------- chips, tabs, segmented ---------- */
+.chip{background:var(--ig-fill)!important;border:0!important;color:var(--ig-ink)!important;font-weight:600;border-radius:8px!important;min-height:32px}
+.chip:hover{background:#dbdbdb!important}
+.chip[aria-pressed=true],.chip.on{background:var(--ig-ink)!important;color:#fff!important}
+.chips{gap:6px}
+.tabs3{background:none!important;border-bottom:1px solid var(--ig-line)!important}
+.seg.account-settings-tabs,.seg.chai-tabs{display:flex!important;overflow-x:auto;border:0!important;border-top:1px solid var(--ig-line)!important;padding:0!important;border-radius:0!important;background:none!important;gap:0!important}
+.seg.account-settings-tabs>button,.seg.chai-tabs>button{width:auto;flex:1 0 auto;min-height:44px;padding:0 14px;white-space:nowrap}
+.qr-seg{border-radius:0!important}
+
+/* ---------- section headings + lists ---------- */
+.sec,h2.sec,.app-screen>h1,.app-screen>.hd h1,.page-title{color:var(--ig-ink)}
+.app-screen>h1,.app-screen>.hd h1,.reward-home-head h1,.reward-subhead h1,.account-page-heading h1{font-size:20px!important;font-weight:600!important}
+.app-screen h2{font-size:16px!important;font-weight:600!important}
+.app-screen h3{font-size:15px!important;font-weight:600!important}
+.section-t{font-size:15px;font-weight:600}
+.hd{align-items:center}
+.li{padding:10px 0!important;border-bottom:1px solid var(--ig-fill)!important;gap:12px}
+.li:last-child{border-bottom:0!important}
+.li.click:hover{background:var(--ig-sub)!important}
+.muted,small.muted,.small.muted{color:var(--ig-mute)!important}
+.empty{padding:40px 16px}
+.empty b{font-size:18px;font-weight:600}
+.empty-art,.empty-spark{filter:grayscale(1);opacity:.7}
+.avatar,.logo-s,.chai-avatar{border-radius:50%!important}
+.avatar{border:1px solid var(--ig-line)}
+.badge,.dot{background:var(--ig-red)!important;color:#fff!important}
+.stars button.on,.stars.ro{color:#ffb400}
+
+/* ---------- KPI / stat boxes, tasks, tiles ---------- */
+.kpi{padding:14px 16px;background:var(--ig-bg)!important;border:1px solid var(--ig-line)!important;border-radius:8px!important;box-shadow:none!important;transform:none!important}
+.kpi .v{font-size:24px;font-weight:600}
+.kpi .l,.kpi .d{color:var(--ig-mute)}
+.task{box-shadow:none!important;transform:none!important}
+.task .bar,.meter{background:var(--ig-fill)!important;border-radius:99px}
+.task .bar i,.meter i,.hbar i{background:var(--ig-ink)!important;border-radius:99px}
+.hbar .t{background:var(--ig-fill)!important}
+.tile,.reward-tile{background:var(--ig-fill)!important;border:0!important;border-radius:8px!important;box-shadow:none!important;color:var(--ig-ink)!important}
+.tile:hover,.reward-tile:hover{background:#dbdbdb!important;transform:none!important}
+.tile .ti{background:none!important;color:var(--ig-ink)!important}
+.focus,.state-card,.approval-card,.approval-panel,.plan,.reward-detail,.redeem-preview,.spin-campaign-card,.social-follow-card,.account-section,.chai-profile-step{background:var(--ig-bg)!important;border:1px solid var(--ig-line)!important;border-radius:8px!important;box-shadow:none!important}
+.focus.ready{background:#fff8e6!important;border-color:#f2d27a!important}
+.ring-wrap .bg{stroke:var(--ig-fill)}
+.ring-wrap .fg{stroke:var(--ig-ink)}
+.boost,.banner.blue,.banner.green,.banner{border-radius:8px!important}
+.banner{background:var(--ig-fill)!important;color:var(--ig-ink)!important}
+.banner.red{background:#fdecee!important;color:#a1222f!important}
+.banner.green{background:#e9f7ee!important;color:#0f5d3b!important}
+.banner.blue{background:#e8f3fd!important;color:#0a5fb0!important}
+.err,.scan-error,p.err{color:var(--ig-red)!important}
+.plan.best{border-color:var(--ig-ink)!important;background:var(--ig-bg)!important}
+.plan .ribbon{background:var(--ig-ink)!important;color:#fff!important;border-radius:99px}
+.plan .price{font-weight:600}
+.plan li::before{color:var(--ig-blue)}
+
+/* ---------- forms ---------- */
+.field>span,label>span{font-size:13px;font-weight:600;color:var(--ig-ink)}
+textarea{border-radius:8px!important}
+.btn.lg{min-height:44px}
+.btn.sm{min-height:30px;border-radius:8px!important;font-size:13px}
+.btn.soft{background:#e8f3fd!important;color:#0a5fb0!important}
+.btn.block{width:100%}
+.iconbtn{background:none!important;border:0!important;color:var(--ig-ink)!important;border-radius:50%!important}
+.iconbtn:hover{background:var(--ig-fill)!important}
+.iconbtn-danger{color:var(--ig-red)!important}
+.role{border:1px solid var(--ig-line)!important;border-radius:8px!important;background:var(--ig-bg)!important}
+.role[aria-checked=true]{border-color:var(--ig-ink)!important;background:var(--ig-sub)!important}
+
+/* ---------- menus, sheets, dialogs ---------- */
+dialog{border:0!important;border-radius:12px!important;box-shadow:0 8px 40px rgba(0,0,0,.25)!important;background:var(--ig-bg)!important;color:var(--ig-ink)}
+dialog::backdrop{background:rgba(0,0,0,.65)!important;backdrop-filter:none!important}
+dialog>.in>.hd{padding:2px 0 12px!important;border-bottom:1px solid var(--ig-line);justify-content:center;position:relative;text-align:center}
+dialog>.in>.hd h2,dialog>.in>.hd h3{font-size:16px!important;font-weight:600;margin:0}
+dialog>.in>.hd .iconbtn,dialog>.in>.hd button{position:absolute;right:0;top:0}
+dialog.more{width:min(92vw,400px)}
+dialog.more .stack{gap:0}
+dialog.more .nav{min-height:50px;padding:12px 8px!important;border-radius:0!important;border-bottom:1px solid var(--ig-fill);gap:14px!important;font-size:15px;font-weight:400;color:var(--ig-ink)!important;background:none!important}
+dialog.more .nav:last-child{border-bottom:0}
+dialog.more .nav:hover{background:var(--ig-sub)!important}
+dialog.more .nav svg{width:24px;height:24px;stroke:var(--ig-ink)}
+dialog.sheet,dialog.drawer{border-radius:12px!important}
+@media(max-width:560px){
+  dialog:not(.drawer),dialog.sheet,dialog.more,dialog.notifications{margin:auto 0 0!important;width:100%!important;max-width:100%!important;border-radius:14px 14px 0 0!important;max-height:86dvh!important;animation:ig-sheet .22s ease-out}
+  dialog>.in{padding-top:22px;position:relative}
+  dialog>.in::before{content:"";position:absolute;top:8px;left:50%;width:36px;height:4px;margin-left:-18px;border-radius:2px;background:#c7c7c7}
+}
+@keyframes ig-sheet{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){dialog{animation:none!important}}
+
+/* notifications */
+.notif{border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;transform:none!important;padding:10px 0!important}
+.notif:hover{background:var(--ig-sub)!important}
+.notif.unread{background:#f3f9ff!important}
+.notif-icon{border-radius:50%!important;background:var(--ig-fill)!important;color:var(--ig-ink)!important}
+.notif-icon.gift,.notif-icon.check,.notif-icon.cal{background:var(--ig-fill)!important;color:var(--ig-ink)!important}
+.notif-text{font-weight:400}
+.notif .go{color:var(--ig-mute)}
+.notif-section-heading{font-weight:600;font-size:14px}
+.notif-section-count{background:var(--ig-fill)!important;color:var(--ig-ink)!important}
+dialog.notifications>.in>.hd{border-bottom:1px solid var(--ig-line)!important}
+
+/* toasts: dark pill like IG */
+.toast{background:#262626!important;color:#fff!important;border:0!important;border-radius:8px!important;box-shadow:0 4px 18px rgba(0,0,0,.3)!important}
+.toast .toast-mark{background:#fff!important;color:#262626!important}
+.toast.bad{background:#a1222f!important;color:#fff!important}
+.toast.bad .toast-mark{background:#fff!important;color:#a1222f!important}
+.toast .toast-action,.toast.bad .toast-action{background:none!important;color:#8fcbff!important;font-weight:700}
+.offline{background:var(--ig-ink)!important;color:#fff!important}
+
+/* ---------- tables / data ---------- */
+table{border-collapse:collapse;width:100%}
+th{font-weight:600;color:var(--ig-ink);text-align:left;border-bottom:1px solid var(--ig-line);padding:8px 10px}
+td{padding:10px;border-bottom:1px solid var(--ig-fill)}
+.skel,.skel.card,.skel.title,.skel.line{background:linear-gradient(90deg,var(--ig-fill) 25%,#f6f6f6 50%,var(--ig-fill) 75%)!important;background-size:200% 100%;border-radius:8px}
+
+/* ---------- auth screen: login-box layout ---------- */
+.auth{display:grid;grid-template-columns:minmax(0,1fr)!important;min-height:100vh;background:var(--ig-sub);justify-items:center;align-content:center;gap:10px;padding:24px 16px}
+.auth .hero{background:var(--ig-bg)!important;color:var(--ig-ink)!important;border:1px solid var(--ig-line);border-radius:1px;padding:32px 40px 22px!important;max-width:350px;width:100%;text-align:center;justify-items:center;gap:10px}
+.auth .hero::before{content:"OFFLet";font-family:"Grand Hotel","Snell Roundhand","Segoe Script",cursive;font-size:44px;line-height:1.1;color:var(--ig-ink)}
+.auth .hero h1{color:var(--ig-mute)!important;font-size:16px!important;font-weight:600;max-width:none}
+.auth .hero p{color:var(--ig-mute)!important;font-size:13px!important;max-width:none}
+.auth .hero .demo-card{display:none}
+.auth .form{background:var(--ig-bg);border:1px solid var(--ig-line);padding:22px 40px!important;max-width:350px;width:100%;margin:0;gap:10px}
+.auth .form h2{font-size:16px!important;text-align:center}
+@media(max-width:860px){.auth{display:grid}.auth .hero{padding:28px 24px 16px!important}.auth .form{padding:18px 24px!important}}
+@media(max-width:480px){.auth{background:var(--ig-bg);padding:12px}.auth .hero,.auth .form{border:0}}
+
+/* ---------- landing page (logged-out) ---------- */
+.land{background:var(--ig-bg)}
+.land .navbar{background:var(--ig-bg)!important;border-bottom:1px solid var(--ig-line)!important;backdrop-filter:none!important}
+.land .navbar .logo{font-family:"Grand Hotel","Snell Roundhand","Segoe Script",cursive;font-size:30px;font-weight:400;color:var(--ig-ink)!important}
+.land .navbar .logo img{display:none}
+.land section{padding:44px clamp(16px,5vw,64px)}
+.land section.alt{background:var(--ig-sub)!important}
+.land section.hero,.land .hero-wrap{background:var(--ig-bg)!important;color:var(--ig-ink)!important}
+.land h2.sec{font-size:clamp(22px,3vw,30px);font-weight:600;color:var(--ig-ink)}
+.land .how>div,.land .feat>div,.land .faq details,.land .faq>div{background:var(--ig-bg)!important;border:1px solid var(--ig-line)!important;border-radius:8px!important;box-shadow:none!important}
+.land .how .n{background:var(--ig-ink)!important;color:#fff!important}
+.land .cta{background:var(--ig-ink)!important;color:#fff!important}
+.land .cta .btn{background:var(--ig-blue)!important}
+.land footer,.app-legal-footer{color:var(--ig-mute)}
+
+/* ---------- counter, scan, spin, qr, chai ---------- */
+.counter{background:var(--ig-ink)!important;border-radius:12px!important;box-shadow:none!important}
+.scan-camera{border-radius:12px}
+.scan-status{color:var(--ig-mute)}
+.spin-board,.spin-dial{filter:none}
+.spin-campaign-card,.qr-preview,.qr-card-tools{border-radius:8px!important}
+.chai-page-heading h1{font-size:20px}
+.chai-person,.chai-avatar{border-radius:50%}
+.chai-step-number{background:var(--ig-ink)!important;color:#fff!important}
+.android-apk-download{border-radius:8px}
+
+/* ---------- local ad banner, install prompt ---------- */
+.local-ad-shell{border:1px solid var(--ig-line)!important;border-radius:8px!important;background:var(--ig-bg)!important;box-shadow:none!important}
+.local-ad-toggle{background:var(--ig-fill)!important;border-radius:50%!important}
+.local-ad-sponsored{background:var(--ig-fill)!important;color:var(--ig-ink)!important}
+.pwa-install,.install-prompt,[class*=install-banner]{border-radius:12px!important;border:1px solid var(--ig-line)!important;box-shadow:0 4px 20px rgba(0,0,0,.15)!important}
+
+/* ---------- owner/staff/partner tab bar + more menu ---------- */
+.tabs .nav .dot{background:var(--ig-red)!important}
+
+/* ---------- desktop polish ---------- */
+@media(min-width:861px){
+  .app #view{max-width:975px;margin:0 auto;width:100%}
+  .top{justify-content:flex-end}
+  .top-title{margin-right:auto}
+  dialog{width:min(92vw,400px)}
+}
+
+/* ---------- final specificity fixes ---------- */
+html body .app .nav[aria-current=page],html body .app .tabs .nav[aria-current=page],html body .app .side .nav[aria-current=page]{box-shadow:none!important}
+html body .land .navbar .logo,html body .land .navbar .logo *{font-family:"Grand Hotel","Snell Roundhand","Segoe Script",cursive!important;font-size:30px;font-weight:400!important;color:var(--ig-ink)!important}
+html body .seg button,html body .seg button[aria-selected=true]{box-shadow:none!important;outline-offset:-2px}
+html body .seg button[aria-selected=true]{border-left:0!important;border-right:0!important;border-bottom:0!important}
+
+/* owner dashboard tiles: single-colour icons, neutral banners */
+html body .app .tile .ti,html body .app .tile:nth-child(n) .ti{background:var(--ig-bg)!important;color:var(--ig-ink)!important;border-radius:50%!important}
+html body .app .tile .ti svg{stroke:var(--ig-ink)!important}
+html body .app .trial,html body .app .sub-banner,html body .app .banner.gold{background:var(--ig-sub)!important;border:1px solid var(--ig-line)!important}
+html body .app .tip-icon{background:var(--ig-fill)!important;color:var(--ig-ink)!important;border-radius:50%}
+
+/* =====================================================================
+   PART 3 — phone behaviour + dark mode
+   ===================================================================== */
+html{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:light}
+a,button,.btn,.nav,.tile,.chip,[role=button],label,select{touch-action:manipulation}
+dialog,.ig-stories,.seg{overscroll-behavior:contain}
+/* iOS Safari zooms the page when an input is under 16px; the old scale made them 12px */
+@media(pointer:coarse){
+  input,select,textarea{font-size:16px!important}
+  .btn,.iconbtn,.chip,.seg button,.nav{min-height:44px}
+  .btn.sm{min-height:36px}
+  .iconbtn{min-width:44px}
+  .ig-act{width:44px;height:44px}
+}
+@media(hover:none){
+  .btn:hover,.btn.ghost:hover,.tile:hover,.chip:hover,.side .nav:hover{background:revert-layer}
+}
+@media(max-width:860px){
+  .app{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+  .toast-wrap,#toasts{bottom:calc(var(--tabs) + 12px + env(safe-area-inset-bottom))!important}
+}
+@media(display-mode:standalone){
+  body{overscroll-behavior-y:contain;-webkit-user-select:none;user-select:none}
+  input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+}
+
+@media(prefers-color-scheme:dark){
+  html{color-scheme:dark}
+  :root:root[data-design]{
+    --ig-bg:#000;--ig-sub:#121212;--ig-line:#363636;--ig-fill:#262626;--ig-ink:#f5f5f5;--ig-mute:#a8a8a8;
+    --ig-blue:#0095f6;--ig-blue-h:#1877f2;--ig-red:#ff6b78;
+    --bg:#000;--card:#000;--line:#363636;--ink:#f5f5f5;--ink2:#d9d9d9;--mute:#a8a8a8;--brand:#0095f6;--brand-d:#1877f2;--brand-s:#0b2a43;
+    --ui-line:#363636;--ui-ring:0 0 0 3px #0095f655;
+  }
+  a{color:#7cc4ff}
+  .btn.ghost:hover,.btn.secondary:hover,.tile:hover,.reward-tile:hover,.hero-me .tile:hover,.chip:hover{background:#363636!important}
+  .btn.soft{background:#0b2a43!important;color:#7cc4ff!important}
+  .btn.gold{background:#f5f5f5!important;color:#000!important}
+  .counter{background:#262626!important;color:#f5f5f5!important}
+  .banner.red{background:#3a1519!important;color:#ffb3ba!important}
+  .banner.green{background:#10281c!important;color:#9be3b8!important}
+  .banner.blue{background:#0b2a43!important;color:#9fd3ff!important}
+  .focus.ready{background:#2b2410!important;border-color:#6b5a1f!important}
+  .pill.glow,.pill.gold{background:#3a2f0c!important;color:#ffd978!important}
+  .notif.unread{background:#0b1a28!important}
+  .toast{background:#f5f5f5!important;color:#262626!important}
+  .toast .toast-mark{background:#262626!important;color:#fff!important}
+  .li.click:hover,.notif:hover,dialog.more .nav:hover{background:#121212!important}
+  .skel,.skel.card,.skel.title,.skel.line{background:linear-gradient(90deg,#262626 25%,#333 50%,#262626 75%)!important;background-size:200% 100%}
+  dialog{box-shadow:0 8px 40px rgba(0,0,0,.7)!important;background:#262626!important}
+  dialog>.in::before{background:#555}
+  input,select,textarea{background:#121212!important}
+  .ig-search{background:#262626}
+  .ig-story.add .ig-ring-in{background:#121212}
+  .tabs,.top,.side,.land .navbar{background:#000!important}
+  .shophead.ig-profile,.ig-post,.hero-me,.app-screen .shopcard.ig-post{background:#000!important}
+  .local-ad-shell,.pwa-install,.install-prompt,[class*=install-banner]{background:#121212!important}
+  .empty-art,.empty-spark{filter:grayscale(1) invert(.85)}
+  .auth,.land section.alt{background:#000!important}
+  .auth .hero,.auth .form{background:#000!important}
+  html body .land .navbar .logo,html body .land .navbar .logo *,.side .logo span,.top .logo span,.auth .hero::before{color:#f5f5f5!important}
+  .tile .ti,html body .app .tile .ti{background:#121212!important}
+  html body .app .tile .ti svg{stroke:#f5f5f5!important}
+  .meter i,.hbar i,.task .bar i{background:#f5f5f5!important}
+  .seg button[aria-selected=true]{border-top-color:#f5f5f5!important}
+  .ig-act,.ig-stamp-card{color:#f5f5f5}
+}

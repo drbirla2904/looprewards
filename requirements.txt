@@ -7,3 +7,4 @@ whitenoise>=6.6
 Pillow>=10.3
 redis>=5.0
 sentry-sdk>=2.0
+pywebpush>=2.0

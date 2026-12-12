@@ -34,7 +34,10 @@ def push(user, text, sms=False, link=""):
     """In-app notification (always); SMS/WhatsApp only for key alerts when NOTIFY_SMS=1.
     link: where tapping it goes, e.g. /b/CODE/?tab=rewards (customers) or /app/#/billing (owners)."""
     from .models import Notification
-    Notification.objects.create(user=user, text=text[:240], link=safe_link(link))
+    safe = safe_link(link)
+    Notification.objects.create(user=user, text=text[:240], link=safe)
+    from .webpush import send_to_user
+    send_to_user(user, text, safe or "/app/")
     if sms and settings.NOTIFY_SMS:
         notify(user, text)
 

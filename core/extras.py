@@ -1,6 +1,7 @@
 import hashlib, logging, secrets, smtplib
 from datetime import timedelta
 from django.conf import settings
+from .security import weak_password
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import send_mail
 from django.core.validators import validate_email
@@ -386,6 +387,9 @@ def otp_confirm(request):
     new = request.data.get("new", "")
     if not o or o.attempts >= 5 or len(new) < 6:
         raise ValidationError("Wrong or expired OTP.")
+    weak = weak_password(new, u.username)
+    if weak:
+        raise ValidationError(weak)
     if o.code_hash != _h(str(request.data.get("otp", "")).strip()):
         o.attempts += 1; o.save()
         raise ValidationError("Wrong or expired OTP.")

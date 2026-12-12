@@ -2,6 +2,7 @@ import io
 import math
 import mimetypes
 import segno
+from .security import login_check_locked, login_record_failure, login_clear_failures, weak_password
 from urllib.parse import urlencode
 from django.conf import settings
 from django.core.files.storage import default_storage
@@ -49,6 +50,9 @@ def register(request):
     mobile, pw = str(d.get("mobile", "")).strip(), d.get("password", "")
     if not mobile.isdigit() or len(mobile) < 10 or len(pw) < 6:
         raise ValidationError("Valid mobile and 6+ char password required.")
+    weak = weak_password(pw, mobile)
+    if weak:
+        raise ValidationError(weak)
     if User.objects.filter(username=mobile).exists():
         raise ValidationError("Mobile already registered.")
     role = d.get("role") if d.get("role") in ("owner", "vendor") else "customer"
@@ -591,9 +595,13 @@ from django.contrib.auth import authenticate
 @throttle_classes([AuthThrottle])
 def login(request):
     mobile = request.data.get("mobile") or request.data.get("username")
-    u = authenticate(username=str(mobile or "").strip(), password=request.data.get("password"))
+    ident = str(mobile or "").strip()
+    login_check_locked(ident)
+    u = authenticate(username=ident, password=request.data.get("password"))
     if not u:
+        login_record_failure(ident)
         raise ValidationError("Wrong mobile or password.")
+    login_clear_failures(ident)
     return Response({"token": Token.objects.get_or_create(user=u)[0].key, "role": u.role, "needs_consent": u.consent_at is None})
 
 

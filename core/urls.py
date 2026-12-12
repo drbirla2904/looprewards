@@ -1,5 +1,5 @@
 from django.urls import path
-from . import engage_views as ev, extras as ex, reports as rp, views as v, billing as b, vendors as vd, spin_views as sv, chai
+from . import webpush as wp, engage_views as ev, extras as ex, reports as rp, views as v, billing as b, vendors as vd, spin_views as sv, chai
 
 urlpatterns = [
     path("auth/register/", v.register),
@@ -51,6 +51,9 @@ urlpatterns = [
     path("billing/webhook/", b.webhook), path("billing/upi/", b.upi_submit), path("billing/upi-qr.png", b.upi_qr),
     # ---- v2 growth layer ----
     path("auth/logout/", ev.logout),
+    path("push/config/", wp.push_config),
+    path("push/subscribe/", wp.push_subscribe),
+    path("push/unsubscribe/", wp.push_unsubscribe),
     path("me/wallet/", ev.wallet), path("me/shop/<str:code>/", ev.customer_shop),
     path("me/bookings/", ev.my_bookings), path("feedback/", ev.feedback_submit),
     path("b/<str:code>/customers/", ev.customers), path("b/<str:code>/customers/<int:pid>/", ev.customer_detail),

@@ -316,7 +316,7 @@
     const k = ins.kpis, reqs = bk.filter(b => b.status === 'requested'), todays = bk.filter(b => b.status === 'confirmed' && new Date(b.starts_at).toDateString() === new Date().toDateString());
     return h('div.stack.l', subBanner(),
       h('div.hd', h('div', h('h1', S.biz.name), h('p.muted', t('What needs you right now'))), h('div.row', h('a.btn.ghost', { href: '#/counter' }, t('Counter code')))),
-      FX.tiles([['🎟️', 'Redeem', () => {
+      FX.tiles([['ticket', 'Redeem', () => {
         const r = document.getElementById('redeem');
         if (r) {
           r.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -325,9 +325,9 @@
           FX.markNotificationsReadForTopic('redemption');
         }
       }],
-        ['👥', 'Customers', '#/customers'], ['🎁', 'Rewards', '#/rewards'],
-        ...(S.user && S.user.chai_enabled ? [['🍵', 'Chai Invites', '#/chai']] : []),
-        ['🎡', 'Spin & Win', '#/spin'], ['📣', 'Offers', '#/campaigns'], ['📊', 'Insights', '#/insights'], ['🖨️', 'QR card', '#/qr'], ['💰', 'Refer & Earn', '#/refer'], ['🔔', 'Alerts', FX.inbox, S.unread || null]]),
+        ['users', 'Customers', '#/customers'], ['gift', 'Rewards', '#/rewards'],
+        ...(S.user && S.user.chai_enabled ? [['chai', 'Chai Invites', '#/chai']] : []),
+        ['pie', 'Spin & Win', '#/spin'], ['mega', 'Offers', '#/campaigns'], ['chart', 'Insights', '#/insights'], ['qr', 'QR card', '#/qr'], ['share', 'Refer & Earn', '#/refer'], ['bell', 'Alerts', FX.inbox, S.unread || null]]),
       h('div.card.stack.approval-panel', h('div.approval-panel-heading', h('div', h('h3', t('Purchase approvals')), h('p.small.muted', t('Check each visit and approve or decline it.'))), pend.length ? pill(pend.length, 'warn') : null),
         pend.length ? h('div.approval-list', pend.map(e => queueRow(e, refresh))) : empty('All caught up', 'New purchases from customers show up here.')),
       reqs.length || todays.length ? h('div.card', h('h3', t('Bookings')), bookingQueue(reqs.concat(todays), refresh)) : null,
@@ -337,7 +337,7 @@
         FX.donationButton('Your support helps us keep OFFLet improving for shops and customers.'))),
       k.rating_count || k.customers ? h('div.g4', kpi('Customers', k.customers), kpi('Active this month', k.active_30d), kpi('Come back rate', k.repeat_rate + '%', t('customers with 2+ visits')), kpi('Visits in 30 days', k.visits_in_period, t('{n}% from returning customers', { n: k.returning_share }))) : null,
       k.customers ? h('div.card', h('h3', t('Visits, last 30 days')), FX.barChart(ins.series, 'visits')) : h('div.card.stack', h('h3', t('Get your first customers')), h('p.muted', t('Print your QR code and place it at the counter.')), h('a.btn', { href: '#/qr' }, t('Get my QR code'))),
-      ins.tips.length ? h('div.stack', ins.tips.map(x => { const [msg, label, fn] = TIPS[x.key](x); return h('div.card.row', h('span', { style: 'font-size:calc(22px * var(--font-scale, .8))' }, '💡'), h('p.grow', msg), h('button.btn.soft.sm', { onclick: fn }, label)); })) : null,
+      ins.tips.length ? h('div.stack', ins.tips.map(x => { const [msg, label, fn] = TIPS[x.key](x); return h('div.card.row', h('span.tip-icon', FX.ico('bulb')), h('p.grow', msg), h('button.btn.soft.sm', { onclick: fn }, label)); })) : null,
       recent.length ? h('div.card', h('h3', t('Recently approved')), recent.slice(0, 5).map(e => h('div.li', FX.avatar(e.customer, e.customer_image_url), h('div.grow', h('b', e.customer || t('Customer')), h('div.small.muted', e.task_title + ' · ' + FX.ago(e.reviewed_at || e.created_at))),
         h('button.btn.ghost.sm', { onclick: async b => { if (await confirmBox(t('Undo this approval?'), t('Undo'), true)) busy(b.target, async () => { await api('entries/' + e.id + '/reverse/', 'POST'); refresh(); }); } }, t('Undo'))))) : null);
   };

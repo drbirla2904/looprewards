@@ -1,4 +1,5 @@
 """v2 API: wallet, customer CRM, campaigns, insights, boosts, perks, services, bookings, feedback, blueprints."""
+from .security import check_image_upload, check_video_upload
 from datetime import date, timedelta
 import json
 from decimal import Decimal, InvalidOperation
@@ -71,21 +72,11 @@ def _offer_end_date(raw):
 
 
 def _offer_item_image(image):
-    if not image:
-        return
-    if image.size > 5 * 1024 * 1024:
-        raise ValidationError("Product images must be 5 MB or smaller.")
-    if image.content_type not in ("image/jpeg", "image/png", "image/webp"):
-        raise ValidationError("Upload a JPEG, PNG or WebP product image.")
+    check_image_upload(image, label="product image")
 
 
 def _offer_item_video(video):
-    if not video:
-        return
-    if video.size > 25 * 1024 * 1024:
-        raise ValidationError("Product videos must be 25 MB or smaller.")
-    if video.content_type not in ("video/mp4", "video/webm", "video/quicktime"):
-        raise ValidationError("Upload an MP4, WebM or MOV product video.")
+    check_video_upload(video)
 
 
 # --------------------------------------------------------------------------- session
@@ -450,10 +441,7 @@ def winback(request, code):
         raise ValidationError("Add an item name.")
     offer_image = request.FILES.get("image")
     if offer_image:
-        if offer_image.size > 5 * 1024 * 1024:
-            raise ValidationError("The product image must be 5 MB or smaller.")
-        if offer_image.content_type not in ("image/jpeg", "image/png", "image/webp"):
-            raise ValidationError("Upload a JPEG, PNG or WebP product image.")
+        check_image_upload(offer_image, label="product image")
     try:
         days = int(request.data.get("expiry_days", 7))
     except (TypeError, ValueError):

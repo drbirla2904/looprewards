@@ -1,5 +1,6 @@
 /* v2.5 Hindi: coins, refer & earn, offers, QR templates. Machine-written: please have a native speaker proofread. */
 Object.assign(window.FX_HI = window.FX_HI || {}, {
+"Notifications on this phone": "इस फ़ोन पर नोटिफ़िकेशन", "Rewards, approvals and offers, even when the app is closed": "ऐप बंद होने पर भी रिवॉर्ड, अप्रूवल और ऑफ़र", "Blocked in browser settings": "ब्राउज़र सेटिंग में बंद है", "Notifications turned on.": "नोटिफ़िकेशन चालू हो गए।", "Notifications turned off.": "नोटिफ़िकेशन बंद हो गए।", "Notifications are blocked. Allow them in your browser settings.": "नोटिफ़िकेशन बंद हैं। ब्राउज़र सेटिंग में इन्हें चालू करें।", "Phone notifications are not enabled on this server.": "इस सर्वर पर फ़ोन नोटिफ़िकेशन चालू नहीं हैं।",
 "Poster": "पोस्टर", "QR card": "QR कार्ड", "Story": "स्टोरी",
 "A4 counter poster": "A4 काउंटर पोस्टर", "Reward wheel with feature icons around a central QR": "बीच में QR और चारों ओर फ़ीचर आइकन वाला रिवॉर्ड व्हील", "WhatsApp status": "WhatsApp स्टेटस", "Full rewards card": "पूरा रिवॉर्ड कार्ड",
 "Print": "प्रिंट",

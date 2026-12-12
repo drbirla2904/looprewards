@@ -119,18 +119,39 @@
   /* ---------- home: one punch card per shop ---------- */
   function shopCard(s) {
     const b = s.best, tier = s.tier;
-    return h('a.shopcard' + (s.active_rewards ? '.ready' : ''), { href: '#/shop/' + s.shop_code, 'aria-label': s.shop },
-      h('div.row', h('div.logo-s', s.logo_url ? h('img', { src: s.logo_url, alt: '' }) : FX.initial(s.shop)), h('div.grow', h('h3', s.shop), ratingSummary(s), h('small.shop-category', FX.lang === 'hi' ? s.category_label_hi : s.category_label)),
+    const ring = (inner, hot) => h('span.ig-ring' + (hot ? '.hot' : ''), h('span.ig-ring-in', inner));
+    const avatarNode = s.logo_url ? h('img', { src: s.logo_url, alt: '' }) : h('span.ig-initial', FX.initial(s.shop));
+    const stamps = b ? (stampRow(b.current, b.target, b.type) || h('div.meter', h('i', { style: { width: b.pct + '%' } }))) : null;
+    return h('article.shopcard.ig-post' + (s.active_rewards ? '.ready' : ''), { style: FX.shopVars(s.brand_color) },
+      h('header.ig-post-head', ring(avatarNode, s.active_rewards),
+        h('a.ig-post-who', { href: '#/shop/' + s.shop_code }, h('b', s.shop),
+          h('small', (FX.lang === 'hi' ? s.category_label_hi : s.category_label) || '')),
         tierPill(tier.tier)),
-      b ? h('div.stack.s', h('div.row.between', h('small', b.title), h('small.num', FX.fmtVal(b.type, b.current) + ' / ' + FX.fmtVal(b.type, b.target))),
-        stampRow(b.current, b.target, b.type) || h('div.meter', h('i', { style: { width: b.pct + '%' } })),
-        b.rewards[0] ? h('small', t('Reward: {r}', { r: b.rewards[0].title })) : null) : h('small', t('Make your first purchase to start collecting.')),
-      h('div.meta', s.active_rewards ? h('span.pill.glow', '🎁 ' + t('{n} reward ready', { n: s.active_rewards })) : null,
-        s.coins != null && s.coins > 0 ? h('span.pill', '🪙 ' + t('{n} coins', { n: s.coins })) : null,
-        s.streak ? h('span.pill', '🔥 ' + t('{n}-week streak', { n: s.streak })) : null,
-        s.boosts_now[0] ? h('span.pill', '⚡ ' + s.boosts_now[0].multiplier + 'x ' + t('today')) : null,
-        s.next_booking ? h('span.pill', '📅 ' + FX.fmtDT(s.next_booking.starts_at)) : null,
-        tier.next ? h('small', t('{n} more visits to {tier}', { n: tier.to_next, tier: t(tier.next === 'gold' ? 'Gold' : 'Silver') })) : null));
+      h('a.ig-post-media', { href: '#/shop/' + s.shop_code, 'aria-label': s.shop },
+        b ? h('div.ig-stamp-card', h('small', b.title),
+          h('b.num', FX.fmtVal(b.type, b.current) + ' / ' + FX.fmtVal(b.type, b.target)), stamps,
+          b.rewards[0] ? h('span.ig-stamp-reward', FX.ico('gift'), b.rewards[0].title) : null)
+          : h('div.ig-stamp-card.empty', h('b', t('Make your first purchase to start collecting.')))),
+      h('div.ig-actions', h('a.ig-act', { href: '#/shop/' + s.shop_code, 'aria-label': t('Earn') }, FX.ico('check')),
+        h('a.ig-act', { href: '#/shop/' + s.shop_code + '?tab=rewards', 'aria-label': t('Rewards') }, FX.ico('gift')),
+        h('a.ig-act', { href: '#/shop/' + s.shop_code + '?tab=invite', 'aria-label': t('Invite') }, FX.ico('share'))),
+      h('div.ig-caption',
+        s.active_rewards ? h('b', t('{n} reward ready', { n: s.active_rewards })) : null,
+        h('div.meta', s.coins != null && s.coins > 0 ? h('span.pill', '🪙 ' + t('{n} coins', { n: s.coins })) : null,
+          s.streak ? h('span.pill', '🔥 ' + t('{n}-week streak', { n: s.streak })) : null,
+          s.boosts_now[0] ? h('span.pill', '⚡ ' + s.boosts_now[0].multiplier + 'x ' + t('today')) : null,
+          s.next_booking ? h('span.pill', '📅 ' + FX.fmtDT(s.next_booking.starts_at)) : null),
+        tier.next ? h('small.muted', t('{n} more visits to {tier}', { n: tier.to_next, tier: t(tier.next === 'gold' ? 'Gold' : 'Silver') })) : null));
+  }
+  /* story-style row: tap a bubble to open the shop; gradient ring = a reward is waiting */
+  function storiesRow(w, onAdd) {
+    const bubble = (label, href, inner, hot) => h('a.ig-story', { href, 'aria-label': label },
+      h('span.ig-ring' + (hot ? '.hot' : ''), h('span.ig-ring-in', inner)), h('span.ig-story-name', label));
+    return h('div.ig-stories', { role: 'list', 'aria-label': t('My shops') },
+      h('button.ig-story.add', { type: 'button', onclick: onAdd, 'aria-label': t('Add shop') },
+        h('span.ig-ring.plain', h('span.ig-ring-in', FX.ico('plus'))), h('span.ig-story-name', t('Add shop'))),
+      ...(w.shops || []).map(s => bubble(s.shop, '#/shop/' + s.shop_code,
+        s.logo_url ? h('img', { src: s.logo_url, alt: '' }) : h('span.ig-initial', FX.initial(s.shop)), s.active_rewards)));
   }
   function shopAdBanner() {
     const collapsed = localStorage.getItem('fx_shop_ads_collapsed') === '1';
@@ -207,7 +228,7 @@
     const categoryFilter = h('select.discover-category', {
       'aria-label': FX.lang === 'hi' ? 'श्रेणी के अनुसार दुकानें फ़िल्टर करें' : t('Filter shops by category')
     }, h('option', { value: '' }, FX.lang === 'hi' ? 'सभी श्रेणियाँ' : t('All categories')));
-    const discoverBox = h('div.g2');
+    const discoverBox = h('div.ig-grid');
     let userLoc = null;
     let categoriesLoaded = false;
     const shopAds = shopAdBanner();
@@ -229,18 +250,15 @@
           categoryFilter.value = selected;
           categoriesLoaded = true;
         }
-        discoverBox.replaceChildren(...(r.shops.length ? r.shops.map(s => h('a.shopcard', {
-          href: '#/shop/' + s.shop_code
-        }, h('div.row', h('div.logo-s', s.logo_url ? h('img', { src: s.logo_url, alt: '' }) : h('span.category-emoji', s.category_emoji || '🏪')),
-          h('div.grow', h('h3', s.name), ratingSummary(s), h('small.shop-category', FX.lang === 'hi' ? s.category_label_hi : s.category_label)),
-          s.distance_km != null ? h('small.pill', s.distance_km < 1 ? '< 1 km' : s.distance_km + ' km') : null),
-        s.tagline ? h('small', s.tagline) : null,
-          s.address ? h('small.muted', s.address) : null,
-          s.matched_items && s.matched_items.length ? h('div.row.wrap',
-            s.matched_items.map(item => h('span.pill.gold',
-              item.name + (Number(item.offer_price) > 0 ? ' · ' + FX.rupee(item.offer_price) : '')))) : null,
-          h('div.row.wrap', h('span.pill', s.joined ? t('Joined') : t('View shop')),
-            s.is_demo ? h('span.pill.info', FX.lang === 'hi' ? 'डेमो' : 'DEMO') : null))) : [empty('No shops or offers found', 'Try a shop name, area or item name.')]));
+        discoverBox.replaceChildren(...(r.shops.length ? r.shops.map(s => h('a.ig-tile', {
+          href: '#/shop/' + s.shop_code, style: FX.shopVars(s.brand_color), 'aria-label': s.name
+        }, s.logo_url ? h('img', { src: s.logo_url, alt: '', loading: 'lazy' }) : h('span.ig-tile-emoji', s.category_emoji || '🏪'),
+          s.is_demo ? h('span.ig-tile-flag', FX.lang === 'hi' ? 'डेमो' : 'DEMO') : null,
+          s.distance_km != null ? h('span.ig-tile-flag.dist', s.distance_km < 1 ? '< 1 km' : (Math.round(s.distance_km * 10) / 10) + ' km') : null,
+          h('span.ig-tile-cap', h('b', s.name),
+            h('small', s.matched_items && s.matched_items.length
+              ? s.matched_items[0].name + (Number(s.matched_items[0].offer_price) > 0 ? ' · ' + FX.rupee(s.matched_items[0].offer_price) : '')
+              : (s.joined ? t('Joined') : (FX.lang === 'hi' ? s.category_label_hi : s.category_label) || t('View shop')))))) : [empty('No shops or offers found', 'Try a shop name, area or item name.')]));
       } catch (e) {
         discoverBox.replaceChildren(h('div.card', h('p.err', e.message)));
       }
@@ -260,16 +278,16 @@
       }, () => toast(t('Location permission was denied. Search by name instead.')), {
         enableHighAccuracy: false, timeout: 10000, maximumAge: 300000
       });
-    } }, '📍 ' + t('Near me'));
+    } }, FX.ico('pin'), t('Near me'));
     discover();
     const hr = new Date().getHours(), hello = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
     const name = (S.user && S.user.name) || '';
-    const tileItems = [['🏪', 'Add shop', () => { code.focus(); code.scrollIntoView({ behavior: 'smooth', block: 'center' }); }], ['🎁', 'My rewards', '#/rewards', w.total_rewards || null], ['�', 'Bookings', '#/bookings'], ['🔔', 'Alerts', FX.inbox, S.unread || null]];
+    const tileItems = [['plus', 'Add shop', () => { code.focus(); code.scrollIntoView({ behavior: 'smooth', block: 'center' }); }], ['gift', 'My rewards', '#/rewards', w.total_rewards || null], ['cal', 'Bookings', '#/bookings'], ['bell', 'Alerts', FX.inbox, S.unread || null]];
     const tiles = FX.tiles(tileItems);
     const chaiAction = S.user && S.user.chai_enabled ? h('a.chai-home-cta', { href: '#/chai' },
-      h('span.chai-home-icon', '🍵'),
+      h('span.chai-home-icon', FX.ico('chai')),
       h('span.grow', h('b', t('Chai Invite')), h('small', t(S.user.chai_suspended ? 'Access paused while reports are reviewed' : 'Find a chai companion at a partner shop'))),
-      h('span.chai-home-arrow', '→')) : null;
+      h('span.chai-home-arrow', FX.ico('arrow'))) : null;
     const hero = h('div.hero-me', h('div', h('h1', t(hello) + (name ? ', ' + name : '')),
       !w.shops.length ? h('p', t('Scan a shop QR code to get your first stamp.')) : null),
       w.shops.length ? h('div.hero-stats', h('div.hero-stat', h('b', w.total_rewards), h('span', t('Rewards ready'))), h('div.hero-stat', h('b', w.shops.length), h('span', t('Shops'))), h('div.hero-stat', h('b', w.total_visits), h('span', t('Visits')))) : null,
@@ -277,11 +295,12 @@
       tiles);
     const how = h('div.card.stack', h('h3', t('How it works')),
       [['📷', 'Scan the QR code at the counter'], ['✅', 'Tap once after you buy to collect a stamp'], ['🎁', 'Show your reward pass and enjoy']].map(([e, x]) => h('div.row', h('span', { style: 'font-size:calc(26px * var(--font-scale, .8))' }, e), h('span', t(x)))));
-    return h('div.stack.l.customer-home', shopAds.element, hero,
+    const stories = storiesRow(w, () => { code.focus(); code.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
+    return h('div.stack.l.customer-home', stories, shopAds.element, hero,
       w.shops.length ? h('div.section-t', t('My shops')) : null,
-      w.shops.length ? h('div.g2', w.shops.map(shopCard)) : how,
-      h('div.card.stack', h('div.row.between', h('h3', t('Discover shops')), nearbyBtn),
-        h('div.g2', search, categoryFilter), discoverBox),
+      w.shops.length ? h('div.ig-feed', w.shops.map(shopCard)) : how,
+      h('section.ig-explore', h('div.row.between', h('h3', t('Discover shops')), nearbyBtn),
+        h('div.ig-search', FX.ico('pin'), search, categoryFilter), discoverBox),
       h('div.card.stack', h('h3', t('Add a shop by code')), h('div.row', code, h('button.btn', { onclick: () => { const c = code.value.trim(); if (c) FX.go('shop/' + encodeURIComponent(c)); } }, t('Open')))),
       h('div.card.stack', h('div', h('h3', t('Support OFFLet')), h('p.muted.small', t('OFFLet is free for customers. Your voluntary support helps keep it available.'))),
         FX.donationButton('OFFLet is free for customers. Your voluntary support helps keep it available.')));
@@ -537,14 +556,20 @@
       biz.hours ? h('span.shop-hours', { title: t('Open: {h}', { h: biz.hours }) },
         shopIcon('clock'), h('span', t('Open: {h}', { h: biz.hours }))) : null,
       socialLinks, links) : null;
-    return h('div.stack', h('div.shophead', { style: c },
-      h('div.shophead-main', h('div.logo-s', biz.logo_url ? h('img', { src: biz.logo_url, alt: '' }) : h('span.category-emoji', biz.category_emoji || FX.initial(biz.name))),
-        h('div.grow', h('h1', biz.name), h('div.row.wrap', h('div.small', FX.lang === 'hi' ? biz.category_label_hi : biz.category_label),
+    const stat = (n, label) => h('div.ig-stat', h('b.num', n), h('span', label));
+    const ratingN = Number(biz.rating_count || 0);
+    const avatarNode = biz.logo_url ? h('img', { src: biz.logo_url, alt: '' }) : h('span.ig-initial', biz.category_emoji || FX.initial(biz.name));
+    return h('div.stack', h('div.shophead.ig-profile', { style: c },
+      h('div.ig-prof-top', h('span.ig-ring.big' + (biz.followed ? '' : '.plain'), h('span.ig-ring-in', avatarNode)),
+        h('div.ig-stats', stat(biz.followers_count != null ? biz.followers_count : 0, t('Followers')),
+          stat((biz.offers || []).length, t('Offers')),
+          stat(ratingN ? Number(biz.rating_average).toFixed(1) : '–', t('Rating')))),
+      h('div.ig-bio', h('h1', biz.name),
+        h('div.row.wrap', h('span.ig-cat', FX.lang === 'hi' ? biz.category_label_hi : biz.category_label),
           biz.is_demo ? h('span.pill.info', FX.lang === 'hi' ? 'डेमो' : 'DEMO') : null,
           me && me.tier ? tierPill(me.tier.tier) : null),
-        ratingSummary(biz), biz.tagline ? h('div.small', biz.tagline) : null, biz.address ? h('div.small.muted', biz.address) : null)),
-      shopFollowButton(biz),
-      contactActions),
+        biz.tagline ? h('div', biz.tagline) : null, biz.address ? h('div.small.muted', biz.address) : null),
+      h('div.ig-prof-actions', shopFollowButton(biz), contactActions)),
       biz.is_demo ? h('div.banner.blue', '🧪 ' + (FX.lang === 'hi'
         ? 'डेमो दुकान: ऑफ़र, कीमतें और इनाम उदाहरण हैं। अनुरोध किसी वास्तविक दुकान को नहीं भेजे जाते।'
         : 'Demo listing: offers, prices and rewards are examples. Requests are not sent to a real shop.')) : null,

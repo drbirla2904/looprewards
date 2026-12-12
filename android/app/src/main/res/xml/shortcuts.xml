@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="rewards" android:enabled="true" android:shortcutShortLabel="@string/shortcut_rewards" android:shortcutLongLabel="@string/shortcut_rewards_long">
+        <intent android:action="android.intent.action.VIEW" android:data="https://offlet.in/app/#/rewards" android:targetPackage="in.offlet.app" android:targetClass="in.offlet.app.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="scan" android:enabled="true" android:shortcutShortLabel="@string/shortcut_scan" android:shortcutLongLabel="@string/shortcut_scan_long">
+        <intent android:action="android.intent.action.VIEW" android:data="https://offlet.in/app/#/scan" android:targetPackage="in.offlet.app" android:targetClass="in.offlet.app.MainActivity" />
+    </shortcut>
+    <shortcut android:shortcutId="offers" android:enabled="true" android:shortcutShortLabel="@string/shortcut_offers" android:shortcutLongLabel="@string/shortcut_offers_long">
+        <intent android:action="android.intent.action.VIEW" android:data="https://offlet.in/app/#/offers" android:targetPackage="in.offlet.app" android:targetClass="in.offlet.app.MainActivity" />
+    </shortcut>
+</shortcuts>

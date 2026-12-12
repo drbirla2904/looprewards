@@ -50,7 +50,7 @@ DESIGN_BRANDING = {
     "organic": {"brand": "#47785b", "background": "#f5f7ef", "icon_start": "#79a985",
                 "icon_end": "#345a43", "icon_accent": "#d8a84e"},
 }
-ASSET_VERSION = "2.6.106"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
+ASSET_VERSION = "2.9.0"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
 SEO_TITLE = "OFFLet | Digital Loyalty Rewards for Local Shops"
 SEO_DESCRIPTION = ("OFFLet helps local shops bring customers back with digital loyalty cards, QR-code rewards, "
                   "bookings and offers. Start a free trial with no app to install.")
@@ -248,7 +248,9 @@ def manifest(request):
     design = requested_design if requested_design in DESIGN_BRANDING else _active_design()
     palette = DESIGN_BRANDING[design]
     response = JsonResponse({"name": "OFFLet", "short_name": "OFFLet", "start_url": "/app/", "scope": "/",
-        "display": "standalone", "background_color": "#ffffff", "theme_color": palette["brand"],
+        "id": "/app/", "display": "standalone", "display_override": ["standalone", "minimal-ui"],
+        "orientation": "portrait", "lang": "en-IN", "dir": "ltr", "categories": ["shopping", "business", "lifestyle"],
+        "background_color": "#ffffff", "theme_color": palette["brand"],
         "description": "Rewards, bookings and repeat customers for local businesses.",
         "icons": [{"src": f"/icon.svg?design={design}", "sizes": "any", "type": "image/svg+xml",
                    "purpose": "any"},
@@ -258,7 +260,11 @@ def manifest(request):
                    "purpose": "any"},
                   {"src": "/static/app/offlet-icon-maskable-512.png", "sizes": "512x512", "type": "image/png",
                    "purpose": "maskable"}],
-        "shortcuts": [{"name": "My rewards", "url": "/app/"}]})
+        "shortcuts": [
+            {"name": "My rewards", "short_name": "Rewards", "url": "/app/#/rewards", "description": "Open your reward passes"},
+            {"name": "Scan a shop QR", "short_name": "Scan", "url": "/app/#/scan", "description": "Collect a stamp"},
+            {"name": "Local offers", "short_name": "Offers", "url": "/app/#/offers", "description": "Deals from shops near you"},
+            {"name": "Today", "short_name": "Today", "url": "/app/", "description": "Home"}]})
     response["Cache-Control"] = "no-cache"
     return response
 
@@ -286,14 +292,31 @@ def assetlinks(request):
 def sw(request):
     """Service worker: stale-while-revalidate for the versioned app assets only. HTML and /api/ always hit the
     network, so a stale screen or a cached private response can never be served."""
-    js = ("const V='offlet-%s';"
+    offline = ("<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+               "<title>Offline</title><body style=\"margin:0;min-height:100vh;display:grid;place-items:center;text-align:center;"
+               "font-family:-apple-system,Segoe UI,Roboto,sans-serif;color:#262626;padding:24px\"><div><div style=\"font-size:56px\">&#128246;</div>"
+               "<h1 style=\"font-size:20px;margin:12px 0 6px\">You are offline</h1>"
+               "<p style=\"color:#737373;margin:0 0 18px\">Check your connection. Your stamps and rewards are safe.</p>"
+               "<button onclick=location.reload() style=\"background:#0b78d8;color:#fff;border:0;border-radius:8px;padding:11px 20px;"
+               "font-weight:600;font-size:15px\">Try again</button></div></body>")
+    js = ("const V='offlet-%s',OFFLINE=%s;"
           "self.addEventListener('install',()=>self.skipWaiting());"
           "self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all("
           "k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));"
           "self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);"
+          "if(r.mode==='navigate'){e.respondWith(fetch(r).catch(()=>new Response(OFFLINE,{status:503,headers:{'Content-Type':'text/html;charset=utf-8'}})));return}"
           "if(r.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith('/static/app/'))return;"
           "e.respondWith(caches.open(V).then(c=>c.match(r).then(h=>{"
-          "const f=fetch(r).then(x=>{if(x.ok)c.put(r,x.clone());return x}).catch(()=>h);return h||f})))});") % ASSET_VERSION
+          "const f=fetch(r).then(x=>{if(x.ok)c.put(r,x.clone());return x}).catch(()=>h);return h||f})))});"
+          # Web Push: show the notification, and open/focus the app at the in-app path when it is tapped
+          "self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){}"
+          "e.waitUntil(self.registration.showNotification(d.title||'OFFLet',{body:d.body||'',"
+          "icon:'/static/app/offlet-icon-192.png',badge:'/static/app/offlet-icon-192.png',"
+          "data:{url:(typeof d.url==='string'&&d.url[0]==='/'&&d.url[1]!=='/')?d.url:'/app/'}}))});"
+          "self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||'/app/';"
+          "e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{"
+          "for(const c of l){if(c.url.startsWith(location.origin)&&'focus'in c){c.navigate(u).catch(()=>{});return c.focus()}}"
+          "return clients.openWindow(u)}))});") % (ASSET_VERSION, json.dumps(offline))
     resp = HttpResponse(js, content_type="application/javascript")
     resp["Cache-Control"] = "no-cache"
     return resp
