@@ -29,3 +29,12 @@
 ## Tests
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
+
+## v3.0.0
+- New splash screen (story-gradient ring, wordmark, progress bar; reduced-motion and dark variants).
+- In-app update bar: the service worker checks hourly and on focus; when a new version activates, an "Update" bar offers a reload.
+- Offers: customers can like/unlike offers (feed + shop offers page) and share them (Web Share, clipboard fallback). New `OfferLike` model, migration 0042, `POST/DELETE /api/offers/<id>/like/`. Owners see like counts.
+- Consistent spacing system (gutters, section gaps, card padding) tuned for phones.
+- Customer home: removed the rewards/shops/visits stats row.
+- Owner rewards page: only "Quick add a reward" remains.
+- Run `python manage.py migrate` and `python manage.py test core` after deploying.

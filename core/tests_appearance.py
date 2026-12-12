@@ -74,14 +74,12 @@ class AppAppearanceTests(APITestCase):
     def test_startup_splash_shows_brand_name_and_rewards_icon(self):
         shell = self.client.get("/app/")
 
-        self.assertContains(shell, '<strong class="startup-title" aria-label="OFFLet">')
-        self.assertContains(shell, '<span class="startup-off" aria-hidden="true">OFF</span>')
-        self.assertContains(shell, '<span class="startup-let" aria-hidden="true">Let</span>')
+        self.assertContains(shell, '<strong class="sp-word" aria-label="OFFLet">OFFLet</strong>')
+        self.assertContains(shell, '<span class="sp-ring" aria-hidden="true">')
         self.assertContains(shell, f'src="/static/app/offlet-gift-box.svg?v={ASSET_VERSION}"')
         self.assertEqual(shell.content.decode().count('class="startup-splash"'), 1)
-        self.assertContains(shell, 'class="startup-badge startup-badge--coin"')
-        self.assertContains(shell, 'class="startup-badge startup-badge--offer"')
-        self.assertContains(shell, 'class="startup-tagline">Rewards, coins &amp; offers')
+        self.assertContains(shell, 'class="sp-foot" aria-hidden="true"><span>Rewards, coins &amp; offers</span>')
+        self.assertContains(shell, 'class="sp-bar"><i></i>')
         self.assertContains(shell, '<div id="root"></div>')
         self.assertContains(shell, "Promise.all([splashMinimum,appReady])")
         self.assertContains(shell, "OFFLet could not load")

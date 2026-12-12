@@ -120,13 +120,17 @@ class ShopOfferItemSerializer(serializers.ModelSerializer):
 class ShopOfferSerializer(serializers.ModelSerializer):
     items = ShopOfferItemSerializer(many=True, read_only=True)
     expired = serializers.SerializerMethodField()
+    likes = serializers.SerializerMethodField()
 
     def get_expired(self, obj):
         return bool(obj.ends_on and obj.ends_on < timezone.localdate())
 
+    def get_likes(self, obj):
+        return obj.likes.count()
+
     class Meta:
         model = ShopOffer
-        fields = ["id", "offer_type", "value", "title", "ends_on", "expired", "active", "items"]
+        fields = ["id", "offer_type", "value", "title", "ends_on", "expired", "active", "items", "likes"]
 
 
 class TaskSerializer(serializers.ModelSerializer):

@@ -51,6 +51,7 @@ urlpatterns = [
     path("billing/webhook/", b.webhook), path("billing/upi/", b.upi_submit), path("billing/upi-qr.png", b.upi_qr),
     # ---- v2 growth layer ----
     path("auth/logout/", ev.logout),
+    path("offers/<int:offer_id>/like/", ev.offer_like),
     path("push/config/", wp.push_config),
     path("push/subscribe/", wp.push_subscribe),
     path("push/unsubscribe/", wp.push_unsubscribe),

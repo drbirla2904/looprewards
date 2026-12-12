@@ -158,6 +158,9 @@ def discover_shops(request):
         list(shops.filter(is_demo=False).select_related("owner").prefetch_related("offers__items__media", "chai_settings").order_by("name")[:200])
         + list(shops.filter(is_demo=True).select_related("owner").prefetch_related("offers__items__media", "chai_settings").order_by("category", "name")[:50])
     )
+    offer_ids = [o.id for b in businesses for o in b.offers.all()]
+    like_counts = dict(OfferLike.objects.filter(offer_id__in=offer_ids).values("offer_id").annotate(n=Count("id")).values_list("offer_id", "n"))
+    my_likes = set(OfferLike.objects.filter(user=request.user, offer_id__in=offer_ids).values_list("offer_id", flat=True)) if request.user.is_authenticated else set()
     chai_bonus = (ChaiInviteSettings.objects.filter(pk=1).values_list("bonus_coins", flat=True).first() or 20
                   if settings.CHAI_INVITE_ENABLED else 0)
     chai_radius = (ChaiInviteSettings.objects.filter(pk=1).values_list("invite_radius_km", flat=True).first() or 5
@@ -226,6 +229,8 @@ def discover_shops(request):
                 "value": str(offer.value),
                 "ends_on": offer.ends_on.isoformat() if offer.ends_on else None,
                 "items": items,
+                "likes": like_counts.get(offer.id, 0),
+                "liked": offer.id in my_likes,
             })
         shop_chai = getattr(biz, "chai_settings", None)
         shop_chai_enabled = bool(shop_chai and shop_chai.enabled and shop_chai.accepting_requests) if shop_chai else bool(settings.CHAI_INVITE_ENABLED)
@@ -366,6 +371,11 @@ def public_business(request, code):
         biz.offers.filter(active=True).filter(
             Q(ends_on__isnull=True) | Q(ends_on__gte=timezone.localdate())).prefetch_related("items"), many=True
     ).data
+    if data["offers"]:
+        ids = [o["id"] for o in data["offers"]]
+        counts = dict(OfferLike.objects.filter(offer_id__in=ids).values("offer_id").annotate(n=Count("id")).values_list("offer_id", "n"))
+        mine = set(OfferLike.objects.filter(user=request.user, offer_id__in=ids).values_list("offer_id", flat=True)) if request.user.is_authenticated else set()
+        data["offers"] = [{**o, "likes": counts.get(o["id"], 0), "liked": o["id"] in mine} for o in data["offers"]]
     data["brand"] = {"name": settings.BRAND_NAME, "domain": settings.BRAND_DOMAIN, "url": settings.BASE_URL}
     shop_chai = getattr(biz, "chai_settings", None)
     data["chai_enabled"] = bool(settings.CHAI_INVITE_ENABLED and (not shop_chai or (shop_chai.enabled and shop_chai.accepting_requests)))
@@ -665,6 +675,7 @@ def my_businesses(request):
 
 from . import counter
 from .models import StaffMember, can_manage
+from .models import OfferLike
 
 
 @api_view(["GET", "POST", "DELETE"])

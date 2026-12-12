@@ -1,5 +1,6 @@
 """v2 API: wallet, customer CRM, campaigns, insights, boosts, perks, services, bookings, feedback, blueprints."""
 from .security import check_image_upload, check_video_upload
+from .models import OfferLike
 from datetime import date, timedelta
 import json
 from decimal import Decimal, InvalidOperation
@@ -1248,3 +1249,17 @@ def booking_action(request, pk):
                "no_show": "was marked as missed"}[new]
         push(b.profile.user, f"{biz.name}: your {b.service.name} booking on {when} {msg}.", link=f"/b/{biz.shop_code}/?tab=book")
     return Response(BookingSerializer(b).data)
+
+
+@api_view(["POST", "DELETE"])
+def offer_like(request, offer_id):
+    """Like (POST) or unlike (DELETE) a live offer. Returns the new state so the heart updates instantly."""
+    offer = get_object_or_404(ShopOffer, pk=offer_id, active=True, business__status="active")
+    today = timezone.localdate()
+    if offer.ends_on and offer.ends_on < today:
+        raise ValidationError("This offer has ended.")
+    if request.method == "POST":
+        OfferLike.objects.get_or_create(user=request.user, offer=offer)
+    else:
+        OfferLike.objects.filter(user=request.user, offer=offer).delete()
+    return Response({"liked": request.method == "POST", "likes": offer.likes.count()})

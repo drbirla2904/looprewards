@@ -149,3 +149,34 @@ class WebPushApiTest(APITestCase):
             self.assertEqual(bad.status_code, 400)
             self.assertEqual(self.client.post("/api/push/unsubscribe/", {"endpoint": body["endpoint"]}, format="json").status_code, 204)
             self.assertEqual(PushSubscription.objects.filter(user=user).count(), 0)
+
+
+class OfferLikeTest(APITestCase):
+    def setUp(self):
+        from .models import Business, ShopOffer
+        self.owner = User.objects.create_user("9000000501", password="secret1", role="owner")
+        self.customer = User.objects.create_user("9000000502", password="secret1", role="customer")
+        self.business = Business.objects.create(owner=self.owner, name="Like Cafe")
+        self.offer = ShopOffer.objects.create(business=self.business, offer_type="percent_off", value=10, title="Ten off")
+        self.client.credentials(HTTP_AUTHORIZATION="Token " + Token.objects.create(user=self.customer).key)
+
+    def test_like_is_idempotent_and_counted(self):
+        url = f"/api/offers/{self.offer.id}/like/"
+        self.assertEqual(self.client.post(url).data, {"liked": True, "likes": 1})
+        self.assertEqual(self.client.post(url).data, {"liked": True, "likes": 1})  # tapping twice never double counts
+        self.assertEqual(self.client.delete(url).data, {"liked": False, "likes": 0})
+
+    def test_like_shows_in_shop_payload(self):
+        self.client.post(f"/api/offers/{self.offer.id}/like/")
+        offers = self.client.get(f"/api/b/{self.business.shop_code}/").data["offers"]
+        self.assertEqual((offers[0]["likes"], offers[0]["liked"]), (1, True))
+
+    def test_cannot_like_unknown_or_inactive_offer(self):
+        self.assertEqual(self.client.post("/api/offers/999999/like/").status_code, 404)
+        self.offer.active = False
+        self.offer.save()
+        self.assertEqual(self.client.post(f"/api/offers/{self.offer.id}/like/").status_code, 404)
+
+    def test_login_required(self):
+        self.client.credentials()
+        self.assertEqual(self.client.post(f"/api/offers/{self.offer.id}/like/").status_code, 401)

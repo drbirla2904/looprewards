@@ -586,6 +586,16 @@ class Notification(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
 
+class OfferLike(models.Model):
+    """A customer liking (upvoting) a shop's offer. One like per person per offer."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="offer_likes")
+    offer = models.ForeignKey(ShopOffer, on_delete=models.CASCADE, related_name="likes")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("user", "offer"), name="one_like_per_user_offer")]
+
+
 class PushSubscription(models.Model):
     """A browser/phone that agreed to receive Web Push notifications for this user."""
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="push_subscriptions")

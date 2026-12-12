@@ -117,6 +117,59 @@
   }
 
   /* ---------- home: one punch card per shop ---------- */
+  /* heart / upvote on an offer: optimistic, reverts if the server says no */
+  function heartIcon(filled) {
+    const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', 'M12 21s-7.5-4.6-9.6-9.2C.9 8.4 2.7 4.5 6.4 4.5c2 0 3.5 1.1 4.2 2.4L12 8.6l1.4-1.7c.7-1.3 2.2-2.4 4.2-2.4 3.7 0 5.5 3.9 4 7.3C19.5 16.4 12 21 12 21z');
+    path.setAttribute('fill', filled ? 'currentColor' : 'none'); path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '1.9'); path.setAttribute('stroke-linejoin', 'round');
+    svg.appendChild(path);
+    return svg;
+  }
+  function likeButton(offer, extraClass) {
+    if (!offer || !offer.id || S.role !== 'customer') return null;
+    let liked = Boolean(offer.liked), count = Number(offer.likes || 0);
+    const btn = h('button.ig-like' + (extraClass || ''), { type: 'button' });
+    const paint = () => {
+      btn.classList.toggle('liked', liked);
+      btn.setAttribute('aria-pressed', String(liked));
+      btn.setAttribute('aria-label', t(liked ? 'Unlike this offer' : 'Like this offer') + (count ? ' (' + count + ')' : ''));
+      btn.replaceChildren(heartIcon(liked), h('span', count ? String(count) : t('Like')));
+    };
+    btn.addEventListener('click', async e => {
+      e.stopPropagation();
+      const before = { liked, count };
+      liked = !liked; count = Math.max(0, count + (liked ? 1 : -1)); paint();
+      btn.classList.remove('pop'); void btn.offsetWidth; if (liked) btn.classList.add('pop');
+      FX.haptic(liked ? 14 : 8);
+      try {
+        const r = await api('offers/' + offer.id + '/like/', liked ? 'POST' : 'DELETE', {});
+        liked = r.liked; count = r.likes; offer.liked = liked; offer.likes = count; paint();
+      } catch (err) { liked = before.liked; count = before.count; paint(); toast(err.message, true); }
+    });
+    paint();
+    return btn;
+  }
+  /* share an offer through the phone's share sheet (WhatsApp, Instagram, SMS...), or copy the link */
+  function shareButton(shop, offer) {
+    const btn = h('button.ig-like.on-media', { type: 'button', 'aria-label': t('Share this offer') });
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+    path.setAttribute('d', 'M22 3 9.5 10.5M22 3l-7 18-4.2-7.8L3 9z'); path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'currentColor');
+    path.setAttribute('stroke-width', '1.9'); path.setAttribute('stroke-linejoin', 'round'); svg.appendChild(path);
+    btn.append(svg, h('span', t('Share')));
+    btn.addEventListener('click', async e => {
+      e.stopPropagation();
+      const url = location.origin + '/app/#/shop/' + encodeURIComponent(shop.shop_code) + '?tab=offers';
+      const text = (offer && offer.title ? offer.title + ' - ' : '') + shop.name;
+      try {
+        if (navigator.share) await navigator.share({ title: shop.name, text, url });
+        else { await navigator.clipboard.writeText(url); toast(t('Link copied')); }
+      } catch (err) { /* cancelled */ }
+    });
+    return btn;
+  }
   function shopCard(s) {
     const b = s.best, tier = s.tier;
     const ring = (inner, hot) => h('span.ig-ring' + (hot ? '.hot' : ''), h('span.ig-ring-in', inner));
@@ -290,7 +343,6 @@
       h('span.chai-home-arrow', FX.ico('arrow'))) : null;
     const hero = h('div.hero-me', h('div', h('h1', t(hello) + (name ? ', ' + name : '')),
       !w.shops.length ? h('p', t('Scan a shop QR code to get your first stamp.')) : null),
-      w.shops.length ? h('div.hero-stats', h('div.hero-stat', h('b', w.total_rewards), h('span', t('Rewards ready'))), h('div.hero-stat', h('b', w.shops.length), h('span', t('Shops'))), h('div.hero-stat', h('b', w.total_visits), h('span', t('Visits')))) : null,
       chaiAction,
       tiles);
     const how = h('div.card.stack', h('h3', t('How it works')),
@@ -382,6 +434,7 @@
           }
         }}, media,
           h('div.local-offer-overlay'),
+          offer ? h('div.local-offer-side', likeButton(offer, '.on-media'), shareButton(shop, offer)) : null,
           h('div.local-offer-content', h('div.row.between', h('div.local-offer-shop', h('b', shop.name), h('div.local-offer-meta', ratingSummary(shop), distance)), follow),
             offerCopy));
         return card;
@@ -441,7 +494,8 @@
       return h('div.offer-group.stack.s',
         h('div.offer-group-head', h('div.stack.s', h('span.offer-badge', label),
           offer.title ? h('b.offer-title', offer.title) : null),
-        left != null ? h('span.offer-left' + (left <= 2 ? '.hot' : ''), left <= 0 ? t('Ends today') : left === 1 ? t('1 day left') : t('{n} days left', { n: left })) : null),
+        h('div.row.s', left != null ? h('span.offer-left' + (left <= 2 ? '.hot' : ''), left <= 0 ? t('Ends today') : left === 1 ? t('1 day left') : t('{n} days left', { n: left })) : null,
+          likeButton(offer))),
         h('div.offer-customer-items', offer.items.map(item => {
           const price = Number(item.price);
           const discounted = offer.offer_type !== 'bogo';
