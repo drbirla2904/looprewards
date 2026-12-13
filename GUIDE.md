@@ -284,7 +284,7 @@ cd /srv/offlet/offlet
 bash ./deploy/deploy.sh
 ```
 
-The script refuses a dirty checkout, takes a PostgreSQL+media backup first, fast-forwards from `origin/firaao-deploy` (override with `BRANCH` in `.env`), installs updated Python requirements, checks settings, applies migrations, collects static files, restarts OFFLet, and checks `/healthz`. If an upgrade fails, it restores the prior code and restarts the previous app version; it does not reverse database migrations. Use additive, backward-compatible migrations.
+The script refuses a dirty checkout, takes a PostgreSQL+media backup first, fast-forwards from `origin/firaao-deploy` (override with `BRANCH` in `.env`), installs updated Python requirements, checks settings, applies migrations, collects static files, normalizes static-file permissions so the `offlet` service can read them, restarts OFFLet, and checks `/healthz`. If an upgrade fails, it restores the prior code and restarts the previous app version; it does not reverse database migrations. Use additive, backward-compatible migrations.
 
 The global interface design is stored in the database. After this release is deployed, a superuser can sign in to OFFLet, open **Account**, choose a preset, and publish it for all users. The deploy script runs migration `0028_appappearance` automatically; no manual database edit is needed.
 
