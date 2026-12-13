@@ -318,17 +318,16 @@
     const avatar = biz.logo_url
       ? h('img', { src: biz.logo_url, alt: '' })
       : h('span.ig-initial', biz.category_emoji || FX.initial(biz.name));
-    const stat = (value, label) => h('div.ig-stat', h('b.num', value), h('span', label));
-    return h('div.shophead.ig-profile.owner-shop-profile', { style: FX.shopVars(biz.brand_color) },
-      h('div.ig-prof-top',
-        h('span.ig-ring.big.plain', h('span.ig-ring-in', avatar)),
-        h('div.ig-stats',
-          stat(biz.followers_count != null ? biz.followers_count : 0, t('Followers')),
-          stat((biz.offers || []).length, t('Offers')),
-          stat(ratingCount && ratingAverage != null && Number.isFinite(Number(ratingAverage))
-            ? Number(ratingAverage).toFixed(1) : '–', t('Rating')))),
-      h('div.ig-bio', h('h1', biz.name),
-        h('div.row.wrap', h('span.ig-cat', category || t('Shop')))));
+    const rating = ratingCount && ratingAverage != null && Number.isFinite(Number(ratingAverage))
+      ? h('span.shop-rating', { 'aria-label': t('Average rating: {rating} out of 5', {
+        rating: Number(ratingAverage).toFixed(1)
+      }) }, FX.stars(Number(ratingAverage)), h('b', Number(ratingAverage).toFixed(1)))
+      : null;
+    return h('div.shopcard.ig-post.owner-shop-profile',
+      h('header.ig-post-head',
+        h('span.ig-ring', h('span.ig-ring-in', avatar)),
+        h('div.ig-post-who', h('b', biz.name),
+          h('small', rating, category ? h('span.shop-category', category) : null))));
   }
   R[''] = async function () {
     const [[pend, recent], ins, bk, redemptions, profile] = await Promise.all([queueData(), api('b/' + code() + '/insights/?days=30'), S.biz.bookings_enabled ? api('b/' + code() + '/bookings/?status=open') : [], api('b/' + code() + '/redemptions/'), api('b/' + code() + '/')]);
