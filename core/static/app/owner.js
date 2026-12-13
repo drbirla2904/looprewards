@@ -309,17 +309,39 @@
       items.map(([em, title, sub, ok, route]) => h('button.todo' + (ok ? '.done' : ''), { type: 'button', onclick: () => FX.go(route) },
         h('span.dot2', ok ? '✓' : ''), h('div.grow', h('b', t(title)), h('div', h('small', t(sub)))), h('span', em))));
   }
+  function ownerShopProfile(biz, kpis) {
+    const ratingCount = Number(biz.rating_count ?? kpis.rating_count ?? 0);
+    const ratingAverage = biz.rating_average ?? kpis.rating_avg;
+    const category = FX.lang === 'hi'
+      ? biz.category_label_hi || biz.category_label || biz.category
+      : biz.category_label || biz.category;
+    const avatar = biz.logo_url
+      ? h('img', { src: biz.logo_url, alt: '' })
+      : h('span.ig-initial', biz.category_emoji || FX.initial(biz.name));
+    const stat = (value, label) => h('div.ig-stat', h('b.num', value), h('span', label));
+    return h('div.shophead.ig-profile.owner-shop-profile', { style: FX.shopVars(biz.brand_color) },
+      h('div.ig-prof-top',
+        h('span.ig-ring.big.plain', h('span.ig-ring-in', avatar)),
+        h('div.ig-stats',
+          stat(biz.followers_count != null ? biz.followers_count : 0, t('Followers')),
+          stat((biz.offers || []).length, t('Offers')),
+          stat(ratingCount && ratingAverage != null && Number.isFinite(Number(ratingAverage))
+            ? Number(ratingAverage).toFixed(1) : '–', t('Rating')))),
+      h('div.ig-bio', h('h1', biz.name),
+        h('div.row.wrap', h('span.ig-cat', category || t('Shop')))));
+  }
   R[''] = async function () {
-    const [[pend, recent], ins, bk, redemptions] = await Promise.all([queueData(), api('b/' + code() + '/insights/?days=30'), S.biz.bookings_enabled ? api('b/' + code() + '/bookings/?status=open') : [], api('b/' + code() + '/redemptions/')]);
+    const [[pend, recent], ins, bk, redemptions, profile] = await Promise.all([queueData(), api('b/' + code() + '/insights/?days=30'), S.biz.bookings_enabled ? api('b/' + code() + '/bookings/?status=open') : [], api('b/' + code() + '/redemptions/'), api('b/' + code() + '/')]);
     S.redemptionPending = redemptions.length;
     S.pending = pend.length + redemptions.length;
     const k = ins.kpis, reqs = bk.filter(b => b.status === 'requested'), todays = bk.filter(b => b.status === 'confirmed' && new Date(b.starts_at).toDateString() === new Date().toDateString());
+    const shopProfile = ownerShopProfile(Object.assign({}, S.biz, profile), k);
     const quickSellStory = h('div.ig-stories',
       h('a.ig-story.add', { href: '#/posts', 'aria-label': t('Quick Sell') },
         h('span.ig-ring.plain', h('span.ig-ring-in', FX.ico('plus'))),
         h('span.ig-story-name', t('Quick Sell'))));
-    return h('div.stack.l', subBanner(), quickSellStory,
-      h('div.hd', h('div', h('h1', S.biz.name), h('p.muted', t('What needs you right now'))),
+    return h('div.stack.l', subBanner(), quickSellStory, shopProfile,
+      h('div.hd', h('div', h('h1', t('What needs you right now'))),
         h('div.row', h('a.btn.ghost', { href: '#/counter' }, t('Counter code')))),
       FX.tiles([['ticket', 'Redeem', () => {
         const r = document.getElementById('redeem');
