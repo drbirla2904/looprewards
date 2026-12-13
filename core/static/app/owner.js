@@ -323,7 +323,7 @@
         rating: Number(ratingAverage).toFixed(1)
       }) }, FX.stars(Number(ratingAverage)), h('b', Number(ratingAverage).toFixed(1)))
       : null;
-    return h('div.shopcard.ig-post.owner-shop-profile',
+    return h('div.owner-shop-profile',
       h('header.ig-post-head',
         h('span.ig-ring', h('span.ig-ring-in', avatar)),
         h('div.ig-post-who', h('b', biz.name),

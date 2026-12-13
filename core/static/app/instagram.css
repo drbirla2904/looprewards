@@ -89,14 +89,14 @@ input::placeholder{color:var(--ig-mute)}
 .ig-post-who{flex:1;min-width:0;display:grid;line-height:1.25;color:var(--ig-ink)!important;text-decoration:none}
 .ig-post-who b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ig-post-who small{font-size:12px;color:var(--ig-mute)}
-.owner-home-line{display:flex;align-items:center;gap:12px;min-width:0}
+.owner-home-line{display:flex;align-items:center;gap:12px;min-width:0;padding:8px 12px;border:1px solid var(--ig-line);border-radius:12px;background:var(--ig-sub)}
 .owner-home-line>.ig-stories{flex:0 0 68px;width:68px;margin:0;padding:0;overflow:visible;scroll-snap-type:none}
-.owner-home-line>.owner-shop-profile{flex:1;min-width:0;border-bottom:0!important}
-.owner-home-line .owner-shop-profile .ig-post-head{gap:8px;padding:6px 0}
+.owner-home-line>.owner-shop-profile{flex:1;min-width:0}
+.owner-home-line .owner-shop-profile .ig-post-head{gap:10px;padding:0}
 .owner-home-line .owner-shop-profile .ig-post-who{min-width:0}
-.owner-home-line .owner-shop-profile .ig-post-who small{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;overflow:hidden;white-space:nowrap}
+.owner-home-line .owner-shop-profile .ig-post-who small{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .owner-home-line .owner-shop-profile .shop-rating{flex:none}
-.owner-home-line .owner-shop-profile .shop-category{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.owner-home-line .owner-shop-profile .shop-category{margin-left:0}
 .ig-post-media{display:block;color:inherit!important;text-decoration:none;border:1px solid var(--ig-line);border-radius:4px;overflow:hidden}
 .ig-stamp-card{aspect-ratio:16/10;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:8% 9%;background:var(--shop,#5e35b1);color:var(--shop-ink,#fff);position:relative;
   background-image:radial-gradient(circle at 85% 12%,rgba(255,255,255,.22),transparent 45%),linear-gradient(160deg,rgba(0,0,0,.12) 20%,rgba(0,0,0,.38))}
