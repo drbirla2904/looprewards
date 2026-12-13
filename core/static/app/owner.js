@@ -335,12 +335,13 @@
     S.pending = pend.length + redemptions.length;
     const k = ins.kpis, reqs = bk.filter(b => b.status === 'requested'), todays = bk.filter(b => b.status === 'confirmed' && new Date(b.starts_at).toDateString() === new Date().toDateString());
     const shopProfile = ownerShopProfile(Object.assign({}, S.biz, profile), k);
-    const quickSellStory = h('div.ig-stories',
+    const quickSellStory = h('div.ig-stories.owner-quick-sell',
       h('a.ig-story.add', { href: '#/posts', 'aria-label': t('Quick Sell') },
         h('span.ig-ring.plain', h('span.ig-ring-in', FX.ico('plus'))),
         h('span.ig-story-name', t('Quick Sell'))));
-    return h('div.stack.l', subBanner(), quickSellStory, shopProfile,
-      h('div.hd', h('div', h('h1', t('What needs you right now'))),
+    return h('div.stack.l', subBanner(),
+      h('div.owner-home-line', quickSellStory, shopProfile),
+      h('div.hd', h('div', h('h1', t('Give customers a reason to come back.'))),
         h('div.row', h('a.btn.ghost', { href: '#/counter' }, t('Counter code')))),
       FX.tiles([['ticket', 'Redeem', () => {
         const r = document.getElementById('redeem');
