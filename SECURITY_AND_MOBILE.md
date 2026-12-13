@@ -86,7 +86,7 @@ Static assets were version-bumped to 2.8.0 so installed apps refresh.
 - Owners: the Posts page is now **Quick Sell & stock** (nav "Quick Sell"). Two kinds: **Quick Sell** (photo, original price, sale price with live "% off", quantity left, ends in 2h-2 days) and **Stock release** (fresh stock arrived, optional price, shown 1-3 days). Each is published automatically into customers' Local offers feed. Owners can mark sold out, extend, hide, delete; optional alert to customers (max 2 per shop per day).
 - Customers: feed cards show a "Quick Sell - 40% OFF" or "Fresh stock" badge, big sale price with the original struck through, "Only N left" and a live countdown. Ended or sold-out items disappear by themselves.
 - Customer home: Chai tile shows a number when someone has invited you; shop cards keep the stamp-tracking design with one colour for all shops.
-- API: posts gain `kind`, `mrp`, `discount_percent`, `quantity`, `ends_at`, `state`. **New migration 0044: run `python manage.py migrate`.** Chai needs `CHAI_INVITE_ENABLED=1` in `.env` to show.
+- API: posts gain `kind`, `mrp`, `discount_percent`, `quantity`, `ends_at`, `state`. **New migration 0044: run `python manage.py migrate`.** Chai is enabled by default; set `CHAI_INVITE_ENABLED=0` in `.env` to disable.
 - Tests: `QuickSellTest` in `tests_hardening.py`.
 
 ## v3.6.1
