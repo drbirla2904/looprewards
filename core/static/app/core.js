@@ -1311,7 +1311,8 @@
         S.user = null;
         await FX.render(true);
         toast(t('Saved'));
-      }) }, t('Save name'))));
+      }) }, t('Save name'))),
+      h('div.stack.account-profile-settings', pushToggleCard(), designCard));
     const securityPanel = section('account-section--security', 'Sign-in & recovery',
       h('div.stack.s', h('h4', t('Password recovery')),
         h('p.small.muted', t('Add a verified email to receive password-reset codes when SMS is unavailable.')),
@@ -1334,13 +1335,6 @@
           old.value = nw.value = '';
           toast(t('Password changed.'));
         }) }, t('Update password'))));
-    const languagePanel = section('account-section--preferences', 'Preferences',
-      h('div.seg', ['en', 'hi'].map(l => h('button', {
-        'aria-selected': String(FX.lang === l),
-        onclick: () => { FX.setLang(l); FX.start(true); }
-      }, l === 'en' ? 'English' : 'हिन्दी'))));
-    languagePanel.append(pushToggleCard());
-    const preferencesPanel = designCard ? h('div.stack.account-settings-stack', languagePanel, designCard) : languagePanel;
     const privacyPanel = section('account-section--privacy', 'Privacy & data',
       hidden.length ? h('div.stack.s.account-hidden-shops', h('h4', t('Hidden shops')), hidden.map(s => h('div.li',
         h('span.grow', s.business__name),
@@ -1357,13 +1351,13 @@
           }
         } }, t('Delete my account'))),
       h('button.btn.ghost.account-signout', { onclick: FX.signOut }, t('Log out')));
-    const panels = { profile: profilePanel, security: securityPanel, preferences: preferencesPanel, privacy: privacyPanel };
+    const panels = { profile: profilePanel, security: securityPanel, privacy: privacyPanel };
     const tabs = [['profile', 'Profile']];
     if (chaiProfileSection) {
       tabs.push(['chai', 'Chai Invite']);
       panels.chai = chaiProfileSection;
     }
-    tabs.push(['security', 'Security'], ['preferences', 'Preferences'], ['privacy', 'Privacy']);
+    tabs.push(['security', 'Security'], ['privacy', 'Privacy']);
     let active = 'profile';
     const tabBar = h('div.seg.account-settings-tabs', { role: 'tablist', 'aria-label': t('Account sections') });
     const panel = h('div.account-settings-panel');
@@ -1379,7 +1373,7 @@
       h('span', '🍵'), h('span', t(me.chai_suspended ? 'Chai access paused' : 'Open Chai Invites')), h('span', '→')) : null;
     return h('div.stack.l.account-page',
       h('div.account-page-heading', h('div', h('h1', t('Account')),
-        h('p.small.muted', t('Manage your profile, sign-in, preferences and privacy.'))), chaiShortcut),
+        h('p.small.muted', t('Manage your profile, sign-in and privacy.'))), chaiShortcut),
       tabBar, panel);
   };
 

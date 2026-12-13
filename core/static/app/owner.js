@@ -315,7 +315,9 @@
     S.pending = pend.length + redemptions.length;
     const k = ins.kpis, reqs = bk.filter(b => b.status === 'requested'), todays = bk.filter(b => b.status === 'confirmed' && new Date(b.starts_at).toDateString() === new Date().toDateString());
     return h('div.stack.l', subBanner(),
-      h('div.hd', h('div', h('h1', S.biz.name), h('p.muted', t('What needs you right now'))), h('div.row', h('a.btn.ghost', { href: '#/counter' }, t('Counter code')))),
+      h('div.hd', h('div', h('h1', S.biz.name), h('p.muted', t('What needs you right now'))),
+        h('div.row.wrap', h('a.btn', { href: '#/posts' }, FX.ico('plus'), t('Quick Sell')),
+          h('a.btn.ghost', { href: '#/counter' }, t('Counter code')))),
       FX.tiles([['ticket', 'Redeem', () => {
         const r = document.getElementById('redeem');
         if (r) {

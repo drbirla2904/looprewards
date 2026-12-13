@@ -1121,11 +1121,8 @@
           h('div.grow', h('b', item.title), h('small.muted', t('{n} coins', { n: item.coins }) + ' · ' + item.code)),
           pill(t(item.status), item.status === 'approved' ? 'ok' : ''))))) : null);
   }
-  function rewardsTab(biz, me) {
-    const act = me.rewards.filter(g => g.status === 'active'), old = me.rewards.filter(g => g.status !== 'active');
-    const coinCard = coinRewardsCard(me.coins, () => refreshShop(biz.shop_code), biz);
-    const tickets = me.scratch_tickets || [];
-    const scratchCard = tickets.length ? h('div.card.stack.scratch-cards',
+  function scratchCards(tickets, biz) {
+    return tickets.length ? h('div.card.stack.scratch-cards',
       h('div.row', h('span.scratch-section-icon', '🎟️'), h('h3', t('Scratch Cards')), pill(t('{n} ready', { n: tickets.filter(item => !item.revealed).length }), 'info')),
       tickets.map(item => h('div.scratch-ticket' + (item.revealed ? '.revealed' : '.ready'),
         h('div.scratch-ticket-art', h('span.scratch-art-icon', item.revealed ? item.is_winner ? '🎁' : '✨' : '🎟️'),
@@ -1154,7 +1151,11 @@
               }]] : []
             });
           }) }, t('Scratch now'))))) : null;
-    return h('div.stack', coinCard, scratchCard,
+  }
+  function rewardsTab(biz, me) {
+    const act = me.rewards.filter(g => g.status === 'active'), old = me.rewards.filter(g => g.status !== 'active');
+    const coinCard = coinRewardsCard(me.coins, () => refreshShop(biz.shop_code), biz);
+    return h('div.stack', coinCard, scratchCards(me.scratch_tickets || [], biz),
       act.length ? act.map(g => ticket(g, null, biz.brand_color, biz.name)) : empty('No rewards ready', 'Keep collecting stamps. Your rewards appear here.'),
       old.length ? h('details', h('summary.muted', t('Past rewards ({n})', { n: old.length })), h('div.stack', { style: 'margin-top:10px' }, old.map(g => ticket(g)))) : null);
   }
@@ -1162,13 +1163,28 @@
     const w = await api('me/wallet/');
     const groups = await Promise.all(w.shops.map(async shop => {
       const me = await api('me/shop/' + shop.shop_code + '/');
-      return { shop, me, active: me.rewards.filter(g => g.status === 'active') };
+      return {
+        shop, me,
+        active: me.rewards.filter(g => g.status === 'active'),
+        past: me.rewards.filter(g => g.status !== 'active'),
+        scratch: me.scratch_tickets || []
+      };
     }));
-    const available = groups.filter(({ me, active }) =>
-      active.length || me.coins.enabled || me.coins.balance || me.coins.redemptions.length);
-    return h('div.stack.l', h('h1', t('My rewards')), available.length ? available.map(({ shop, me, active }) =>
-      h('div.stack', h('h2', shop.shop), coinRewardsCard(me.coins, () => FX.render(true), shop),
-        active.length ? active.map(g => ticket(g, shop.shop, shop.brand_color, shop.shop)) : null)) :
+    const available = groups.filter(({ me, active, past, scratch }) =>
+      active.length || past.length || scratch.length || me.coins.enabled || me.coins.balance || me.coins.redemptions.length);
+    return h('div.stack.l.rewards-home',
+      h('div.reward-home-head', h('div', h('h1', t('My rewards')), h('p.small.muted', t('Your rewards are grouped by shop.')))),
+      available.length ? available.map(({ shop, me, active, past, scratch }) => {
+        const ready = active.length + scratch.filter(item => !item.revealed).length;
+        return h('section.stack.reward-shop-group',
+          h('div.reward-shop-heading', h('h2', shop.shop), ready ? pill(t('{n} ready', { n: ready }), 'ok') : null),
+          coinRewardsCard(me.coins, () => FX.render(true), shop),
+          scratchCards(scratch, shop),
+          active.length ? h('div.stack.reward-ready-section', h('h3', t('Ready to use')),
+            active.map(g => ticket(g, shop.shop, shop.brand_color, shop.shop))) : null,
+          past.length ? h('details.reward-past', h('summary.muted', t('Past rewards ({n})', { n: past.length })),
+            h('div.stack', { style: 'margin-top:10px' }, past.map(g => ticket(g, shop.shop, shop.brand_color, shop.shop)))) : null);
+      }) :
       empty('No rewards ready', 'Keep collecting stamps. Your rewards appear here.'));
   };
 
@@ -1381,7 +1397,7 @@
     return h('div.stack.l.chai-create-page',
       h('a.btn.ghost', { href: '#/chai' }, t('Back to Chai Invites')),
       h('div.chai-page-heading', h('div', h('h1', t('Plan a chai meet-up')),
-        h('p.muted', t('Choose one partner shop. We’ll invite a small group of eligible customers there; the shop is notified too.')))),
+        h('p.muted', t('Choose one partner shop. We’ll randomly invite a small group of eligible OFFLet members who match your preferences; the shop is notified too.')))),
       h('section.stack.chai-location-section', h('h2', t('1. Choose a shop')),
         h('div.row.wrap', nearby, browseAll),
         h('div.row.chai-shop-search', search, find), searchStatus, results, selected),
@@ -1513,7 +1529,8 @@
     draw();
     return h('div.stack.l.chai-page',
       h('div.chai-page-heading', h('div', h('h1', t('Chai Invites')),
-        h('p.muted', t('Meet at a partner shop. Your phone and exact location stay private.'))),
+        h('p.muted', t('Meet new friends through random Chai matching with eligible OFFLet members.')),
+        h('p.small.muted', t('Meet at a partner shop. Your phone and exact location stay private.'))),
         h('a.btn', { href: '#/chai/new' }, t('Create a Chai Invite'))),
       chaiJourney(journey), tabBar, content);
   };
