@@ -10,6 +10,7 @@ from rest_framework.exceptions import Throttled, ValidationError
 # --------------------------------------------------------------------------- uploads
 SAFE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".mp4", ".webm", ".mov"}
 IMAGE_FORMATS = {"JPEG", "PNG", "WEBP"}
+MAX_PIXELS = 40_000_000
 
 
 def safe_ext(filename):
@@ -17,6 +18,59 @@ def safe_ext(filename):
     be served back by the web server as an active document, whatever the client claimed."""
     ext = os.path.splitext(str(filename or ""))[1].lower()
     return ext if ext in SAFE_EXTENSIONS else ".bin"
+
+
+def shrink_image(upload, max_px=1600, min_bytes=300 * 1024):
+    """Make a big photo small: fix rotation, drop EXIF/GPS, cap the longest side and re-encode (JPEG, or PNG when it has
+    transparency). Done in place on the uploaded file, so everything saved afterwards is lighter and loads fast.
+    Small images and anything that would not get smaller are left alone. Never raises: on any problem the original is kept."""
+    if not upload:
+        return upload
+    try:
+        import io
+        import os
+        import tempfile
+        from PIL import Image, ImageOps
+        upload.seek(0)
+        with Image.open(upload) as im:
+            width, height = im.size
+            if upload.size <= min_bytes and max(width, height) <= max_px:
+                upload.seek(0)
+                return upload
+            im = ImageOps.exif_transpose(im)
+            has_alpha = im.mode in ("RGBA", "LA") or (im.mode == "P" and "transparency" in im.info)
+            im.thumbnail((max_px, max_px))
+            buf = io.BytesIO()
+            if has_alpha:
+                im.convert("RGBA").save(buf, "PNG", optimize=True)
+                ext, ctype = ".png", "image/png"
+            else:
+                im.convert("RGB").save(buf, "JPEG", quality=85, optimize=True)
+                ext, ctype = ".jpg", "image/jpeg"
+        data = buf.getvalue()
+        if len(data) >= upload.size and max(width, height) <= max_px:
+            upload.seek(0)
+            return upload
+        if callable(getattr(upload, "temporary_file_path", None)):
+            resized = tempfile.NamedTemporaryFile(suffix=ext)
+            resized.write(data)
+            resized.flush()
+            resized.seek(0)
+            original = upload.file
+            upload.file = resized
+            original.close()
+        else:
+            upload.file = io.BytesIO(data)
+        upload.size = len(data)
+        upload.name = os.path.splitext(upload.name or "image")[0] + ext
+        upload.content_type = ctype
+        upload.seek(0)
+    except Exception:
+        try:
+            upload.seek(0)
+        except Exception:
+            pass
+    return upload
 
 
 def check_image_upload(upload, max_bytes=5 * 1024 * 1024, label="image"):
@@ -30,7 +84,9 @@ def check_image_upload(upload, max_bytes=5 * 1024 * 1024, label="image"):
         upload.seek(0)
         with Image.open(upload) as im:
             fmt = im.format
-            im.verify()
+            too_big = im.size[0] * im.size[1] > MAX_PIXELS   # a tiny file can still unpack to gigabytes
+            if not too_big:
+                im.verify()
     except Exception:
         raise ValidationError(f"Upload a JPEG, PNG or WebP {label}.")
     finally:
@@ -38,8 +94,11 @@ def check_image_upload(upload, max_bytes=5 * 1024 * 1024, label="image"):
             upload.seek(0)
         except Exception:
             pass
+    if too_big:
+        raise ValidationError(f"That {label} is too large in pixels. Use a photo under 40 megapixels.")
     if fmt not in IMAGE_FORMATS:
         raise ValidationError(f"Upload a JPEG, PNG or WebP {label}.")
+    shrink_image(upload)
 
 
 def check_video_upload(upload, max_bytes=25 * 1024 * 1024):

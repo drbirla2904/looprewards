@@ -144,6 +144,21 @@ class CustomerProfilePhotoTest(APITestCase):
             format="multipart",
         )
         self.assertEqual(invalid.status_code, 400)
+        large_valid_image = BytesIO()
+        Image.frombytes("RGB", (1000, 1000), os.urandom(1000 * 1000 * 3)).save(
+            large_valid_image, format="PNG", compress_level=0
+        )
+        self.assertGreater(len(large_valid_image.getvalue()), 2.5 * 1024 * 1024)
+        self.assertLess(len(large_valid_image.getvalue()), 5 * 1024 * 1024)
+        resized = self.client.patch(
+            "/api/me/profile-image/",
+            {"profile_image": SimpleUploadedFile("large-valid.png", large_valid_image.getvalue(),
+                                                 content_type="image/png")},
+            format="multipart",
+        )
+        self.assertEqual(resized.status_code, 200, resized.data)
+        with Image.open(self.media_dir.name + resized.data["profile_image_url"].removeprefix("/media")) as image:
+            self.assertLessEqual(max(image.size), 800)
         large_image = BytesIO()
         Image.frombytes("RGB", (1400, 1400), os.urandom(1400 * 1400 * 3)).save(
             large_image, format="PNG", compress_level=0

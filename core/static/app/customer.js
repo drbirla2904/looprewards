@@ -127,7 +127,7 @@
     svg.appendChild(path);
     return svg;
   }
-  function likeButton(offer, extraClass) {
+  function likeButton(offer, extraClass, base) {
     if (!offer || !offer.id || S.role !== 'customer') return null;
     let liked = Boolean(offer.liked), count = Number(offer.likes || 0);
     const btn = h('button.ig-like' + (extraClass || ''), { type: 'button' });
@@ -144,7 +144,7 @@
       btn.classList.remove('pop'); void btn.offsetWidth; if (liked) btn.classList.add('pop');
       FX.haptic(liked ? 14 : 8);
       try {
-        const r = await api('offers/' + offer.id + '/like/', liked ? 'POST' : 'DELETE', {});
+        const r = await api((base || 'offers/') + offer.id + '/like/', liked ? 'POST' : 'DELETE', {});
         liked = r.liked; count = r.likes; offer.liked = liked; offer.likes = count; paint();
       } catch (err) { liked = before.liked; count = before.count; paint(); toast(err.message, true); }
     });
@@ -170,31 +170,69 @@
     });
     return btn;
   }
+  /* one background colour for every shop, so the home feed looks calm and consistent */
+  const CARD_COLOR = '#5e35b1';
   function shopCard(s) {
     const b = s.best, tier = s.tier;
     const ring = (inner, hot) => h('span.ig-ring' + (hot ? '.hot' : ''), h('span.ig-ring-in', inner));
     const avatarNode = s.logo_url ? h('img', { src: s.logo_url, alt: '' }) : h('span.ig-initial', FX.initial(s.shop));
-    const stamps = b ? (stampRow(b.current, b.target, b.type) || h('div.meter', h('i', { style: { width: b.pct + '%' } }))) : null;
-    return h('article.shopcard.ig-post' + (s.active_rewards ? '.ready' : ''), { style: FX.shopVars(s.brand_color) },
+    const left = b ? Math.max(0, Number(b.target) - Number(b.current)) : 0;
+    const isSpend = b && b.type === 'amount';
+    /* spend programs show what you have spent against the goal; visit programs show the stamps */
+    const stamps = !b ? null : isSpend
+      ? h('div.ig-spend-wrap', stampRow(Math.floor(Math.min(100, b.pct) / 20), 5, 'visits'),   // a stamp for every fifth of the goal
+        h('div.ig-spend', h('div.ig-spend-row', h('span', t('Spent {n}', { n: FX.fmtVal('amount', b.current) })), h('span', t('Goal {n}', { n: FX.fmtVal('amount', b.target) }))),
+        h('div.meter', h('i', { style: { width: Math.min(100, b.pct) + '%' } }))))
+      : (stampRow(b.current, b.target, b.type) || h('div.meter', h('i', { style: { width: Math.min(100, b.pct) + '%' } })));
+    const gift = b && b.rewards[0] ? b.rewards[0].title : '';
+    const unlock = !gift ? null : left > 0
+      ? (isSpend ? t('Spend {n} more to unlock', { n: FX.fmtVal('amount', left) }) : b.type === 'visits' ? t('{n} more visits to unlock', { n: FX.fmtVal(b.type, left) }) : t('{n} more to unlock', { n: FX.fmtVal(b.type, left) }))
+      : t('Unlocked! Show it at the shop');
+    const rating = ratingSummary(s);
+    const coins = Number(s.coins || 0);
+    return h('article.shopcard.ig-post' + (s.active_rewards ? '.ready' : ''), { style: FX.shopVars(CARD_COLOR) },
       h('header.ig-post-head', ring(avatarNode, s.active_rewards),
         h('a.ig-post-who', { href: '#/shop/' + s.shop_code }, h('b', s.shop),
-          h('small', (FX.lang === 'hi' ? s.category_label_hi : s.category_label) || '')),
+          h('small', rating || null, (FX.lang === 'hi' ? s.category_label_hi : s.category_label) || '')),
         tierPill(tier.tier)),
       h('a.ig-post-media', { href: '#/shop/' + s.shop_code, 'aria-label': s.shop },
-        b ? h('div.ig-stamp-card', h('small', b.title),
-          h('b.num', FX.fmtVal(b.type, b.current) + ' / ' + FX.fmtVal(b.type, b.target)), stamps,
-          b.rewards[0] ? h('span.ig-stamp-reward', FX.ico('gift'), b.rewards[0].title) : null)
-          : h('div.ig-stamp-card.empty', h('b', t('Make your first purchase to start collecting.')))),
+        h('div.ig-stamp-card' + (b ? '' : '.empty'),
+          b ? h('small', b.title) : null,
+          b ? stamps : h('b', t('Make your first purchase to start collecting.')),
+          gift ? h('div.ig-unlock' + (left > 0 ? '' : '.done'), FX.ico('gift'), h('span', h('b', gift), h('small', unlock))) : null,
+          s.active_rewards ? h('b.ig-ready', t('{n} reward ready', { n: s.active_rewards })) : null,
+          h('div.ig-chips',
+            coins > 0 ? h('span.pill.coin-chip', h('img', { src: '/static/app/offlet-rupee-coin.svg', alt: '', width: 16, height: 16 }), t('{n} coins', { n: coins })) : null,
+            s.streak ? h('span.pill', '🔥 ' + t('{n}-week streak', { n: s.streak })) : null,
+            s.boosts_now[0] ? h('span.pill', '⚡ ' + s.boosts_now[0].multiplier + 'x ' + t('today')) : null,
+            s.next_booking ? h('span.pill', '📅 ' + FX.fmtDT(s.next_booking.starts_at)) : null),
+          tier.next ? h('small.ig-tier-hint', t('{n} more visits to {tier}', { n: tier.to_next, tier: t(tier.next === 'gold' ? 'Gold' : 'Silver') })) : null)),
       h('div.ig-actions', h('a.ig-act', { href: '#/shop/' + s.shop_code, 'aria-label': t('Earn') }, FX.ico('check')),
         h('a.ig-act', { href: '#/shop/' + s.shop_code + '?tab=rewards', 'aria-label': t('Rewards') }, FX.ico('gift')),
-        h('a.ig-act', { href: '#/shop/' + s.shop_code + '?tab=invite', 'aria-label': t('Invite') }, FX.ico('share'))),
-      h('div.ig-caption',
-        s.active_rewards ? h('b', t('{n} reward ready', { n: s.active_rewards })) : null,
-        h('div.meta', s.coins != null && s.coins > 0 ? h('span.pill', '🪙 ' + t('{n} coins', { n: s.coins })) : null,
-          s.streak ? h('span.pill', '🔥 ' + t('{n}-week streak', { n: s.streak })) : null,
-          s.boosts_now[0] ? h('span.pill', '⚡ ' + s.boosts_now[0].multiplier + 'x ' + t('today')) : null,
-          s.next_booking ? h('span.pill', '📅 ' + FX.fmtDT(s.next_booking.starts_at)) : null),
-        tier.next ? h('small.muted', t('{n} more visits to {tier}', { n: tier.to_next, tier: t(tier.next === 'gold' ? 'Gold' : 'Silver') })) : null));
+        h('a.ig-act', { href: '#/shop/' + s.shop_code + '?tab=invite', 'aria-label': t('Invite') }, FX.ico('share'))));
+  }
+  /* Quick Sell / Stock release labels on a feed post */
+  function leftText(iso) {
+    const ms = new Date(iso) - Date.now();
+    if (!(ms > 0)) return t('Ended');
+    const mins = Math.floor(ms / 60000), hrs = Math.floor(mins / 60);
+    return hrs >= 24 ? t('{n}d left', { n: Math.floor(hrs / 24) }) : hrs > 0 ? t('Ends in {h}h {m}m', { h: hrs, m: mins % 60 }) : t('Ends in {m}m', { m: Math.max(1, mins) });
+  }
+  function saleBadge(post) {
+    if (post.kind === 'quick_sell') return h('span.local-offer-badge.sale', '🔥 ' + t('Quick Sell') + (post.discount_percent ? ' · ' + post.discount_percent + '% ' + t('OFF') : ''));
+    if (post.kind === 'stock_release') return h('span.local-offer-badge.fresh', '🆕 ' + t('Fresh stock'));
+    return null;
+  }
+  function saleMeta(post) {
+    const bits = [];
+    if (post.quantity) bits.push(h('span.sale-chip', post.quantity <= 5 ? t('Only {n} left', { n: post.quantity }) : t('{n} left', { n: post.quantity })));
+    if (post.ends_at && post.kind === 'quick_sell') {
+      const chip = h('span.sale-chip.time', '⏱ ' + leftText(post.ends_at));
+      const tick = setInterval(() => { if (!chip.isConnected) return clearInterval(tick); chip.textContent = '⏱ ' + leftText(post.ends_at); }, 30000);
+      bits.push(chip);
+    }
+    bits.push(h('small', FX.ago(post.created_at)));
+    return h('div.sale-meta', ...bits);
   }
   /* story-style row: tap a bubble to open the shop; gradient ring = a reward is waiting */
   function storiesRow(w, onAdd) {
@@ -282,9 +320,8 @@
       'aria-label': FX.lang === 'hi' ? 'श्रेणी के अनुसार दुकानें फ़िल्टर करें' : t('Filter shops by category')
     }, h('option', { value: '' }, FX.lang === 'hi' ? 'सभी श्रेणियाँ' : t('All categories')));
     const discoverBox = h('div.ig-grid');
-    let userLoc = null;
+    let userLoc = FX.cachedLoc();
     let categoriesLoaded = false;
-    const shopAds = shopAdBanner();
     const discover = async () => {
       discoverBox.replaceChildren(h('div.card.muted', t('Finding shops...')));
       try {
@@ -327,7 +364,6 @@
       navigator.geolocation.getCurrentPosition(pos => {
         userLoc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         discover();
-        shopAds.refresh(userLoc);
       }, () => toast(t('Location permission was denied. Search by name instead.')), {
         enableHighAccuracy: false, timeout: 10000, maximumAge: 300000
       });
@@ -335,20 +371,21 @@
     discover();
     const hr = new Date().getHours(), hello = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
     const name = (S.user && S.user.name) || '';
-    const tileItems = [['plus', 'Add shop', () => { code.focus(); code.scrollIntoView({ behavior: 'smooth', block: 'center' }); }], ['gift', 'My rewards', '#/rewards', w.total_rewards || null], ['cal', 'Bookings', '#/bookings'], ['bell', 'Alerts', FX.inbox, S.unread || null]];
+    const chaiOn = S.user && S.user.chai_enabled && !S.user.chai_suspended;
+    const tileItems = [...(chaiOn ? [['chai', 'Chai Invite', '#/chai']] : [['plus', 'Add shop', () => { code.focus(); code.scrollIntoView({ behavior: 'smooth', block: 'center' }); }]]), ['gift', 'My rewards', '#/rewards', w.total_rewards || null], ['cal', 'Bookings', '#/bookings'], ['bell', 'Alerts', FX.inbox, S.unread || null]];
     const tiles = FX.tiles(tileItems);
-    const chaiAction = S.user && S.user.chai_enabled ? h('a.chai-home-cta', { href: '#/chai' },
-      h('span.chai-home-icon', FX.ico('chai')),
-      h('span.grow', h('b', t('Chai Invite')), h('small', t(S.user.chai_suspended ? 'Access paused while reports are reviewed' : 'Find a chai companion at a partner shop'))),
-      h('span.chai-home-arrow', FX.ico('arrow'))) : null;
+    if (chaiOn) api('chai/invites/').then(list => {   // a number on the Chai tile when someone has invited you
+      const n = (list || []).length, icon = tiles.querySelector('.tile .ti');
+      if (n && icon) icon.append(h('span.dot', String(n)));
+    }).catch(() => {});
     const hero = h('div.hero-me', h('div', h('h1', t(hello) + (name ? ', ' + name : '')),
       !w.shops.length ? h('p', t('Scan a shop QR code to get your first stamp.')) : null),
-      chaiAction,
       tiles);
     const how = h('div.card.stack', h('h3', t('How it works')),
       [['📷', 'Scan the QR code at the counter'], ['✅', 'Tap once after you buy to collect a stamp'], ['🎁', 'Show your reward pass and enjoy']].map(([e, x]) => h('div.row', h('span', { style: 'font-size:calc(26px * var(--font-scale, .8))' }, e), h('span', t(x)))));
     const stories = storiesRow(w, () => { code.focus(); code.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
-    return h('div.stack.l.customer-home', stories, shopAds.element, hero,
+    FX.prefetchOffers();   // warm the Local offers feed in the background so that tab opens instantly
+    return h('div.stack.l.customer-home', stories, hero,
       w.shops.length ? h('div.section-t', t('My shops')) : null,
       w.shops.length ? h('div.ig-feed', w.shops.map(shopCard)) : how,
       h('section.ig-explore', h('div.row.between', h('h3', t('Discover shops')), nearbyBtn),
@@ -362,22 +399,46 @@
     const shell = h('div.local-offers-template', h('div.local-offers-heading', h('div', h('h1', t('Local offers')), h('p.muted', t('Offers and Spin & Win near you'))), h('button.iconbtn', { type: 'button', 'aria-label': t('Refresh local offers'), title: t('Refresh'), onclick: () => FX.render(true) }, '↻')), feed);
     try {
       let lat = null, lng = null;
-      if (navigator.geolocation) {
-        try {
-          const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000, maximumAge: 300000 }));
-          lat = position.coords.latitude; lng = position.coords.longitude;
-        } catch (e) { /* Location is optional. */ }
-      }
+      let here = FX.cachedLoc();                      // use the last known spot so the feed opens at once
+      if (here) FX.fetchLoc(6000); else here = await FX.fetchLoc(2500);   // refresh quietly; only wait briefly the very first time
+      if (here) { lat = here.lat; lng = here.lng; }
       const params = new URLSearchParams();
       if (lat != null && lng != null) { params.set('lat', lat); params.set('lng', lng); }
-      const result = await api('shops/discover/?' + params.toString());
+      const [result, postsRes] = await Promise.all([
+        api('shops/discover/?' + params.toString()),
+        api('posts/feed/?' + params.toString()).catch(() => ({ posts: [], next: null }))
+      ]);
+      let postNext = postsRes.next, loadingPosts = false;
+      const postCard = post => {
+        const shop = post.shop;
+        let following = Boolean(shop.followed);
+        const follow = h('button.btn.sm' + (following ? '.ghost' : ''), { type: 'button', 'aria-pressed': String(following), onclick: async () => {
+          const data = await api('shops/' + encodeURIComponent(shop.shop_code) + '/follow/', following ? 'DELETE' : 'POST', {});
+          following = data.followed; follow.textContent = t(following ? 'Following' : 'Follow');
+          follow.classList.toggle('ghost', following); follow.setAttribute('aria-pressed', String(following));
+        } }, t(following ? 'Following' : 'Follow'));
+        const go = () => { location.hash = '/shop/' + shop.shop_code; };
+        const dist = shop.distance_km != null ? h('span.local-offer-distance', shop.distance_km < 1 ? '< 1 km' : shop.distance_km + ' km') : null;
+        const avatar = h('span.post-avatar', shop.logo_url ? h('img', { src: shop.logo_url, alt: '' }) : h('span', FX.initial(shop.name)));
+        return h('article.local-offer-card.is-post', { role: 'link', tabindex: '0', 'aria-label': t('View offers from {shop}', { shop: shop.name }),
+          onclick: e => { if (!e.target.closest('button')) go(); },
+          onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } } },
+          h('div.local-offer-media', h('img', { src: post.image_url, alt: post.text ? post.text.slice(0, 80) : shop.name, loading: 'lazy' })),
+          h('div.local-offer-overlay'),
+          h('div.local-offer-side', likeButton(post, '.on-media', 'posts/'), shareButton(shop, { title: post.text ? post.text.slice(0, 60) : '' })),
+          h('div.local-offer-content',
+            h('div.row.between', h('div.local-offer-shop.post-who', avatar, h('div', h('b', shop.name), h('div.local-offer-meta', ratingSummary(shop), dist))), follow),
+            h('div.local-offer-copy', saleBadge(post),
+              post.price ? h('div.sale-price', h('b', FX.rupee(post.price)), post.mrp ? h('s', FX.rupee(post.mrp)) : null) : null,
+              post.text ? h('p.post-text', post.text) : null, saleMeta(post))));
+      };
       const shops = (result.shops || [])
         .filter(shop => shop.banner_image_url || shop.active_offers?.length || shop.spin_available)
         .sort((a, b) => Number(b.followed) - Number(a.followed)
           || Number(b.rating_average || 0) - Number(a.rating_average || 0)
           || (a.distance_km == null) - (b.distance_km == null)
           || Number(a.distance_km || 0) - Number(b.distance_km || 0));
-      if (!shops.length) {
+      if (!shops.length && !postsRes.posts.length) {
         feed.replaceChildren(h('article.local-offer-card.local-offer-empty', empty('No local offers yet', 'Nearby shops can publish offers and Spin & Win wheels here.')));
         return shell;
       }
@@ -392,7 +453,7 @@
         const nextOffer = offers.length ? offers[(item.index + 1) % offers.length] : null;
         return { shop: item.shop, offer: nextOffer, index: (item.index + 1) % Math.max(1, offers.length) };
       }));
-      feed.replaceChildren(...reelItems.map(({ shop, offer }) => {
+      const offerEls = reelItems.map(({ shop, offer }) => {
         const offerLabel = offer
           ? offer.offer_type === 'percent_off' ? Number(offer.value) + '% off'
             : offer.offer_type === 'fixed_price' ? t('Fixed price') : offer.offer_type === 'bogo' ? t('Buy 1 get 1') : t('Special offer')
@@ -405,7 +466,6 @@
           follow.textContent = t(shop.followed ? 'Following' : 'Follow');
           follow.classList.toggle('ghost', shop.followed);
           follow.setAttribute('aria-pressed', String(shop.followed));
-          setTimeout(() => FX.render(false), 180);
         } }, t(shop.followed ? 'Following' : 'Follow'));
         if (shop.followed) follow.classList.add('ghost');
         const firstItem = offer?.items?.[0];
@@ -438,12 +498,26 @@
           h('div.local-offer-content', h('div.row.between', h('div.local-offer-shop', h('b', shop.name), h('div.local-offer-meta', ratingSummary(shop), distance)), follow),
             offerCopy));
         return card;
-      }));
+      });
+      /* mix posts in: one post after every two offers, the rest follow */
+      const postEls = postsRes.posts.map(postCard), merged = [];
+      offerEls.forEach((el, i) => { merged.push(el); if (i % 2 === 1 && postEls.length) merged.push(postEls.shift()); });
+      merged.push(...postEls);
+      feed.replaceChildren(...merged);
       let loopReset = false;
       feed.addEventListener('scroll', () => {
-        if (loopReset || reelItems.length < 2) return;
+        if (loopReset || merged.length < 2) return;
         const reachedEnd = feed.scrollTop + feed.clientHeight >= feed.scrollHeight - feed.clientHeight * 0.35;
-        if (reachedEnd) {
+        if (reachedEnd && postNext && !loadingPosts) {      // more posts waiting: load the next page as you scroll
+          loadingPosts = true;
+          const q = new URLSearchParams(params); q.set('before', postNext);
+          api('posts/feed/?' + q.toString()).then(more => {
+            postNext = more.next;
+            feed.append(...(more.posts || []).map(postCard));
+          }).catch(() => {}).finally(() => { loadingPosts = false; });
+          return;
+        }
+        if (reachedEnd && !postNext) {
           loopReset = true;
           feed.scrollTo({ top: 0, behavior: 'smooth' });
           setTimeout(() => { loopReset = false; }, 700);
@@ -593,6 +667,16 @@
     return button;
   }
 
+  /* a clear reason to come to the shop with someone: shown on the shop page when Chai Invite is on */
+  function chaiShopCard(biz) {
+    if (!(S.user && S.user.chai_enabled && !S.user.chai_suspended && biz.chai_enabled)) return null;
+    const n = Number(biz.chai_meetups_30d || 0);
+    return h('a.chai-home-cta', { href: '#/chai/new?shop=' + encodeURIComponent(biz.shop_code) },
+      h('span.chai-home-icon', FX.ico('chai')),
+      h('span.grow', h('b', t('Meet someone over chai here')),
+        h('small', t('First invite free, then {n} coins', { n: biz.chai_invite_cost_coins != null ? biz.chai_invite_cost_coins : 10 }) + (n ? ' · ' + t('{n} meet-ups this month', { n }) : ''))),
+      h('span.chai-home-arrow', FX.ico('arrow')));
+  }
   function head(biz, me) {
     const c = FX.shopVars(biz.brand_color);
     const hasLocation = biz.lat != null && biz.lng != null && Number.isFinite(Number(biz.lat)) && Number.isFinite(Number(biz.lng));
@@ -662,7 +746,7 @@
         ti.next ? h('small.muted', t('{n} more visits to {tier}', { n: ti.to_next, tier: t(ti.next === 'gold' ? 'Gold' : 'Silver') }) + (ti.next_perk ? ': ' + ti.next_perk : '')) : h('small.muted', t('Top tier reached')),
         streakView(me)),
       me.boosts_now[0] ? h('div.boost', '⚡ ' + t('{t}: earn {n}x stamps right now', { t: me.boosts_now[0].title, n: me.boosts_now[0].multiplier })) : null,
-      bar, body);
+      chaiShopCard(biz), bar, body);
   };
 
   /* what matters most right now: a ready reward, or how close the next one is */
@@ -1177,11 +1261,13 @@
     const pay = sel([['split', t('Split')], ['treat', t('I will treat')]], 'split');
     const topic = sel(['cricket', 'study', 'business', 'music', 'books', 'food', 'other'].map(value => [value, t(value[0].toUpperCase() + value.slice(1))]), 'cricket');
     const note = h('textarea', { maxlength: 100, rows: 2, placeholder: t('Optional note') });
-    let walletShops = {};
+    let walletShops = {}, firstFree = false;
     api('me/wallet/').then(wallet => {
       walletShops = Object.fromEntries((wallet.shops || []).map(shop => [shop.shop_code, shop.coins == null ? 0 : shop.coins]));
+      if (selectedShop) chooseShop(selectedShop);
     }).catch(() => {});
-    const reward = h('p.chai-reward-note', t('Select a partner shop to see the meet-up reward.'));
+    api('chai/stats/').then(st => { firstFree = Boolean(st.first_invite_free); if (selectedShop) chooseShop(selectedShop); }).catch(() => {});
+    const reward = h('p.chai-reward-note', t('Select a cafe or restaurant to meet at.'));
     const locationStatus = h('p.small.muted');
     const chooseShop = shop => {
       selectedShop = shop;
@@ -1191,17 +1277,14 @@
         h('div.row.between', h('div.grow', h('b', shop.name), shop.address ? h('small.muted', shop.address) : null),
           shop.distance_km != null ? pill(shop.distance_km < 1 ? '< 1 km' : shop.distance_km + ' km', 'info') : null),
         reward, locationStatus);
-      const inviteCost = Number(shop.chai_invite_cost_coins || 10);
+      const inviteCost = firstFree ? 0 : Number(shop.chai_invite_cost_coins != null ? shop.chai_invite_cost_coins : 10);
       const walletBalance = Number(walletShops[shop.shop_code] || 0);
-      reward.textContent = t('This invite costs {n} coins. Both customers earn {b} bonus coins after confirmation. If no one accepts or you cancel, the {n} coins are refunded.', {
-        n: inviteCost, b: shop.chai_bonus_coins || 0
-      });
-      reward.dataset.cost = String(inviteCost);
-      if (sendButton) sendButton.disabled = walletBalance < inviteCost;
-      if (sendButton) sendButton.textContent = walletBalance < inviteCost
-        ? t('Need {n} coins', { n: inviteCost })
-        : t('Send Chai Invite');
-      locationStatus.textContent = t('Your shop wallet balance: {n} coins.', { n: walletBalance }) + ' ' + locationStatus.textContent;
+      reward.textContent = inviteCost
+        ? t('This invite costs {n} coins, paid to the shop when you meet. If nobody accepts or you cancel, the coins come back.', { n: inviteCost })
+        : t('Your first invite is free. Meet at the shop and both scan the counter code to complete it.');
+      const short = walletBalance < inviteCost;
+      if (sendButton) { sendButton.disabled = short; sendButton.textContent = short ? t('Need {n} coins', { n: inviteCost }) : t('Send Chai Invite'); }
+      locationStatus.textContent = (inviteCost ? t('Your coins at this shop: {n}.', { n: walletBalance }) + ' ' : '') + locationStatus.textContent;
       locationStatus.textContent = shop.lat != null && shop.lng != null
         ? t('Eligible, verified customers connected to partner shops within {n} km may receive this invite.', {
           n: shop.chai_invite_radius_km || 5
@@ -1288,6 +1371,13 @@
         FX.go('chai');
       } catch (failure) { error.textContent = failure.message; }
     }) }, t('Send Chai Invite'));
+    const preselect = new URLSearchParams((location.hash.split('?')[1] || '')).get('shop');
+    if (preselect) {   // came from a shop page: that shop is already chosen
+      api('shops/discover/').then(r => {
+        const found = (r.shops || []).find(x => x.shop_code === preselect && x.chai_enabled);
+        if (found) chooseShop(found);
+      }).catch(() => {});
+    }
     return h('div.stack.l.chai-create-page',
       h('a.btn.ghost', { href: '#/chai' }, t('Back to Chai Invites')),
       h('div.chai-page-heading', h('div', h('h1', t('Plan a chai meet-up')),
@@ -1318,6 +1408,24 @@
       h('a.btn.ghost', { href: '#/chai/' + match.id }, t(match.status === 'active' ? 'Open chat and confirm' : 'View meet-up')));
   }
 
+  /* progress + badges + a one-tap way to bring a friend: the reason to keep coming back for chai */
+  function chaiJourney(st) {
+    if (!st) return null;
+    const prev = [...st.badges].reverse().find(b => b.earned), next = st.badges.find(b => !b.earned);
+    const pct = next ? ((st.meetups - (prev ? prev.need : 0)) / (next.need - (prev ? prev.need : 0))) * 100 : 100;
+    const stat = (n, label) => h('div.chai-stat', h('b', String(n)), h('small', t(label)));
+    const invite = h('button.btn.ghost', { type: 'button', onclick: async () => {
+      const text = t('Join me for chai at a cafe on OFFLet. It is free!'), url = location.origin + '/app/';
+      try { if (navigator.share) await navigator.share({ title: 'OFFLet Chai', text, url }); else { await navigator.clipboard.writeText(text + ' ' + url); toast(t('Link copied')); } } catch (e) { /* cancelled */ }
+    } }, FX.ico('share'), t('Invite a friend'));
+    return h('section.card.stack.chai-journey',
+      h('div.row.between.wrap', h('div', h('small.muted', t('Your chai journey')), h('h3', st.badge ? t(st.badge) : t('Your first meet-up awaits'))),
+        next ? h('span.pill', t('{n} more for {b}', { n: st.meetups_to_next, b: t(next.name) })) : h('span.pill.ok', t('Top badge'))),
+      h('div.meter', h('i', { style: { width: Math.max(4, pct) + '%' } })),
+      h('div.chai-stats', stat(st.meetups, 'Meet-ups'), stat(st.shops, 'Shops'), stat(st.friends, 'Friends'), stat(st.meetups_30d, 'This month')),
+      st.first_invite_free ? h('p.small.chai-reward-note', t('Your first invite is free. After that, each invite costs the shop\'s coin fee, paid from your coins at that shop.')) : null,
+      h('div.row.wrap', invite));
+  }
   R.chai = async function (args) {
     if (!S.user || !S.user.chai_enabled) return empty('Chai Invite is unavailable', 'This feature is turned off right now.');
     if (S.user.chai_suspended) return h('div.stack.l', h('h1', t('Chai Invites')),
@@ -1330,13 +1438,13 @@
         h('p.muted', t('Add your date of birth and verify your phone before creating or accepting invites.')),
         h('a.btn', { href: '#/account' }, t('Complete verification'))));
     const raw = args && args[0] ? args[0] : '';
-    if (raw === 'new') return chaiRequestForm();
+    if (raw.split('?')[0] === 'new') return chaiRequestForm();
     if (raw) {
       const matchId = Number(raw.split('?')[0]);
       if (Number.isInteger(matchId) && matchId > 0) return chaiMatchPage(matchId);
     }
-    const [incoming, ownRequests, matches] = await Promise.all([
-      api('chai/invites/'), api('chai/requests/'), api('chai/matches/')
+    const [incoming, ownRequests, matches, journey] = await Promise.all([
+      api('chai/invites/'), api('chai/requests/'), api('chai/matches/'), api('chai/stats/').catch(() => null)
     ]);
     const inviteCards = incoming.map(entry => {
       const request = entry.request;
@@ -1344,7 +1452,7 @@
         h('div.row.between', h('div.grow', h('b', request.shop), h('div.small.muted', FX.fmtDT(request.time_slot_start))),
           pill(t('New invite'), 'info')),
         h('div.small', [t(request.item), t(request.topic), t(request.pay_type === 'treat' ? 'I will treat' : 'Split')].join(' · ')),
-        h('p.small.chai-reward-note', t('You both earn {n} bonus coins after the shop confirms the meet-up.', { n: request.bonus_coins || 0 })),
+        h('p.small.chai-reward-note', t('Free to join. Scan the shop counter code together when you meet.')),
         request.note ? h('p.small.muted', request.note) : null,
         h('div.row.wrap',
           h('button.btn', { onclick: async e => busy(e.currentTarget, async () => {
@@ -1407,7 +1515,7 @@
       h('div.chai-page-heading', h('div', h('h1', t('Chai Invites')),
         h('p.muted', t('Meet at a partner shop. Your phone and exact location stay private.'))),
         h('a.btn', { href: '#/chai/new' }, t('Create a Chai Invite'))),
-      tabBar, content);
+      chaiJourney(journey), tabBar, content);
   };
 
   async function chaiMatchPage(matchId) {

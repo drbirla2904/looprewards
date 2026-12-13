@@ -8,7 +8,7 @@ from . import counter
 from .chai import _mutual_preferences
 from .models import (Business, ChaiInviteSettings, ChaiMatch, ChaiRequest, ChaiRequestInvite,
                      ChaiReport, CoinAccount, CoinTransaction, CustomerProfile, Notification, PurchaseEntry,
-                     ShopChaiSettings, Subscription, User)
+                     ShopChaiSettings, ShopFollow, Subscription, User)
 
 
 @override_settings(CHAI_INVITE_ENABLED=True)
@@ -17,7 +17,7 @@ class ChaiInviteTests(APITestCase):
         now = timezone.now()
         self.owner = User.objects.create_user(username="9100000001", password="password1", role="owner")
         Subscription.objects.create(owner=self.owner, trial_ends=now + timedelta(days=10))
-        self.shop = Business.objects.create(owner=self.owner, name="Corner Chai", shop_code="chai01")
+        self.shop = Business.objects.create(owner=self.owner, name="Corner Chai", shop_code="chai01", category="cafe")
         self.config = ChaiInviteSettings.objects.create(pk=1, bonus_coins=25)
 
     def make_customer(self, mobile, *, gender="unspecified", match_pref="anyone", name="Customer", join_shop=True):
@@ -80,7 +80,7 @@ class ChaiInviteTests(APITestCase):
         response = self.client.post("/api/chai/requests/", self.request_data(), format="json")
         self.assertEqual(response.status_code, 201, response.data)
         self.assertTrue(CustomerProfile.objects.filter(user=requester, business=self.shop, status="active").exists())
-        self.assertEqual(response.data["bonus_coins"], 25)
+        self.assertEqual(response.data["bonus_coins"], 0)
         self.assertEqual(response.data["invites_sent"], 1)
         self.assertTrue(Notification.objects.filter(user=self.owner, text__contains="Chai Invite request from Customer").exists())
         self.assertTrue(Notification.objects.filter(user=self.owner, text__contains="Chai Invite request from Customer",
@@ -145,7 +145,7 @@ class ChaiInviteTests(APITestCase):
         self.assertEqual(response.status_code, 200)
         shop = next(row for row in response.data["shops"] if row["shop_code"] == self.shop.shop_code)
         self.assertTrue(shop["chai_enabled"])
-        self.assertEqual(shop["chai_bonus_coins"], 25)
+        self.assertEqual(shop["chai_bonus_coins"], 0)
 
     def test_widening_overrides_requester_but_not_invitee_preference(self):
         requester, _ = self.make_customer("9100000020", gender="female", match_pref="women_only")
@@ -216,10 +216,9 @@ class ChaiInviteTests(APITestCase):
         second = self.client.post(f"/api/chai/matches/{match.id}/scan/", {"counter_code": code}, format="json")
         self.assertEqual(second.status_code, 200, second.data)
         self.assertEqual(second.data["status"], "completed")
-        self.assertEqual(CoinAccount.objects.get(profile=requester_profile).balance, 25)
-        self.assertEqual(CoinAccount.objects.get(profile=accepter_profile).balance, 25)
-        self.assertEqual(CoinTransaction.objects.filter(reason="chai", delta=25).count(), 2)
-        self.assertEqual(PurchaseEntry.objects.filter(profile__in=(requester_profile, accepter_profile), status="approved").count(), 2)
+        # a meet-up never pays shop coins or stamps
+        self.assertFalse(CoinTransaction.objects.filter(reason="chai").exists())
+        self.assertFalse(PurchaseEntry.objects.filter(profile__in=(requester_profile, accepter_profile)).exists())
 
     def test_chat_is_private_and_limits_message_length(self):
         requester, _ = self.make_customer("9100000060")
@@ -293,3 +292,135 @@ class ChaiInviteTests(APITestCase):
         self.assertEqual(verified.status_code, 200, verified.data)
         user.refresh_from_db()
         self.assertTrue(user.phone_verified)
+
+    def _complete_meetup(self, requester, accepter):
+        now = timezone.now()
+        chai_request = ChaiRequest.objects.create(
+            requester=requester, shop=self.shop, time_slot_start=now - timedelta(minutes=1),
+            time_slot_end=now + timedelta(minutes=20), expires_at=now + timedelta(minutes=20),
+            item="tea", pay_type="split", topic="study", status="matched")
+        match = ChaiMatch.objects.create(request=chai_request, accepter=accepter)
+        code = counter.current(self.shop)[0]
+        for user in (requester, accepter):
+            self.client.force_authenticate(user)
+            self.client.post(f"/api/chai/matches/{match.id}/scan/", {"counter_code": code}, format="json")
+        return match
+
+    def test_completed_meetup_follows_the_shop_and_tells_the_shop(self):
+        requester, _ = self.make_customer("9100000070")
+        accepter, _ = self.make_customer("9100000071")
+        self._complete_meetup(requester, accepter)
+        self.assertTrue(ShopFollow.objects.filter(user=requester, business=self.shop).exists())
+        self.assertTrue(ShopFollow.objects.filter(user=accepter, business=self.shop).exists())
+        self.assertTrue(Notification.objects.filter(user=self.owner, text__contains="Chai meet-up completed").exists())
+
+    def test_customer_chai_journey_and_badge(self):
+        requester, _ = self.make_customer("9100000072")
+        accepter, _ = self.make_customer("9100000073")
+        self._complete_meetup(requester, accepter)
+        self.client.force_authenticate(requester)
+        stats = self.client.get("/api/chai/stats/").data
+        self.assertEqual((stats["meetups"], stats["shops"], stats["meetups_30d"]), (1, 1, 1))
+        self.assertEqual((stats["badge"], stats["next_badge"], stats["meetups_to_next"]), ("Chai Starter", "Chai Regular", 2))
+
+    def test_shop_chai_stats_and_access(self):
+        requester, _ = self.make_customer("9100000074")
+        accepter, _ = self.make_customer("9100000075")
+        self._complete_meetup(requester, accepter)
+        self.client.force_authenticate(self.owner)
+        stats = self.client.get(f"/api/b/{self.shop.shop_code}/chai/stats/")
+        self.assertEqual(stats.status_code, 200, stats.data)
+        self.assertEqual((stats.data["meetups_30d"], stats.data["people_30d"]), (1, 2))
+        self.assertEqual(stats.data["new_customers_30d"], 2)
+        self.assertEqual(stats.data["followers_from_chai"], 2)
+        self.assertEqual(len(stats.data["busy_hours"]), 1)
+        self.client.force_authenticate(requester)
+        self.assertEqual(self.client.get(f"/api/b/{self.shop.shop_code}/chai/stats/").status_code, 403)
+
+    def test_shop_page_shows_recent_meetup_count(self):
+        requester, _ = self.make_customer("9100000076")
+        accepter, _ = self.make_customer("9100000077")
+        self._complete_meetup(requester, accepter)
+        self.assertEqual(self.client.get(f"/api/b/{self.shop.shop_code}/").data["chai_meetups_30d"], 1)
+
+
+    def test_only_cafes_and_restaurants_can_host_chai(self):
+        requester, _ = self.make_customer("9100000080")
+        for category, allowed in (("cafe", True), ("restaurant", True), ("salon", False), ("grocery", False)):
+            self.shop.category = category
+            self.shop.save(update_fields=["category"])
+            ChaiRequest.objects.filter(requester=requester).delete()
+            self.client.force_authenticate(requester)
+            response = self.client.post("/api/chai/requests/", self.request_data(), format="json")
+            self.assertEqual(response.status_code, 201 if allowed else 400, (category, response.data))
+        self.shop.category = "salon"
+        self.shop.save(update_fields=["category"])
+        self.assertFalse(self.client.get(f"/api/b/{self.shop.shop_code}/").data["chai_enabled"])
+
+    def test_requests_are_accepted_automatically_and_shops_give_no_bonus(self):
+        # a shop row still set to "owner approval" or with a bonus behaves as automatic with no bonus; the first invite is free
+        ShopChaiSettings.objects.create(shop=self.shop, approval_mode="owner", bonus_coins=50, invite_cost_coins=30)
+        requester, _ = self.make_customer("9100000081")
+        self.make_customer("9100000082")
+        self.client.force_authenticate(requester)
+        response = self.client.post("/api/chai/requests/", self.request_data(), format="json")
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual((response.data["owner_approved"] if "owner_approved" in response.data else True, response.data["coin_cost"], response.data["bonus_coins"]), (True, 0, 0))
+        self.assertEqual(response.data["invites_sent"], 1)
+        self.client.force_authenticate(self.owner)
+        saved = self.client.patch(f"/api/b/{self.shop.shop_code}/chai/settings/", {"bonus_coins": 100, "approval_mode": "owner"}, format="json")
+        self.assertEqual((saved.data["bonus_coins"], saved.data["invite_cost_coins"], saved.data["approval_mode"]), (0, 30, "auto"))
+
+
+    def _balance(self, user):
+        return CoinAccount.objects.get(profile=CustomerProfile.objects.get(user=user, business=self.shop)).balance
+
+    def test_first_invite_is_free_then_inviter_pays_the_shop(self):
+        requester, _ = self.make_customer("9100000090")
+        accepter, _ = self.make_customer("9100000091")
+        self.client.force_authenticate(requester)
+        first = self.client.post("/api/chai/requests/", self.request_data(), format="json")
+        self.assertEqual((first.status_code, first.data["coin_cost"]), (201, 0))   # no coins needed at all
+        ChaiRequest.objects.filter(pk=first.data["id"]).delete()
+        self._complete_meetup(requester, accepter)
+        self.fund(requester, 25)
+        self.client.force_authenticate(requester)
+        second = self.client.post("/api/chai/requests/", self.request_data(), format="json")
+        self.assertEqual((second.status_code, second.data["coin_cost"]), (201, 10), second.data)
+        self.assertEqual(self._balance(requester), 15)          # held at once
+
+    def test_later_invite_needs_enough_coins_and_refunds_if_cancelled(self):
+        requester, _ = self.make_customer("9100000092")
+        accepter, _ = self.make_customer("9100000093")
+        self._complete_meetup(requester, accepter)
+        self.client.force_authenticate(requester)
+        poor = self.client.post("/api/chai/requests/", self.request_data(), format="json")
+        self.assertEqual(poor.status_code, 400)                  # no coins at this shop yet
+        self.fund(requester, 10)
+        ok = self.client.post("/api/chai/requests/", self.request_data(), format="json")
+        self.assertEqual(ok.status_code, 201, ok.data)
+        self.assertEqual(self._balance(requester), 0)
+        self.client.post(f"/api/chai/requests/{ok.data['id']}/cancel/", {}, format="json")
+        self.assertEqual(self._balance(requester), 10)          # nobody accepted: refunded
+
+    def test_coins_stay_with_the_shop_after_the_meetup(self):
+        requester, _ = self.make_customer("9100000094")
+        accepter, _ = self.make_customer("9100000095")
+        self._complete_meetup(requester, accepter)
+        self.fund(requester, 10)
+        self.client.force_authenticate(requester)
+        request_id = self.client.post("/api/chai/requests/", self.request_data(), format="json").data["id"]
+        chai_request = ChaiRequest.objects.get(pk=request_id)
+        now = timezone.now()
+        chai_request.time_slot_start = now - timedelta(minutes=1)
+        chai_request.status = "matched"
+        chai_request.save(update_fields=["time_slot_start", "status"])
+        match = ChaiMatch.objects.create(request=chai_request, accepter=accepter)
+        code = counter.current(self.shop)[0]
+        for user in (requester, accepter):
+            self.client.force_authenticate(user)
+            self.client.post(f"/api/chai/matches/{match.id}/scan/", {"counter_code": code}, format="json")
+        self.assertEqual(self._balance(requester), 0)           # not refunded: the shop kept it
+        self.client.force_authenticate(self.owner)
+        stats = self.client.get(f"/api/b/{self.shop.shop_code}/chai/stats/").data
+        self.assertEqual(stats["coins_received_30d"], 10)

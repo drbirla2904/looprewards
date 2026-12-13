@@ -1,5 +1,6 @@
 import io
 import math
+from datetime import timedelta
 import mimetypes
 import segno
 from .security import login_check_locked, login_record_failure, login_clear_failures, weak_password
@@ -173,6 +174,10 @@ def discover_shops(request):
         average=Avg("rating"), count=Count("id")
     )
     ratings = {row["profile__business_id"]: row for row in rating_rows}
+    meetup_counts = dict(ChaiMatch.objects.filter(
+        status="completed", request__shop_id__in=[biz.id for biz in businesses],
+        completed_at__gte=timezone.now() - timedelta(days=30),
+    ).values("request__shop_id").annotate(n=Count("id")).values_list("request__shop_id", "n"))
     for biz in businesses:
         if not biz.is_live:
             continue
@@ -233,8 +238,8 @@ def discover_shops(request):
                 "liked": offer.id in my_likes,
             })
         shop_chai = getattr(biz, "chai_settings", None)
-        shop_chai_enabled = bool(shop_chai and shop_chai.enabled and shop_chai.accepting_requests) if shop_chai else bool(settings.CHAI_INVITE_ENABLED)
-        shop_chai_bonus = shop_chai.bonus_coins if shop_chai else chai_bonus
+        shop_chai_enabled = (bool(shop_chai and shop_chai.enabled and shop_chai.accepting_requests) if shop_chai else bool(settings.CHAI_INVITE_ENABLED)) and biz.category in blueprints.CHAI_CATEGORIES
+        shop_chai_bonus = 0   # Chai meet-ups never pay shop coins
         shop_chai_radius = shop_chai.radius_km if shop_chai else chai_radius
         spin_available = biz.spin_wheels.filter(
             active=True,
@@ -254,6 +259,7 @@ def discover_shops(request):
             "active_offers": active_offers,
             "spin_available": spin_available,
             "chai_enabled": shop_chai_enabled,
+            "chai_meetups_30d": meetup_counts.get(biz.id, 0),
             "chai_bonus_coins": shop_chai_bonus,
             "chai_invite_cost_coins": shop_chai.invite_cost_coins if shop_chai else 10,
             "chai_invite_radius_km": shop_chai_radius,
@@ -378,10 +384,12 @@ def public_business(request, code):
         data["offers"] = [{**o, "likes": counts.get(o["id"], 0), "liked": o["id"] in mine} for o in data["offers"]]
     data["brand"] = {"name": settings.BRAND_NAME, "domain": settings.BRAND_DOMAIN, "url": settings.BASE_URL}
     shop_chai = getattr(biz, "chai_settings", None)
-    data["chai_enabled"] = bool(settings.CHAI_INVITE_ENABLED and (not shop_chai or (shop_chai.enabled and shop_chai.accepting_requests)))
-    data["chai_bonus_coins"] = (shop_chai.bonus_coins if shop_chai else
-                                 (ChaiInviteSettings.objects.filter(pk=1).values_list("bonus_coins", flat=True).first() or 20))
+    data["chai_enabled"] = bool(settings.CHAI_INVITE_ENABLED and biz.category in blueprints.CHAI_CATEGORIES
+                                and (not shop_chai or (shop_chai.enabled and shop_chai.accepting_requests)))
+    data["chai_bonus_coins"] = 0
     data["chai_invite_cost_coins"] = shop_chai.invite_cost_coins if shop_chai else 10
+    data["chai_meetups_30d"] = ChaiMatch.objects.filter(
+        status="completed", request__shop=biz, completed_at__gte=timezone.now() - timedelta(days=30)).count()
     data["chai_invite_radius_km"] = (shop_chai.radius_km if shop_chai else
                                      (ChaiInviteSettings.objects.filter(pk=1).values_list("invite_radius_km", flat=True).first() or 5))
     coin_cfg = getattr(biz, "coin_program", None)

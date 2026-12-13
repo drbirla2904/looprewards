@@ -50,7 +50,7 @@ DESIGN_BRANDING = {
     "organic": {"brand": "#47785b", "background": "#f5f7ef", "icon_start": "#79a985",
                 "icon_end": "#345a43", "icon_accent": "#d8a84e"},
 }
-ASSET_VERSION = "3.0.0"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
+ASSET_VERSION = "3.8.1"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
 SEO_TITLE = "OFFLet | Digital Loyalty Rewards for Local Shops"
 SEO_DESCRIPTION = ("OFFLet helps local shops bring customers back with digital loyalty cards, QR-code rewards, "
                   "bookings and offers. Start a free trial with no app to install.")
@@ -302,9 +302,13 @@ def sw(request):
     js = ("const V='offlet-%s',OFFLINE=%s;"
           "self.addEventListener('install',()=>self.skipWaiting());"
           "self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all("
-          "k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));"
+          "k.filter(x=>x!==V&&x!=='offlet-media').map(x=>caches.delete(x)))).then(()=>self.clients.claim())));"
           "self.addEventListener('fetch',e=>{const r=e.request,u=new URL(r.url);"
           "if(r.mode==='navigate'){e.respondWith(fetch(r).catch(()=>new Response(OFFLINE,{status:503,headers:{'Content-Type':'text/html;charset=utf-8'}})));return}"
+          # uploaded pictures have unique file names and never change: serve them from the phone's cache once seen
+          "if(r.method==='GET'&&u.origin===location.origin&&r.destination==='image'&&u.pathname.startsWith('/media/')&&!u.pathname.startsWith('/media/bills/')){"
+          "e.respondWith(caches.open('offlet-media').then(c=>c.match(r).then(h=>h||fetch(r).then(x=>{"
+          "if(x.ok){c.put(r,x.clone());c.keys().then(k=>{if(k.length>150)c.delete(k[0])})}return x}))));return}"
           "if(r.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith('/static/app/'))return;"
           "e.respondWith(caches.open(V).then(c=>c.match(r).then(h=>{"
           "const f=fetch(r).then(x=>{if(x.ok)c.put(r,x.clone());return x}).catch(()=>h);return h||f})))});"

@@ -290,7 +290,7 @@ class ShopOfferTests(GrowthBase):
         with override_settings(MEDIA_ROOT=media.name):
             self.as_owner()
             image = BytesIO()
-            Image.new("RGB", (4, 4), "white").save(image, format="PNG")
+            Image.new("RGB", (2, 2), color="green").save(image, format="PNG")
             response = self.client.post(f"/api/b/{self.code}/offers/", {
                 "offer_type": "fixed_price",
                 "items": json.dumps([{"name": "Masala chai", "price": "40", "offer_price": "30"}]),

@@ -22,6 +22,10 @@ def _r(title, type_="custom", value=0, days=30, terms=""):
     return {"title": title, "type": type_, "value": value, "expiry_days": days, "terms": terms}
 
 
+# Chai meet-ups happen only where people sit and eat or drink: cafes, restaurants and fast-food places.
+CHAI_CATEGORIES = ("cafe", "restaurant")
+
+
 BLUEPRINTS = {
     "cafe": {
         "label": "Cafe & coffee", "hi": "कैफ़े और कॉफ़ी", "emoji": "☕", "bookings": False,

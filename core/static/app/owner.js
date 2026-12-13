@@ -11,7 +11,7 @@
 
   /* ---------- onboarding wizard: pick a business type, get a complete setup ---------- */
   R.start = async function () {
-    const types = await api('blueprints/');
+    const types = [].concat(await api('blueprints/') || []);
     let pick = 'cafe', step = 1;
     const name = inp({ maxlength: 120, ph: 'Business name' }), upi = inp({ ph: 'yourname@upi (optional)' }), addr = inp({ ph: 'Area or address (optional)' });
     let shopLocation = null;
@@ -342,7 +342,15 @@
         h('button.btn.ghost.sm', { onclick: async b => { if (await confirmBox(t('Undo this approval?'), t('Undo'), true)) busy(b.target, async () => { await api('entries/' + e.id + '/reverse/', 'POST'); refresh(); }); } }, t('Undo'))))) : null);
   };
   R.chai = FX.routes.staff.chai = async function () {
-    const requests = await api('b/' + code() + '/chai/requests/');
+    const [requests, stats] = await Promise.all([api('b/' + code() + '/chai/requests/'), api('b/' + code() + '/chai/stats/').catch(() => null)]);
+    const hourLabel = hr => ((hr + 11) % 12 + 1) + (hr < 12 ? ' AM' : ' PM');
+    const impact = !stats ? null : h('section.card.stack.chai-impact',
+      h('div', h('h3', t('What chai brings your shop')), h('p.small.muted', t('Last 30 days'))),
+      h('div.g2', kpi('Meet-ups', stats.meetups_30d, t('{n} this week', { n: stats.meetups_7d })), kpi('People brought in', stats.people_30d, t('{n} new to your shop', { n: stats.new_customers_30d })),
+        kpi('Repeat chai guests', stats.repeat_guests), kpi('Coins received', stats.coins_received_30d)),
+      stats.busy_hours.length ? h('p.small', '☕ ' + t('Most meet-ups happen around {h}. Offer a chai combo then.', { h: stats.busy_hours.map(x => hourLabel(x.hour)).join(', ') })) : h('p.small.muted', t('Turn on Chai Invites and add a welcome message to get your first meet-up.')),
+      h('div.row.wrap', h('a.btn.ghost.sm', { href: '#/posts' }, t('Run a Quick Sell')), h('a.btn.ghost.sm', { href: '#/shop' }, t('Chai settings'))),
+      stats.followers_from_chai ? h('p.small.muted', t('{n} chai guests now follow your shop and will see your offers and posts.', { n: stats.followers_from_chai })) : null);
     const rows = requests.map(request => {
       const state = request.status === 'matched' ? 'Matched' : request.status === 'completed' ? 'Completed' :
         request.status === 'expired' ? 'Expired' : request.status === 'cancelled' ? 'Cancelled' : 'Open';
@@ -364,6 +372,7 @@
     });
     return h('div.stack.l', h('div.hd', h('div', h('h1', t('Chai Invites')), h('p.muted', S.biz.name)),
       h('a.btn.ghost', { href: '#/shop' }, t('Chai settings'))),
+      impact,
       requests.length ? h('div.stack', rows) : empty('No Chai requests yet', 'Customer requests for this shop will appear here.'));
   };
   /* staff: same queue, nothing else */
@@ -441,7 +450,7 @@
       }) }, t('Create program'))));
   }
   function blueprintPicker(onDone) {
-    api('blueprints/').then(types => {
+    api('blueprints/').then(types => { types = [].concat(types || []);
       let pick = null; const body = h('div.stack'); const draw = () => body.replaceChildren(h('div.g2', types.map(x => h('button.blueprint', { 'aria-checked': String(x.key === pick), onclick: () => { pick = x.key; draw(); } }, h('span.em', x.emoji), h('b', FX.lang === 'hi' ? x.hi : x.label)))),
         h('button.btn.lg', { disabled: !pick, onclick: e => busy(e.target, async () => { await api('b/' + code() + '/blueprint/', 'POST', { key: pick }); m.close(); await FX.reloadShops(); toast(t('Template added')); onDone(); }) }, t('Add this template')));
       const m = modal(t('Start from a template'), body); draw();
@@ -799,7 +808,8 @@
       h('div.reward-more', h('div.section-t', t('More ways to engage')),
         h('div.reward-more-grid',
           h('a.reward-more-link', { href: '#/spin' }, h('span', '🎡'), h('span', h('b', t('Spin & Win')), h('small', t('Chance-based shop campaigns'))), '›'),
-          h('a.reward-more-link', { href: '#/campaigns' }, h('span', '🏷'), h('span', h('b', t('Offers')), h('small', t('Public shop-wide offers'))), '›'))),
+          h('a.reward-more-link', { href: '#/campaigns' }, h('span', '🏷'), h('span', h('b', t('Offers')), h('small', t('Public shop-wide offers'))), '›'),
+          h('a.reward-more-link', { href: '#/posts' }, h('span', '🔥'), h('span', h('b', t('Quick Sell')), h('small', t('Clear stock with a discount'))), '›'))),
       h('div.reward-preview', h('div.reward-preview-head', h('div', h('small', t('Customer Rewards Preview')), h('b', biz.name), h('p.small.muted', t('This is what customers can discover on your shop page.'))), pill(t('Preview'))),
         previewItems.length ? h('div.reward-preview-items', previewItems.map(([title, detail]) =>
           h('div.reward-preview-item', h('span', t(title)), h('small', detail)))) :

@@ -1,5 +1,5 @@
 from django.urls import path
-from . import webpush as wp, engage_views as ev, extras as ex, reports as rp, views as v, billing as b, vendors as vd, spin_views as sv, chai
+from . import posts, webpush as wp, engage_views as ev, extras as ex, reports as rp, views as v, billing as b, vendors as vd, spin_views as sv, chai
 
 urlpatterns = [
     path("auth/register/", v.register),
@@ -52,6 +52,10 @@ urlpatterns = [
     # ---- v2 growth layer ----
     path("auth/logout/", ev.logout),
     path("offers/<int:offer_id>/like/", ev.offer_like),
+    path("posts/feed/", posts.posts_feed),
+    path("posts/<int:post_id>/like/", posts.post_like),
+    path("b/<str:code>/posts/", posts.shop_posts),
+    path("b/<str:code>/posts/<int:pk>/", posts.shop_post_detail),
     path("push/config/", wp.push_config),
     path("push/subscribe/", wp.push_subscribe),
     path("push/unsubscribe/", wp.push_unsubscribe),
@@ -92,6 +96,7 @@ urlpatterns = [
     path("b/<str:code>/chai/requests/", chai.shop_requests),
     path("b/<str:code>/chai/requests/<int:pk>/approve/", chai.approve_shop_request),
     path("b/<str:code>/chai/settings/", chai.shop_settings),
+    path("b/<str:code>/chai/stats/", chai.shop_stats), path("chai/stats/", chai.customer_stats),
     path("chai/phone/otp/", chai.phone_otp), path("chai/phone/verify/", chai.phone_verify),
     path("chai/requests/", chai.requests), path("chai/requests/<int:pk>/", chai.request_detail),
     path("chai/requests/<int:pk>/accept/", chai.accept), path("chai/requests/<int:pk>/decline/", chai.decline),

@@ -366,7 +366,13 @@ def wallet(user):
     from .blueprints import BLUEPRINTS
 
     shops, total_rewards, total_visits = [], 0, 0
-    profiles = list(user.profiles.filter(hidden_from_customer=False).select_related("business"))
+    profiles = list(user.profiles.filter(hidden_from_customer=False).select_related("business", "business__coin_program"))
+    # one query each for coins and upcoming bookings, instead of two per shop
+    coin_balance = dict(CoinAccount.objects.filter(profile__in=profiles).values_list("profile_id", "balance"))
+    next_booking = {}
+    for bk in (Booking.objects.filter(profile__in=profiles, status__in=("requested", "confirmed"), starts_at__gte=timezone.now())
+               .select_related("service").order_by("starts_at")):
+        next_booking.setdefault(bk.profile_id, bk)
     ratings = Feedback.objects.filter(
         profile__business_id__in=[p.business_id for p in profiles]
     ).filter(
@@ -380,8 +386,7 @@ def wallet(user):
         st = shop_state(p)
         rating = rating_by_business.get(biz.id)
         category = BLUEPRINTS.get(biz.category, BLUEPRINTS["other"])
-        upcoming = Booking.objects.filter(profile=p, status__in=("requested", "confirmed"),
-                                          starts_at__gte=timezone.now()).select_related("service").order_by("starts_at").first()
+        upcoming = next_booking.get(p.id)
         shops.append({
             "shop": biz.name, "shop_code": biz.shop_code, "category": biz.category,
             "category_label": category["label"], "category_label_hi": category["hi"], "brand_color": biz.brand_color,
@@ -393,7 +398,7 @@ def wallet(user):
             "streak_this_week": st["streak_this_week"], "best": st["best"],
             "active_rewards": st["active_rewards"], "next_expiry": st["next_expiry"],
             "boosts_now": st["boosts_now"],
-            "coins": (CoinAccount.objects.filter(profile=p).values_list("balance", flat=True).first() or 0)
+            "coins": coin_balance.get(p.id, 0)
             if getattr(biz, "coin_program", None) and biz.coin_program.enabled else None,
             "next_booking": {"id": upcoming.id, "service": upcoming.service.name, "starts_at": upcoming.starts_at,
                              "status": upcoming.status} if upcoming else None,

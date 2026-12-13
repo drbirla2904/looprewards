@@ -1,4 +1,5 @@
 from django.utils import timezone
+from .security import check_image_upload, shrink_image
 import re
 from urllib.parse import urlparse
 from rest_framework import serializers
@@ -31,11 +32,13 @@ class BusinessSerializer(serializers.ModelSerializer):
         return v or "#5e35b1"
 
     def validate_logo(self, f):
+        shrink_image(f, 1000)
         if f and f.size > 2 * 1024 * 1024:
             raise serializers.ValidationError("Logo must be 2 MB or smaller.")
         return f
 
     def validate_banner_image(self, f):
+        shrink_image(f, 1600)
         if f and f.size > 2 * 1024 * 1024:
             raise serializers.ValidationError("Banner image must be 2 MB or smaller.")
         return f
@@ -186,8 +189,8 @@ class ProfileImageSerializer(serializers.Serializer):
     profile_image = serializers.ImageField()
 
     def validate_profile_image(self, image):
-        if image.size > 5 * 1024 * 1024:
-            raise serializers.ValidationError("Profile photos must be 5 MB or smaller.")
+        check_image_upload(image, max_bytes=5 * 1024 * 1024, label="profile photo")
+        shrink_image(image, 800)
         return image
 
 

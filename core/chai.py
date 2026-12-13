@@ -7,7 +7,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.dateparse import parse_datetime
@@ -19,9 +19,10 @@ from rest_framework.status import HTTP_201_CREATED, HTTP_409_CONFLICT
 from rest_framework.throttling import UserRateThrottle
 
 from . import counter, engage
+from .blueprints import CHAI_CATEGORIES
 from .models import (Business, ChaiBlock, ChaiFriend, ChaiInviteSettings, ChaiMatch, ChaiMessage,
                      ChaiReport, ChaiRequest, ChaiRequestInvite, ShopChaiSettings, CoinAccount, CoinTransaction,
-                     CustomerProfile, OtpCode, PurchaseEntry, StaffMember, User, can_manage)
+                     CustomerProfile, OtpCode, PurchaseEntry, ShopFollow, StaffMember, User, can_manage)
 from .notify import notify, push
 
 QUICK_MESSAGES = ("On my way", "Reached", "Running 5 min late")
@@ -275,8 +276,7 @@ def _request_data(chai_request, include_match=False):
         "topic": chai_request.topic,
         "note": chai_request.note,
         "status": status,
-        "bonus_coins": (chai_request.shop.chai_settings.bonus_coins
-                         if hasattr(chai_request.shop, "chai_settings") else _config().bonus_coins),
+        "bonus_coins": 0,
         "match_anyone": chai_request.match_anyone,
         "coin_cost": chai_request.coin_cost,
         "coins_held": chai_request.coins_held,
@@ -371,6 +371,11 @@ def phone_verify(request):
 
 
 @transaction.atomic
+def _first_invite_free(user):
+    """The first meet-up an inviter completes costs nothing; after that each invite costs the shop's coin fee."""
+    return not ChaiMatch.objects.filter(status="completed", request__requester=user).exists()
+
+
 def _create_request(user, data):
     user = User.objects.select_for_update().get(pk=user.pk)
     _enabled(user)
@@ -378,6 +383,8 @@ def _create_request(user, data):
     shop = get_object_or_404(Business, shop_code=_clean(data.get("shop_code"), 12), status="active")
     if shop.is_demo or not shop.is_live:
         raise PermissionDenied("Choose an active partner shop for your meet-up.")
+    if shop.category not in CHAI_CATEGORIES:
+        raise ValidationError("Chai meet-ups are available at cafes, restaurants and fast-food places.")
     shop_chai = ShopChaiSettings.objects.filter(shop=shop).first()
     if shop_chai and (not shop_chai.enabled or not shop_chai.accepting_requests):
         raise ValidationError("This shop is not accepting Chai Invites right now.")
@@ -411,8 +418,10 @@ def _create_request(user, data):
     if not topic:
         raise ValidationError({"topic": "Choose a topic."})
     shop_chai = ShopChaiSettings.objects.filter(shop=shop).first()
-    owner_approved = not shop_chai or shop_chai.approval_mode != "owner"
-    invite_cost = shop_chai.invite_cost_coins if shop_chai else 10
+    owner_approved = True   # the shop never has to accept: requests go straight to nearby customers
+    # The inviter pays the shop in coins from their balance at that shop (held now, kept by the shop once they meet,
+    # refunded if nobody accepts or it is cancelled). Their first meet-up as inviter is free.
+    invite_cost = 0 if _first_invite_free(user) else (shop_chai.invite_cost_coins if shop_chai else 10)
     _hold_chai_coins(user, shop, invite_cost)
     chai_request = ChaiRequest.objects.create(
         requester=user,
@@ -434,8 +443,8 @@ def _create_request(user, data):
     _notify_shop(
         shop,
         f"Chai Invite request from {requester_name}: {item}, {topic}, {pay_type}, "
-        f"{timezone.localtime(start):%d %b %I:%M %p}. Both customers can earn "
-        f"{shop_chai.bonus_coins if shop_chai else config.bonus_coins} coins after scanning.",
+        f"{timezone.localtime(start):%d %b %I:%M %p}. No action needed: they will scan your counter code when they arrive."
+        + (f" They pay {invite_cost} coins to you when the meet-up completes." if invite_cost else " This is their free first invite."),
     )
     return chai_request
 
@@ -462,15 +471,16 @@ def shop_settings(request, code):
     settings_row, _ = ShopChaiSettings.objects.get_or_create(shop=shop)
     if request.method == "GET":
         return Response({
+            "available": shop.category in CHAI_CATEGORIES,
             "enabled": settings_row.enabled,
             "accepting_requests": settings_row.accepting_requests,
             "radius_km": settings_row.radius_km,
             "meeting_start": settings_row.meeting_start.isoformat(timespec="minutes") if settings_row.meeting_start else None,
             "meeting_end": settings_row.meeting_end.isoformat(timespec="minutes") if settings_row.meeting_end else None,
             "welcome_message": settings_row.welcome_message,
-            "bonus_coins": settings_row.bonus_coins,
+            "bonus_coins": 0,
             "invite_cost_coins": settings_row.invite_cost_coins,
-            "approval_mode": settings_row.approval_mode,
+            "approval_mode": "auto",
         })
     fields = ("enabled", "accepting_requests", "radius_km", "meeting_start", "meeting_end", "welcome_message", "bonus_coins", "invite_cost_coins", "approval_mode")
     for field in fields:
@@ -524,17 +534,19 @@ def shop_settings(request, code):
             settings_row.approval_mode = value
     if settings_row.meeting_start and settings_row.meeting_end and settings_row.meeting_start >= settings_row.meeting_end:
         raise ValidationError("Meeting end time must be after the start time.")
+    settings_row.bonus_coins, settings_row.approval_mode = 0, "auto"  # shops give no bonus and never have to approve
     settings_row.save()
     return Response({
+        "available": shop.category in CHAI_CATEGORIES,
         "enabled": settings_row.enabled,
         "accepting_requests": settings_row.accepting_requests,
         "radius_km": settings_row.radius_km,
         "meeting_start": settings_row.meeting_start.isoformat(timespec="minutes") if settings_row.meeting_start else None,
         "meeting_end": settings_row.meeting_end.isoformat(timespec="minutes") if settings_row.meeting_end else None,
         "welcome_message": settings_row.welcome_message,
-        "bonus_coins": settings_row.bonus_coins,
+        "bonus_coins": 0,
         "invite_cost_coins": settings_row.invite_cost_coins,
-        "approval_mode": settings_row.approval_mode,
+        "approval_mode": "auto",
     })
 
 
@@ -821,15 +833,10 @@ def scan(request, pk):
             setattr(match, field, now)
             match.save(update_fields=[field])
         if match.requester_scanned_at and match.accepter_scanned_at:
-            config = _config()
-            shop_settings = getattr(chai_request.shop, "chai_settings", None)
-            bonus_coins = shop_settings.bonus_coins if shop_settings else config.bonus_coins
+            bonus_coins = 0   # meet-ups earn badges, friends and trust, never shop coins or stamps
             for user in (chai_request.requester, match.accepter):
-                profile = _member(user, chai_request.shop)
-                if not profile:
+                if not _member(user, chai_request.shop):
                     raise PermissionDenied("Both customers must be active members of this shop.")
-                PurchaseEntry.objects.create(profile=profile, value=1, status="approved")
-                engage.award_coins(profile, bonus_coins, "chai")
                 user.chai_trust_score = min(100, user.chai_trust_score + 2)
                 user.save(update_fields=["chai_trust_score"])
             match.status = "completed"
@@ -838,10 +845,14 @@ def scan(request, pk):
             match.save(update_fields=["status", "completed_at", "coins_awarded"])
             chai_request.status = "completed"
             chai_request.save(update_fields=["status"])
-            push(chai_request.requester, f"Chai meet-up completed at {chai_request.shop.name}. You earned {bonus_coins} coins.",
-                 link=f"/app/#/chai/{match.pk}")
-            push(match.accepter, f"Chai meet-up completed at {chai_request.shop.name}. You earned {bonus_coins} coins.",
-                 link=f"/app/#/chai/{match.pk}")
+            shop = chai_request.shop
+            for user in (chai_request.requester, match.accepter):
+                # Keep them connected: a chai guest becomes a follower, so the shop's offers and posts reach them again.
+                ShopFollow.objects.get_or_create(user=user, business=shop)
+                push(user, f"Chai meet-up completed at {shop.name}. Enjoy! "
+                           f"You now follow {shop.name}, so you will see its new offers and posts.",
+                     link=f"/app/#/chai/{match.pk}")
+            _notify_shop(shop, f"Chai meet-up completed at {shop.name}: 2 customers visited together.")
     return Response({"status": match.status, "requester_scanned": bool(match.requester_scanned_at),
                      "accepter_scanned": bool(match.accepter_scanned_at), "coins_awarded": match.coins_awarded})
 
@@ -905,3 +916,70 @@ def friend(request, pk):
     friendship.refresh_from_db()
     return Response({"friends": friendship.accepted_a and friendship.accepted_b,
                      "chat_open": friendship.accepted_a and friendship.accepted_b})
+
+BADGES = ((1, "Chai Starter"), (3, "Chai Regular"), (10, "Chai Champion"), (25, "Chai Legend"))
+
+
+def _badge_progress(count):
+    """(current badge name or None, next badge name or None, meet-ups still needed for the next one)."""
+    current = None
+    for need, name in BADGES:
+        if count >= need:
+            current = name
+        else:
+            return current, name, need - count
+    return current, None, 0
+
+
+@api_view(["GET"])
+def customer_stats(request):
+    """A customer's chai journey: meet-ups, shops, friends, coins and the next badge."""
+    _enabled(request.user)
+    user = request.user
+    done = ChaiMatch.objects.filter(status="completed").filter(Q(request__requester=user) | Q(accepter=user))
+    meetups = done.count()
+    shops = done.values("request__shop_id").distinct().count()
+    month = done.filter(completed_at__gte=timezone.now() - timedelta(days=30)).count()
+    friends = ChaiFriend.objects.filter(accepted_a=True, accepted_b=True).filter(Q(user_a=user) | Q(user_b=user)).count()
+    badge, next_badge, to_next = _badge_progress(meetups)
+    return Response({"meetups": meetups, "shops": shops, "friends": friends, "meetups_30d": month, "first_invite_free": _first_invite_free(user),
+                     "badge": badge, "next_badge": next_badge, "meetups_to_next": to_next,
+                     "badges": [{"name": name, "need": need, "earned": meetups >= need} for need, name in BADGES]})
+
+
+@api_view(["GET"])
+def shop_stats(request, code):
+    """What chai does for the shop: meet-ups, people brought in, repeat guests, busy hours."""
+    if not settings.CHAI_INVITE_ENABLED:
+        raise NotFound("Chai Invite is not available.")
+    shop = get_object_or_404(Business, shop_code=code)
+    if not can_manage(request.user, shop):
+        raise PermissionDenied()
+    now = timezone.now()
+    done = ChaiMatch.objects.filter(status="completed", request__shop=shop).select_related("request")
+    d7, d30 = done.filter(completed_at__gte=now - timedelta(days=7)), done.filter(completed_at__gte=now - timedelta(days=30))
+    recent = list(d30)
+    people = set()
+    for match in recent:
+        people.add(match.request.requester_id)
+        people.add(match.accepter_id)
+    brought_new = CustomerProfile.objects.filter(business=shop, user_id__in=people,
+                                                 joined_at__gte=now - timedelta(days=30)).count() if people else 0
+    guests = {}
+    for match in done:
+        for uid in (match.request.requester_id, match.accepter_id):
+            guests[uid] = guests.get(uid, 0) + 1
+    hours = {}
+    for match in recent:
+        hour = timezone.localtime(match.request.time_slot_start).hour
+        hours[hour] = hours.get(hour, 0) + 1
+    busy = [{"hour": hour, "count": count} for hour, count in sorted(hours.items(), key=lambda item: (-item[1], item[0]))[:3]]
+    return Response({
+        "meetups_7d": d7.count(), "meetups_30d": len(recent), "meetups_total": done.count(),
+        "people_30d": len(people), "new_customers_30d": brought_new,
+        "repeat_guests": sum(1 for n in guests.values() if n >= 2),
+        "coins_received_30d": sum(m.request.coin_cost for m in recent if m.request.coins_held and not m.request.coins_refunded),
+        "busy_hours": busy,
+        "open_requests": ChaiRequest.objects.filter(shop=shop, status="open").count(),
+        "followers_from_chai": ShopFollow.objects.filter(business=shop, user_id__in=list(guests)).count() if guests else 0,
+    })

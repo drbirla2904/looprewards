@@ -34,6 +34,11 @@ def _offer_image_path(instance, filename):
     return f"offers/{uuid.uuid4().hex}{safe_ext(filename)}"
 
 
+def _post_image_path(instance, filename):
+    import uuid
+    return f"posts/{uuid.uuid4().hex}{safe_ext(filename)}"
+
+
 def _offer_media_path(instance, filename):
     import os, uuid
     return f"offer-media/{uuid.uuid4().hex}{safe_ext(filename)}"
@@ -596,6 +601,36 @@ class OfferLike(models.Model):
         constraints = [models.UniqueConstraint(fields=("user", "offer"), name="one_like_per_user_offer")]
 
 
+class ShopPost(models.Model):
+    """A shop post shown in customers' Local offers feed: an image with an optional caption and price.
+    kind "quick_sell" = clearance at a discount (limited time / quantity); "stock_release" = fresh stock just arrived."""
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="posts")
+    image = models.ImageField(upload_to=_post_image_path)
+    text = models.CharField(max_length=500, blank=True)
+    price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)  # selling / offer price
+    KINDS = [("post", "Post"), ("quick_sell", "Quick Sell"), ("stock_release", "Stock release")]
+    kind = models.CharField(max_length=14, choices=KINDS, default="post")
+    mrp = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)  # original price (Quick Sell)
+    quantity = models.PositiveIntegerField(null=True, blank=True)   # units left; 0 = sold out
+    ends_at = models.DateTimeField(null=True, blank=True, db_index=True)
+    notified = models.BooleanField(default=False)  # customers were alerted about this one
+    active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+        indexes = [models.Index(fields=("active", "-id"), name="shoppost_active_id")]
+
+
+class PostLike(models.Model):
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="post_likes")
+    post = models.ForeignKey(ShopPost, on_delete=models.CASCADE, related_name="likes")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=("user", "post"), name="one_like_per_user_post")]
+
+
 class PushSubscription(models.Model):
     """A browser/phone that agreed to receive Web Push notifications for this user."""
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="push_subscriptions")
@@ -792,6 +827,9 @@ class Booking(models.Model):
     note = models.CharField(max_length=200, blank=True)
     credited = models.BooleanField(default=False)  # visit credited to the reward programs on completion
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        indexes = [models.Index(fields=("profile", "status", "starts_at"), name="booking_prof_status_start")]
 
 
 class Feedback(models.Model):

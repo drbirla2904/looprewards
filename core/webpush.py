@@ -21,6 +21,24 @@ def configured():
     return bool(settings.VAPID_PUBLIC_KEY and settings.VAPID_PRIVATE_KEY)
 
 
+# Browsers only ever hand out endpoints on their vendor's push service. Anything else would make this server send
+# requests to an address the user chose (SSRF), so only these hosts are accepted.
+PUSH_HOSTS = ("fcm.googleapis.com", "updates.push.services.mozilla.com", "push.services.mozilla.com",
+              "notify.windows.com", "push.apple.com", "web.push.apple.com")
+
+
+def allowed_endpoint(url):
+    from urllib.parse import urlsplit
+    try:
+        u = urlsplit(url)
+        host = (u.hostname or "").lower()
+        if u.scheme != "https" or u.username or u.password or u.port not in (None, 443):
+            return False
+    except ValueError:
+        return False
+    return any(host == h or host.endswith("." + h) for h in PUSH_HOSTS)
+
+
 def _deliver(subscriptions, payload):
     try:
         from pywebpush import WebPushException, webpush
@@ -28,6 +46,8 @@ def _deliver(subscriptions, payload):
         log.warning("pywebpush is not installed; web push skipped")
         return
     for sub in subscriptions:
+        if not allowed_endpoint(sub["endpoint"]):
+            continue
         try:
             webpush(subscription_info={"endpoint": sub["endpoint"], "keys": {"p256dh": sub["p256dh"], "auth": sub["auth"]}},
                     data=payload, vapid_private_key=settings.VAPID_PRIVATE_KEY,
@@ -69,7 +89,7 @@ def push_subscribe(request):
     endpoint = str(d.get("endpoint", "")).strip()
     keys = d.get("keys") if isinstance(d.get("keys"), dict) else {}
     p256dh, auth = str(keys.get("p256dh", "")).strip(), str(keys.get("auth", "")).strip()
-    if not endpoint.startswith("https://") or len(endpoint) > 1000 or not p256dh or not auth or len(p256dh) > 200 or len(auth) > 100:
+    if not allowed_endpoint(endpoint) or len(endpoint) > 1000 or not p256dh or not auth or len(p256dh) > 200 or len(auth) > 100:
         raise ValidationError("Invalid notification subscription.")
     PushSubscription.objects.update_or_create(
         endpoint=endpoint, defaults={"user": request.user, "p256dh": p256dh, "auth": auth,

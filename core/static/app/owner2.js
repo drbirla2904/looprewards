@@ -154,6 +154,102 @@
   };
 
   /* ---------- insights ---------- */
+  /* ---------- shop posts: image + optional caption/price, shown in customers' Local offers feed ---------- */
+  /* shrink phone photos in the browser first (they are often 5 MB+), so the upload is fast and never refused for size */
+  async function shrinkImage(file, max = 1600) {
+    try {
+      const bmp = await createImageBitmap(file);
+      const k = Math.min(1, max / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const blob = await new Promise(res => c.toBlob(res, 'image/jpeg', 0.86));
+      return blob ? new File([blob], 'post.jpg', { type: 'image/jpeg' }) : file;
+    } catch (e) { return file; }
+  }
+  R.posts = async function () {
+    const list = h('div.stack.s');
+    let kind = 'quick_sell', chosen = null;
+    const pick = h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp', hidden: true });
+    const text = inp({ maxlength: 120, ph: 'e.g. Day-old brownies' });
+    const mrp = inp({ type: 'number', min: '0.01', step: '0.01', ph: 'Original price ₹' });
+    const price = inp({ type: 'number', min: '0.01', step: '0.01', ph: 'Sale price ₹' });
+    const qty = inp({ type: 'number', min: '1', max: '9999', step: '1', ph: 'How many are left (optional)' });
+    const hoursOpts = { quick_sell: [[2, '2 hours'], [4, '4 hours'], [6, '6 hours'], [12, '12 hours'], [24, '1 day'], [48, '2 days']], stock_release: [[24, '1 day'], [48, '2 days'], [72, '3 days']] };
+    const hours = sel(hoursOpts.quick_sell.map(([v, l]) => [String(v), l]), '6');
+    const notifyBox = h('input', { type: 'checkbox', checked: true });
+    const off = h('div.qs-off', { 'aria-live': 'polite' });
+    const preview = h('button.post-drop', { type: 'button', onclick: () => pick.click(), 'aria-label': t('Choose an image') },
+      h('b', { style: 'font-size:28px' }, '📷'), h('span', t('Add a photo')));
+    pick.addEventListener('change', () => {
+      const f = pick.files[0]; if (!f) return;
+      chosen = f; preview.replaceChildren(h('img', { src: URL.createObjectURL(f), alt: '' })); preview.classList.add('has');
+    });
+    const paintOff = () => {
+      const m = Number(mrp.value), p = Number(price.value);
+      off.textContent = kind === 'quick_sell' && m > 0 && p > 0 && p < m ? Math.round((m - p) * 100 / m) + '% ' + t('off for customers') : '';
+    };
+    mrp.addEventListener('input', paintOff); price.addEventListener('input', paintOff);
+    const saleFields = h('div.stack.s'), kindBar = h('div.seg', { role: 'tablist' });
+    const drawKind = () => {
+      kindBar.replaceChildren(...[['quick_sell', '🔥 Quick Sell'], ['stock_release', '🆕 Stock release']].map(([k, l]) =>
+        h('button', { type: 'button', role: 'tab', 'aria-selected': String(k === kind), onclick: () => { kind = k; drawKind(); } }, t(l))));
+      hours.replaceChildren(...hoursOpts[kind].map(([v, l]) => h('option', { value: String(v) }, t(l))));
+      hours.value = kind === 'quick_sell' ? '6' : '48';
+      saleFields.replaceChildren(
+        kind === 'quick_sell'
+          ? h('div.stack.s', h('p.small.muted', t('Clear extra stock fast: show the original price, the lower price and how long it lasts.')),
+            h('div.g2', field('Original price (₹)', mrp), field('Sale price (₹)', price)), off)
+          : h('div.stack.s', h('p.small.muted', t('Tell nearby customers fresh stock just arrived.')), field('Price (₹, optional)', price)),
+        field(kind === 'quick_sell' ? 'What are you selling?' : 'What just arrived?', text),
+        h('div.g2', field('Quantity left', qty), field(kind === 'quick_sell' ? 'Sale ends in' : 'Show for', hours)));
+      paintOff();
+    };
+    const reset = () => { chosen = null; pick.value = ''; [text, mrp, price, qty].forEach(i => { i.value = ''; }); preview.classList.remove('has'); preview.replaceChildren(h('b', { style: 'font-size:28px' }, '📷'), h('span', t('Add a photo'))); paintOff(); };
+    const submit = h('button.btn.lg.block', { type: 'button', onclick: e => busy(e.target, async () => {
+      if (!chosen) throw new Error(t('Add a photo first.'));
+      if (kind === 'quick_sell' && !(Number(mrp.value) > Number(price.value) && Number(price.value) > 0)) throw new Error(t('The sale price must be lower than the original price.'));
+      const form = new FormData();
+      form.append('image', await shrinkImage(chosen)); form.append('kind', kind);
+      if (text.value.trim()) form.append('text', text.value.trim());
+      if (price.value) form.append('price', price.value);
+      if (kind === 'quick_sell') form.append('mrp', mrp.value);
+      if (qty.value) form.append('quantity', qty.value);
+      form.append('ends_in_hours', hours.value); form.append('notify', notifyBox.checked ? 'true' : 'false');
+      await api('b/' + code() + '/posts/', 'POST', form);
+      reset(); toast(t(kind === 'quick_sell' ? 'Quick Sell is live in Local offers.' : 'Stock release is live in Local offers.')); await draw();
+    }) }, t('Publish'));
+    const stateLabel = { live: ['Live', 'ok'], ended: ['Ended', ''], sold_out: ['Sold out', 'warn'], hidden: ['Hidden', ''] };
+    const row = p => {
+      const act = (label, body, cls = 'btn.soft.sm') => h('button.' + cls, { type: 'button', onclick: e => busy(e.target, async () => {
+        await api('b/' + code() + '/posts/' + p.id + '/', 'PATCH', body); await draw();
+      }) }, t(label));
+      const del = h('button.btn.ghost.sm', { type: 'button', onclick: async e => {
+        if (!await confirmBox(t('Delete this post?'), t('Delete'), true)) return;
+        await busy(e.target, async () => { await api('b/' + code() + '/posts/' + p.id + '/', 'DELETE'); await draw(); });
+      } }, t('Delete'));
+      const [stLabel, stCls] = stateLabel[p.state] || ['', ''];
+      return h('div.post-row' + (p.state === 'live' ? '' : '.off'),
+        h('img', { src: p.image_url, alt: '', loading: 'lazy' }),
+        h('div.grow.stack.xs', h('div.row.s.wrap', h('b', p.text || t(p.kind === 'quick_sell' ? 'Quick Sell' : p.kind === 'stock_release' ? 'Stock release' : 'Post')), pill(t(stLabel), stCls)),
+          h('div.row.s.wrap', p.kind === 'quick_sell' ? pill('🔥 ' + (p.discount_percent || 0) + '% ' + t('off'), 'warn') : p.kind === 'stock_release' ? pill('🆕 ' + t('Fresh stock'), 'info') : null,
+            p.price ? h('b', FX.rupee(p.price)) : null, p.mrp ? h('s.muted', FX.rupee(p.mrp)) : null,
+            p.quantity != null ? h('small.muted', t('{n} left', { n: p.quantity })) : null, h('small.muted', '♥ ' + p.likes)),
+          h('div.row.s.wrap',
+            p.state === 'live' ? act('Mark sold out', { quantity: 0 }) : null,
+            p.state === 'ended' || (p.state === 'live' && p.kind !== 'post') ? act('Extend', { ends_in_hours: p.kind === 'quick_sell' ? 6 : 48 }) : null,
+            p.state === 'hidden' ? act('Show', { active: true }) : p.state !== 'sold_out' ? act('Hide', { active: false }) : null, del)));
+    };
+    const draw = async () => {
+      const posts = await api('b/' + code() + '/posts/');
+      list.replaceChildren(...(posts.length ? posts.map(row) : [empty('Nothing here yet', 'Start a Quick Sell to clear stock, or announce fresh stock.')]));
+    };
+    await draw(); drawKind();
+    return h('div.stack.l.posts-page', h('div', h('h1', t('Quick Sell & stock')), h('p.muted', t('Clear extra stock with a discount, or announce fresh stock. It appears in Local offers as customers scroll.'))),
+      h('div.card.stack', kindBar, preview, pick, saleFields,
+        h('label.row.s', notifyBox, h('span.small', t('Also tell my customers (max 2 alerts a day)'))), submit),
+      h('div.section-t', t('Your sales and stock')), list);
+  };
+
   R.insights = async function () {
     const requestedDays = Number(location.hash.replace(/^#\/?/, '').split('/')[1]);
     const days = [7, 30, 90].includes(requestedDays) ? requestedDays : 30;
@@ -666,10 +762,8 @@
     const chaiRadius = inp({ type: 'number', min: '1', max: '100', value: chaiSettings.radius_km });
     const chaiStart = inp({ type: 'time', value: chaiSettings.meeting_start || '' });
     const chaiEnd = inp({ type: 'time', value: chaiSettings.meeting_end || '' });
+    const chaiInviteCost = inp({ type: 'number', min: '0', max: '500', value: chaiSettings.invite_cost_coins != null ? chaiSettings.invite_cost_coins : 10 });
     const chaiWelcome = inp({ maxlength: 180, value: chaiSettings.welcome_message, ph: 'Welcome customers at our shop…' });
-    const chaiBonus = inp({ type: 'number', min: '0', max: '500', value: chaiSettings.bonus_coins });
-    const chaiInviteCost = inp({ type: 'number', min: '0', max: '500', value: chaiSettings.invite_cost_coins || 10 });
-    const chaiApproval = sel([['owner', 'Owner approval'], ['auto', 'Automatic approval']], chaiSettings.approval_mode);
 
     const detectLocation = h('button.btn.ghost', { onclick: e => busy(e.target, async () => {
       try {
@@ -690,9 +784,7 @@
         meeting_start: chaiStart.value,
         meeting_end: chaiEnd.value,
         welcome_message: chaiWelcome.value,
-        bonus_coins: chaiBonus.value,
         invite_cost_coins: chaiInviteCost.value,
-        approval_mode: chaiApproval.value,
       });
       toast(t('Chai Invite settings saved.'));
     });
@@ -704,10 +796,11 @@
         h('div.row.between.wrap', h('div', h('h3', t('Meet-up availability')), h('p.small.muted', t('Control when and how customers can meet at this shop.'))),
           chaiEnabled.checked ? pill(t('Enabled'), 'ok') : pill(t('Disabled'), 'bad')),
         h('div.g2', field('Enable Chai Invite', chaiEnabled), field('Accept new requests', chaiAccepting)),
-        h('div.g2', field('Match radius (km)', chaiRadius), field('Approval mode', chaiApproval)),
+        chaiSettings.available === false ? h('p.banner.warn', t('Chai meet-ups are for cafes, restaurants and fast-food places. Change your shop category to turn this on.')) : null,
+        h('p.small.muted', t('Automatic: you approve nothing. Customers just arrive and scan your counter code. Each customer\'s first invite is free; after that the inviter pays you this many of their coins.')),
+        h('div.g2', field('Match radius (km)', chaiRadius), null),
         h('div.g2', field('Meeting starts', chaiStart), field('Meeting ends', chaiEnd)),
-        h('div.g2', field('Meet-up bonus coins', chaiBonus), field('Invite cost coins', chaiInviteCost)),
-        h('div.g2', field('Welcome message', chaiWelcome), null),
+        h('div.g2', field('Invite fee (coins, paid by the inviter)', chaiInviteCost), field('Welcome message', chaiWelcome)),
         h('button.btn', { style: 'justify-self:start', onclick: saveChai }, t('Save Chai settings'))),
       h('div.card.stack.owner-shop-section', h('h3', t('Shop location')),
         h('p.small.muted', t('A shop location improves nearby matching and helps customers find the meeting point.')),

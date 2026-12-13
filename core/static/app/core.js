@@ -19,6 +19,7 @@
     const parts = String(tag).split(/(?=[.#])/);
     const name = parts[0] && !/^[.#]/.test(parts[0]) ? parts.shift() : 'div';
     const el = document.createElement(name);
+    if (name === 'img') { el.decoding = 'async'; if (!props || props.loading == null) el.loading = 'lazy'; }   // never block scrolling on pictures
     for (const p of parts) { if (p[0] === '.') el.classList.add(p.slice(1)); else el.id = p.slice(1); }
     let late = null;
     if (props) for (const [k, v] of Object.entries(props)) {
@@ -56,6 +57,7 @@
     palette: '<path d="M12 3a9 9 0 1 0 0 18h1.2a1.8 1.8 0 0 0 1.3-3.1 1.8 1.8 0 0 1 1.3-3.1H18a3 3 0 0 0 3-3c0-4.9-4-8.8-9-8.8z"/><circle cx="7.5" cy="10" r=".8"/><circle cx="10" cy="6.8" r=".8"/><circle cx="14" cy="7" r=".8"/>',
     out: '<path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M19 12H9"/>',
     ticket: '<path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M14 6.5v1.5M14 11v2M14 16v1.5"/>',
+    image: '<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m4 18 5-5 3.5 3.5 2.5-2.5 5 5"/>',
     chai: '<path d="M4 9h12v4.5A5.5 5.5 0 0 1 10.5 19h-1A5.5 5.5 0 0 1 4 13.5zM16 10.5h1.5a2.5 2.5 0 0 1 0 5H15.5M8 3.5c-.8 1 .8 1.8 0 3M12 3.5c-.8 1 .8 1.8 0 3M3 21h14"/>',
     qr: '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1"/><path d="M14 14h3v3h-3zM20.5 14v.5M14 20.5h.5M17 20.5h3.5V17"/>',
     share: '<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="m8.3 13.2 7.4 4.1M15.7 6.7l-7.4 4.1"/>',
@@ -112,7 +114,7 @@
     if (status < 200 || status >= 300) throw new Error(FX.tr(errText(j)) || t('Something went wrong. Please try again.'));
     return j;
   }
-  async function api(path, method, body, onUploadProgress) {
+  async function apiRaw(path, method, body, onUploadProgress) {
     const headers = {};
     if (S.token) headers.Authorization = 'Token ' + S.token;
     let data;
@@ -146,7 +148,48 @@
     try { j = await r.json(); } catch (e) { /* non-JSON */ }
     return apiResult(r.status, j);
   }
+  /* Smooth navigation: short-lived cache for the read-heavy screens, so going back and forth is instant.
+     Any write (POST/PATCH/DELETE) clears it, and so does an explicit refresh, so data is never stale after an action. */
+  const apiCache = new Map(), apiInflight = new Map();
+  const CACHEABLE = /^(shops\/discover\/|posts\/feed\/|me\/wallet\/|b\/[A-Za-z0-9]+\/(\?.*)?$|me\/shop\/[A-Za-z0-9]+\/)/;
+  async function api(path, method, body, onUploadProgress) {
+    const m = String(method || 'GET').toUpperCase();
+    if (m !== 'GET') { const out = await apiRaw(path, method, body, onUploadProgress); apiCache.clear(); return out; }
+    if (!CACHEABLE.test(path)) return apiRaw(path, method, body, onUploadProgress);
+    const key = (S.token || '') + '|' + path, hit = apiCache.get(key);
+    if (hit && Date.now() - hit.t < 20000) return structuredClone(hit.v);
+    let pending = apiInflight.get(key);   // two screens asking for the same thing share one request
+    if (!pending) {
+      pending = apiRaw(path).then(v => {
+        if (apiCache.size > 40) apiCache.delete(apiCache.keys().next().value);
+        apiCache.set(key, { t: Date.now(), v }); return v;
+      }).finally(() => apiInflight.delete(key));
+      apiInflight.set(key, pending);
+    }
+    return structuredClone(await pending);
+  }
+  api.clearCache = () => apiCache.clear();
   FX.api = api;
+  /* last known location: shows nearby shops instantly instead of waiting for GPS every time */
+  FX.cachedLoc = () => { try { const o = JSON.parse(localStorage.fx_loc || 'null'); return o && Date.now() - o.t < 1800000 ? o : null; } catch (e) { return null; } };
+  FX.fetchLoc = (timeout = 2500) => new Promise(resolve => {
+    if (!navigator.geolocation) return resolve(null);
+    navigator.geolocation.getCurrentPosition(p => {
+      const o = { lat: p.coords.latitude, lng: p.coords.longitude, t: Date.now() };
+      try { localStorage.fx_loc = JSON.stringify(o); } catch (e) { /* optional */ }
+      resolve(o);
+    }, () => resolve(null), { enableHighAccuracy: false, timeout, maximumAge: 300000 });
+  });
+  FX.prefetchOffers = () => {
+    if (S.role !== 'customer') return;
+    const run = () => {
+      const loc = FX.cachedLoc(), params = new URLSearchParams();
+      if (loc) { params.set('lat', loc.lat); params.set('lng', loc.lng); }
+      api('shops/discover/?' + params.toString()).catch(() => {});
+      api('posts/feed/?' + params.toString()).catch(() => {});
+    };
+    (window.requestIdleCallback || (f => setTimeout(f, 1200)))(run);
+  };
 
   let razorpayLoad = null;
   FX.loadRazorpay = function () {
@@ -711,7 +754,7 @@
     customer: [['', 'Home', 'home'], ['offers', 'Local offers', 'mega'], ['scan', 'Scan', 'scan'], ['rewards', 'Rewards', 'gift'], ['account', 'Account', 'user']],
     staff: [['', 'Queue', 'check'], ['bookings', 'Bookings', 'cal'], ['counter', 'Counter code', 'scan'], ['account', 'Account', 'user']],
     vendor: [['', 'Dashboard', 'home'], ['kit', 'Marketing kit', 'mega'], ['statements', 'Earnings', 'card'], ['account', 'Account', 'user']],
-    owner: [['', 'Today', 'home'], ['customers', 'Customers', 'users'], ['rewards', 'Rewards', 'gift'], ['campaigns', 'Offers', 'mega'],
+    owner: [['', 'Today', 'home'], ['customers', 'Customers', 'users'], ['rewards', 'Rewards', 'gift'], ['campaigns', 'Offers', 'mega'], ['posts', 'Quick Sell', 'image'],
       ['bookings', 'Bookings', 'cal'], ['insights', 'Insights', 'chart'], ['qr', 'QR card', 'qr'], ['shop', 'Chai settings', 'sliders'], ['account', 'Account', 'user'],
       ['spin', 'Spin & Win', 'pie'], ['chai', 'Chai Invites', 'chai'], ['refer', 'Refer & Earn', 'share'], ['billing', 'Billing', 'card']]
   };
@@ -734,7 +777,7 @@
   /* Sidebar sections (wide screens). Routes not listed fall into the last section, in their NAV order. */
   const NAV_GROUPS = {
     owner: [['Overview', ['', 'insights']], ['Customers', ['customers', 'bookings', 'chai']],
-      ['Grow', ['rewards', 'campaigns', 'spin', 'refer']], ['Shop', ['qr', 'shop', 'billing', 'account']]]
+      ['Grow', ['rewards', 'campaigns', 'posts', 'spin', 'refer']], ['Shop', ['qr', 'shop', 'billing', 'account']]]
   };
   function sideNav(items) {
     const groups = NAV_GROUPS[S.role];
@@ -1002,10 +1045,11 @@
   FX.render = async function (keepScroll) {
     const view = $('#view'); if (!view) return;
     const y = window.scrollY, tk = ++S.nav;
+    if (keepScroll) api.clearCache();   // an explicit refresh or a finished action always shows fresh data
     const activeRoute = curPath();
     const parts = location.hash.replace(/^#\/?/, '').split('/'), seg = parts[0] || '', args = parts.slice(1);
     drawNav();
-    if (keepScroll && S.role === 'owner' && view.firstElementChild) {
+    if (keepScroll && view.firstElementChild) {   // keep the old screen visible while the new data loads: no flash
       view.setAttribute('aria-busy', 'true');
       view.firstElementChild.setAttribute('aria-busy', 'true');
     } else {
@@ -1258,6 +1302,7 @@
     const hidden = S.role === 'customer' ? await api('me/shops/hidden/') : [];
     const old = inp({ type: 'password', autocomplete: 'current-password' }), nw = inp({ type: 'password', autocomplete: 'new-password' });
     const photo = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: async e => { const f = e.target.files[0]; if (!f) return; e.target.value = ''; const fd = new FormData(); fd.append('profile_image', f); try { await api('me/profile-image/', 'PATCH', fd); toast(t('Photo updated')); FX.render(true); } catch (x) { toast(x.message, true); } } });
+    const designCard = me.is_superuser ? await designPicker() : null;
     const profilePanel = section('account-section--profile', 'Profile',
       h('div.account-identity', avatar(me.name, img), h('div.grow', h('b', me.name || t('Add your name')), h('div.muted.small', me.mobile)),
         h('button.btn.ghost.sm', { onclick: () => photo.click() }, t('Change photo')), photo),
@@ -1266,8 +1311,7 @@
         S.user = null;
         await FX.render(true);
         toast(t('Saved'));
-      }) }, t('Save name'))),
-      pushToggleCard());
+      }) }, t('Save name'))));
     const securityPanel = section('account-section--security', 'Sign-in & recovery',
       h('div.stack.s', h('h4', t('Password recovery')),
         h('p.small.muted', t('Add a verified email to receive password-reset codes when SMS is unavailable.')),
@@ -1290,6 +1334,13 @@
           old.value = nw.value = '';
           toast(t('Password changed.'));
         }) }, t('Update password'))));
+    const languagePanel = section('account-section--preferences', 'Preferences',
+      h('div.seg', ['en', 'hi'].map(l => h('button', {
+        'aria-selected': String(FX.lang === l),
+        onclick: () => { FX.setLang(l); FX.start(true); }
+      }, l === 'en' ? 'English' : 'हिन्दी'))));
+    languagePanel.append(pushToggleCard());
+    const preferencesPanel = designCard ? h('div.stack.account-settings-stack', languagePanel, designCard) : languagePanel;
     const privacyPanel = section('account-section--privacy', 'Privacy & data',
       hidden.length ? h('div.stack.s.account-hidden-shops', h('h4', t('Hidden shops')), hidden.map(s => h('div.li',
         h('span.grow', s.business__name),
@@ -1306,13 +1357,13 @@
           }
         } }, t('Delete my account'))),
       h('button.btn.ghost.account-signout', { onclick: FX.signOut }, t('Log out')));
-    const panels = { profile: profilePanel, security: securityPanel, privacy: privacyPanel };
+    const panels = { profile: profilePanel, security: securityPanel, preferences: preferencesPanel, privacy: privacyPanel };
     const tabs = [['profile', 'Profile']];
     if (chaiProfileSection) {
       tabs.push(['chai', 'Chai Invite']);
       panels.chai = chaiProfileSection;
     }
-    tabs.push(['security', 'Security'], ['privacy', 'Privacy']);
+    tabs.push(['security', 'Security'], ['preferences', 'Preferences'], ['privacy', 'Privacy']);
     let active = 'profile';
     const tabBar = h('div.seg.account-settings-tabs', { role: 'tablist', 'aria-label': t('Account sections') });
     const panel = h('div.account-settings-panel');
@@ -1328,7 +1379,7 @@
       h('span', '🍵'), h('span', t(me.chai_suspended ? 'Chai access paused' : 'Open Chai Invites')), h('span', '→')) : null;
     return h('div.stack.l.account-page',
       h('div.account-page-heading', h('div', h('h1', t('Account')),
-        h('p.small.muted', t('Manage your profile, sign-in and privacy.'))), chaiShortcut),
+        h('p.small.muted', t('Manage your profile, sign-in, preferences and privacy.'))), chaiShortcut),
       tabBar, panel);
   };
 
@@ -1343,4 +1394,30 @@
     return h('div.counter', h('div.stack.l', h('h2', { style: 'color:#fff' }, biz.name), h('p', { style: 'color:#cfe6e0' }, t('Customers scan this after paying. The code changes every minute.')),
       h('div.qr', img), digits, ring, h('button.btn.ghost', { onclick: () => { alive = false; FX.go(''); } }, t('Close'))));
   };
+
+  /* ---------------- pull to refresh (touch screens) ---------------- */
+  (function () {
+    if (!('ontouchstart' in window)) return;
+    let y0 = null, pull = 0, ind = null;
+    const THRESH = 80;
+    const mk = () => { ind = h('div.ptr', { 'aria-hidden': 'true' }, '↓'); document.body.appendChild(ind); };
+    document.addEventListener('touchstart', (e) => {
+      if (window.scrollY > 0 || e.touches.length !== 1 || document.querySelector('.modal, dialog[open]')) { y0 = null; return; }
+      y0 = e.touches[0].clientY; pull = 0;
+    }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (y0 === null) return;
+      pull = Math.max(0, e.touches[0].clientY - y0);
+      if (pull < 12) return;
+      if (!ind) mk();
+      const p = Math.min(1, pull / THRESH);
+      ind.style.opacity = p; ind.style.transform = 'translate(-50%,' + Math.min(pull, 110) / 2 + 'px) rotate(' + (p >= 1 ? 180 : 0) + 'deg)';
+    }, { passive: true });
+    document.addEventListener('touchend', () => {
+      const go = y0 !== null && pull >= THRESH;
+      y0 = null; pull = 0;
+      if (ind) { ind.remove(); ind = null; }
+      if (go && navigator.onLine !== false) { try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* ignore */ } FX.render(true); }
+    }, { passive: true });
+  })();
 })(window.FX);
