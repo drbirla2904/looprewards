@@ -388,4 +388,4 @@ def ig_data_deletion(request):
         raise PermissionDenied()
     InstagramConnection.objects.filter(ig_user_id=uid).delete()
     code = f"ig-{uid[-6:]}-{int(timezone.now().timestamp())}"
-    return Response({"url": settings.BASE_URL.rstrip("/") + "/privacy/", "confirmation_code": code})
+    return Response({"url": settings.BASE_URL.rstrip("/") + "/privacy/#instagram-data-deletion", "confirmation_code": code})
