@@ -86,7 +86,7 @@ Static assets were version-bumped to 2.8.0 so installed apps refresh.
 - Owners: the Posts page is now **Quick Sell & stock** (nav "Quick Sell"). Two kinds: **Quick Sell** (photo, original price, sale price with live "% off", quantity left, ends in 2h-2 days) and **Stock release** (fresh stock arrived, optional price, shown 1-3 days). Each is published automatically into customers' Local offers feed. Owners can mark sold out, extend, hide, delete; optional alert to customers (max 2 per shop per day).
 - Customers: feed cards show a "Quick Sell - 40% OFF" or "Fresh stock" badge, big sale price with the original struck through, "Only N left" and a live countdown. Ended or sold-out items disappear by themselves.
 - Customer home: Chai tile shows a number when someone has invited you; shop cards keep the stamp-tracking design with one colour for all shops.
-- API: posts gain `kind`, `mrp`, `discount_percent`, `quantity`, `ends_at`, `state`. **New migration 0044: run `python manage.py migrate`.** Chai is enabled by default; set `CHAI_INVITE_ENABLED=0` in `.env` to disable.
+- API: posts gain `kind`, `mrp`, `discount_percent`, `quantity`, `ends_at`, `state`. **New migration 0044: run `python manage.py migrate`.** Chai needs `CHAI_INVITE_ENABLED=1` in `.env` to show.
 - Tests: `QuickSellTest` in `tests_hardening.py`.
 
 ## v3.6.1
@@ -123,9 +123,82 @@ Still recommended: keep `DEBUG=0`, a 50+ char `SECRET_KEY`, Redis (`REDIS_URL`) 
 Known trade-off: the CSP allows `'unsafe-inline'` scripts because the app uses inline bootstrap code; tightening it needs nonces.
 
 ## v3.8.0 — New OFFLet wordmark font
-- The "OFFLet" name (header, sidebar, sign-in, landing page, splash, scratch-card foil) moved from the Grand Hotel script to Baloo 2 ExtraBold, a rounded, friendly bold.
+- The "OFFLet" name (header, sidebar, sign-in, landing page, splash, scratch-card foil) moved from the Grand Hotel script to Baloo 2 ExtraBold, a rounded, friendly bold. 
 - One place to change it: `--wordmark-font` at the bottom of `core/static/app/instagram.css`. Baloo 2 is already loaded by `app.html`; any other Google font needs adding to the font link in `app.html`.
 
 ## v3.8.1 — Purple everywhere
 - The Instagram blue is replaced by the logo purple (#5e35b1, hover #4a2a8c) for buttons, links, badges, checkboxes, focus rings, soft buttons, info banners and the update bar. Dark mode uses a lighter purple (#8d6be0).
 - Change it in one place: the colour variables at the top of `core/static/app/instagram.css`.
+
+## v3.9.0 — Quick Sell tile, Rewards redesign, no Preferences tab
+- Owner home: **Quick Sell** is now the first tile (same spot and style as Chai on the customer home).
+- Customer **My rewards** redesigned: purple summary (rewards ready, total coins), filter chips (All / Ready to use / Coins), and a header per shop with logo, ready count and coins that opens the shop.
+- Account: the **Preferences** tab is removed for all roles. Language stays on the header button; the notifications toggle (and the admin design switch) moved to Profile.
+- Dev fix: on localhost the service worker is no longer registered, and any old one plus its caches is removed, so edits show on refresh.
+
+## v3.9.1 — Owner home profile bar
+- The plain shop name on the owner home is replaced by a profile bar like the customer home: Quick Sell plus-bubble, round logo (or initial), shop name, star rating and category. Tapping the shop opens shop settings. The separate Quick Sell tile is removed.
+
+## v3.9.2 — Owner home text
+- Owner home heading is now "Give customers a reason to come back." (ग्राहकों को वापस आने की वजह दें।) with the Counter code button below it, matching the approved layout.
+
+## v3.10.0 — Instagram-style notifications + redemption steps
+- Notifications (all roles) now look like Instagram Activity: round icon per type (reward, coin, chai, booking, offer, like, purchase), text with a short time after it ("12m", "3h", "2d", "1w"), a purple dot for unread, groups New / Today / This week / Earlier, and one "Mark all read" link. Tapping a row marks it read and opens its link.
+- Reward tickets show a 3-step redemption tracker (Request → Shop approves → Show at counter) with the current step highlighted, and a cleaner card.
+
+## v3.10.1 — Owner Offers page
+- Owner "Shop offers" is now three tabs — **Live**, **New offer**, **Requests (n)** — under a purple summary ("1 live offer · 2 new requests"). It opens on the most useful tab (Live, Requests if only requests exist, New offer if empty), and returns to Live after you add an offer.
+- Cleaner offer cards: inline Extend buttons, item rows with price, struck-through original and a green "Save ₹X" chip. Empty Requests tab explains what will show.
+- Notifications list tolerates an unexpected server response instead of showing a JS error.
+
+## v3.11.0 — Add reward, coin collect, code check polish
+- Owner **Quick add a reward**: step 2 now has a proper heading ("2. Set the target"; it was blank), chips and the earn-type cards use the brand purple.
+- Customer **Collect coins**: purple-tinted card, purple "Add bill" button, pending bills shown as dashed tickets; same purple button inside the bill sheet.
+- Reward-code check card gets the same rounded card style.
+- Local offers feed reviewed: already a full-screen Reels-style feed, left as it is.
+
+## v3.17.0 — Owner Rewards page
+
+- Reward cards show collecting / ready / redeemed counts as chips, in a ticket-style card. The home hero is replaced by a compact 2x2 stats grid.
+- New shops with no stamp program see three one-tap starter rewards (Buy 8 get 1 free, 10% off after 5 visits, ₹100 off at ₹1,000 spend), added through the same Quick add API.
+
+## v3.16.0 — Save offers
+
+- Customers can bookmark an offer (Local offers card, Save button) and see them under Saved offers (bookmark button in the Local offers header). Migration 0047.
+- One reminder is sent the day before (or the day of) the end date. Run daily: `0 9 * * * cd /path && venv/bin/python manage.py remind_saved_offers`.
+- Tests: `python manage.py test core.tests_saved`.
+
+## v3.15.1
+
+- Local offers cards get a Directions button (opens Google Maps to the shop).
+
+## v3.15.0 — Local offers (customer)
+
+- Filter chips (All, Following, Near me under 3 km, Ending soon, Quick sell, and shop categories) that switch instantly. Cards show the deal price, the old price and "Save ₹X", an "Ends in N days" badge, a Spin & Win badge, and a View offer button. Offer cards are no longer shown twice.
+
+## v3.14.1 — Customer home card
+
+- Home page shows "Post a reel, earn coins" when a joined shop accepts customer posts (asks which shop when there are several). The wallet payload now carries `ugc_enabled` and `ugc_reward_coins` per shop.
+
+## v3.14.0 — Customer posts: polish and safety
+
+- Reel tab is hidden when the server has no ffmpeg. Owners can edit the caption (hashtags, location) while approving. Customers can withdraw an approved post that is not yet on Instagram; owners can remove any post (Instagram's API cannot delete, so a live one must also be deleted in the Instagram app).
+- Shop page shows "Top creators"; owners see posts this week. Customers can share a live post (WhatsApp or the phone's share sheet).
+- `python manage.py cleanup_ugc` frees disk (rejected/withdrawn/failed files after 7 days, files of posts already on Instagram after 14). Run daily, e.g. cron `15 3 * * * cd /path && venv/bin/python manage.py cleanup_ugc`.
+- Meta App Review notes are in `META_APP_REVIEW.md`.
+
+## v3.13.0 — Customer posts and reels, with Instagram posting
+
+- Customers in a shop can shoot a photo or a reel (up to 90 s) with the **in-app camera only** (no file picker in the app), crop (9:16, 4:5, 1:1, pan and zoom), pick a filter, add text, then send it. The server renders the final file with ffmpeg and stamps the **OFFLet watermark**, so it cannot be removed on the phone. Reels become H.264 + AAC MP4.
+- The owner sees it under **Customer posts**, approves or declines, and can give coins (default set in Settings, 0-500). Coins are given once per post. Approve can also post to Instagram in the same tap.
+- Instagram: **Business Login for Instagram** (no Facebook Page needed). The owner taps Connect Instagram; the token is stored encrypted (Fernet, key derived from `SECRET_KEY`) and renewed automatically. Publishing uses the Graph API content-publishing flow (create container, wait, publish). Needs a public https `BASE_URL`, because Meta downloads the file from `/media/...`.
+- Setup: `apt install ffmpeg`; `pip install -r requirements.txt`; `python manage.py migrate` (0046); in `.env` set `META_APP_ID`, `META_APP_SECRET` and optionally `META_REDIRECT_URI` (default `BASE_URL/api/instagram/callback/`). In the Meta app dashboard add that redirect URI, the deauthorize callback `BASE_URL/api/instagram/deauthorize/` and the data-deletion callback `BASE_URL/api/instagram/data-deletion/`. Posting for shops that are not testers of your Meta app needs Meta **App Review** for `instagram_business_content_publish` (and business verification). Without the Meta settings the Instagram buttons stay hidden and owners can approve and download.
+- Limits: 3 posts per customer per shop per day, 5 waiting at once; Instagram allows 50 API posts per account per day. "Camera only" is enforced in the app, not on the server: a hand-made request can still upload a file, but it always goes through the same server checks and watermark and still needs the owner's approval.
+- Security: filters and crop come from fixed tables, only clamped numbers reach ffmpeg, the text layer is re-encoded by Pillow, file type is sniffed (MP4/WebM only), ffmpeg runs with CPU and memory limits and a timeout, ffmpeg input protocols are limited to `file`. Microphone is now allowed for this site (`Permissions-Policy`).
+- Tests: `python manage.py test core.tests_ugc` (needs ffmpeg for the photo flow).
+
+## v3.12.0 — Owner redemption + reward cards
+- Code check result is a centred ticket: reward name, shop, customer (last 4 digits), terms, expiry and a full-width purple **Redeem now**.
+- Redemption/purchase approval cards: round icon or avatar, status pill, reward in purple, and two equal full-width buttons (Decline / Approve in brand purple) under the details.
+- Reward program cards: bigger programme title and bordered reward rows.
+- Styling only; no behaviour or API changes.

@@ -30,7 +30,7 @@ class SecurityHeadersMiddleware:
         "form-action 'self' https://api.razorpay.com",
         "frame-ancestors 'none'",
     ])
-    PERMISSIONS = "camera=(self), geolocation=(self), microphone=(), payment=(self \"https://checkout.razorpay.com\"), usb=(), interest-cohort=()"
+    PERMISSIONS = "camera=(self), geolocation=(self), microphone=(self), payment=(self \"https://checkout.razorpay.com\"), usb=(), interest-cohort=()"
 
     def __init__(self, get_response):
         import os

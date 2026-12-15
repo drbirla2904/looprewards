@@ -41,8 +41,6 @@ git merge --ff-only "origin/$BRANCH"
 ./venv/bin/python manage.py migrate --noinput
 ./venv/bin/python manage.py seed_demo_shops
 ./venv/bin/python manage.py collectstatic --noinput
-sudo find staticfiles -type d -exec chmod 0755 {} +
-sudo find staticfiles -type f -exec chmod 0644 {} +
 sudo systemctl restart "$SERVICE"
 
 for _ in $(seq 1 30); do

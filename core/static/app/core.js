@@ -754,7 +754,7 @@
     customer: [['', 'Home', 'home'], ['offers', 'Local offers', 'mega'], ['scan', 'Scan', 'scan'], ['rewards', 'Rewards', 'gift'], ['account', 'Account', 'user']],
     staff: [['', 'Queue', 'check'], ['bookings', 'Bookings', 'cal'], ['counter', 'Counter code', 'scan'], ['account', 'Account', 'user']],
     vendor: [['', 'Dashboard', 'home'], ['kit', 'Marketing kit', 'mega'], ['statements', 'Earnings', 'card'], ['account', 'Account', 'user']],
-    owner: [['', 'Today', 'home'], ['customers', 'Customers', 'users'], ['rewards', 'Rewards', 'gift'], ['campaigns', 'Offers', 'mega'], ['posts', 'Quick Sell', 'image'],
+    owner: [['', 'Today', 'home'], ['customers', 'Customers', 'users'], ['rewards', 'Rewards', 'gift'], ['campaigns', 'Offers', 'mega'], ['posts', 'Quick Sell', 'image'], ['ugc', 'Customer posts', 'image'],
       ['bookings', 'Bookings', 'cal'], ['insights', 'Insights', 'chart'], ['qr', 'QR card', 'qr'], ['shop', 'Chai settings', 'sliders'], ['account', 'Account', 'user'],
       ['spin', 'Spin & Win', 'pie'], ['chai', 'Chai Invites', 'chai'], ['refer', 'Refer & Earn', 'share'], ['billing', 'Billing', 'card']]
   };
@@ -777,7 +777,7 @@
   /* Sidebar sections (wide screens). Routes not listed fall into the last section, in their NAV order. */
   const NAV_GROUPS = {
     owner: [['Overview', ['', 'insights']], ['Customers', ['customers', 'bookings', 'chai']],
-      ['Grow', ['rewards', 'campaigns', 'posts', 'spin', 'refer']], ['Shop', ['qr', 'shop', 'billing', 'account']]]
+      ['Grow', ['rewards', 'campaigns', 'posts', 'ugc', 'spin', 'refer']], ['Shop', ['qr', 'shop', 'billing', 'account']]]
   };
   function sideNav(items) {
     const groups = NAV_GROUPS[S.role];
@@ -877,116 +877,60 @@
       if (same) FX.render(true);
     } else location.href = link;
   };
+  /* Notifications, styled like Instagram's Activity: round icon, text with a short time after it, a dot for unread,
+     grouped New / Today / This week / Earlier. One draw() rebuilds the list so counts and groups never go stale. */
   FX.inbox = async function () {
-    const list = h('div.notif-list', h('div.skel.block'));
-    const all = h('button.btn.ghost.sm.notif-mark-all', { hidden: true, 'aria-label': t('Mark all notifications as read') }, t('Mark all read'));
-    const summary = h('p.small.muted.notif-summary', t('Tap a notification to open it.'));
-    const m = modal(t('Notifications'), h('div.stack.notification-panel',
-      h('div.notification-toolbar', summary, all), list), { cls: 'notifications' });
-    const dec = () => { S.unread = Math.max(0, (S.unread || 0) - 1); drawNav(); };
-    try {
-      const items = await api('notifications/');
-      const unreadCount = items.filter(n => !n.read).length;
-      S.unread = unreadCount;
-      drawNav();
-      summary.textContent = unreadCount
-        ? t('{n} unread notification(s)', { n: unreadCount })
-        : t('You’re all caught up.');
-      const kindFor = n => {
-        const text = String(n.text || '').toLowerCase();
-        if (/reward|redeem|coupon/.test(text)) return 'gift';
-        if (/booking|appointment/.test(text)) return 'cal';
-        if (/purchase|stamp|approval|approved/.test(text)) return 'check';
-        return 'bell';
-      };
-      const rowFor = n => {
-        const row = h('button.notif' + (n.read ? '' : '.unread'), {
-          type: 'button',
-          'aria-label': t(n.read ? 'Read notification: {text}' : 'Unread notification: {text}', { text: FX.tr(n.text) }),
-          onclick: async () => {
-            if (!n.read) {
-              try {
-                await api('notifications/read/', 'POST', { ids: [n.id] });
-                n.read = true;
-                row.classList.remove('unread');
-                row.setAttribute('aria-label', t('Read notification: {text}', { text: FX.tr(n.text) }));
-                const badge = row.querySelector('.pill');
-                if (badge) badge.remove();
-                const sections = [...list.querySelectorAll('.notif-section')];
-                const newSection = sections.find(section => section.querySelector('h3')?.textContent === t('New'));
-                let earlierSection = sections.find(section => section.querySelector('h3')?.textContent === t('Earlier'));
-                if (!earlierSection) {
-                  earlierSection = h('section.notif-section',
-                    h('div.notif-section-heading', h('h3', t('Earlier')), h('span.notif-section-count', '0')),
-                    h('div.notif-list'));
-                  list.appendChild(earlierSection);
-                }
-                row.remove();
-                earlierSection.querySelector('.notif-list').prepend(row);
-                if (newSection) {
-                  const remaining = newSection.querySelectorAll('.notif').length;
-                  const count = newSection.querySelector('.notif-section-count');
-                  if (count) count.textContent = String(remaining);
-                  if (!remaining) newSection.remove();
-                }
-                const earlierCount = earlierSection.querySelectorAll('.notif').length;
-                const earlierBadge = earlierSection.querySelector('.notif-section-count');
-                if (earlierBadge) earlierBadge.textContent = String(earlierCount);
-                dec();
-                summary.textContent = S.unread ? t('{n} unread notification(s)', { n: S.unread }) : t('You’re all caught up.');
-                all.hidden = !items.some(x => !x.read);
-              } catch (e) {
-                toast(e.message, true);
-                return;
-              }
-            }
-            if (n.link) { m.close(); FX.openLink(n.link); }
-          }
-        }, h('span.notif-icon.' + kindFor(n), ico(kindFor(n))),
-        h('span.notif-copy', h('span.notif-text', FX.tr(n.text)), h('span.notif-time', fmtDT(n.created_at))),
-        h('span.notif-meta', n.read ? null : pill(t('New'), 'info'),
-          n.link ? h('span.go', { 'aria-hidden': 'true' }, '›') : null));
-        return row;
-      };
-      if (items.length) {
-        const unread = items.filter(n => !n.read);
-        const earlier = items.filter(n => n.read);
-        const groupFor = (title, rows) => h('section.notif-section',
-          h('div.notif-section-heading', h('h3', t(title)), h('span.notif-section-count', rows.length)),
-          h('div.notif-list', ...rows.map(rowFor)));
-        list.replaceChildren(
-          unread.length ? groupFor('New', unread) : null,
-          earlier.length ? groupFor('Earlier', earlier) : null,
-          !unread.length && !earlier.length ? empty('No notifications yet', 'New updates for your shop will appear here.') : null
-        );
-      } else {
-        list.replaceChildren(empty('No notifications yet', 'New updates for your shop will appear here.'));
+    const list = h('div.ig-ntf', h('div.skel.block'));
+    const all = h('button.ig-ntf-all', { type: 'button', hidden: true, 'aria-label': t('Mark all notifications as read') }, t('Mark all read'));
+    const m = modal(t('Notifications'), h('div.stack.notification-panel', h('div.ig-ntf-bar', all), list), { cls: 'notifications' });
+    const KINDS = [[/reward|redeem|coupon|redemption/i, '🎁', 'gift'], [/coin/i, '🪙', 'coin'], [/chai/i, '🍵', 'chai'],
+      [/booking|appointment/i, '📅', 'cal'], [/offer|sale|discount|deal|stock|quick/i, '🏷️', 'offer'], [/like/i, '❤️', 'like'],
+      [/purchase|stamp|approv|visit/i, '✅', 'check'], [/follow/i, '👋', 'follow']];
+    const kindFor = n => KINDS.find(k => k[0].test(String(n.text || ''))) || [null, '🔔', 'bell'];
+    const short = iso => {
+      const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+      if (s < 60) return t('now');
+      if (s < 3600) return Math.floor(s / 60) + t('m');
+      if (s < 86400) return Math.floor(s / 3600) + t('h');
+      if (s < 604800) return Math.floor(s / 86400) + t('d');
+      return Math.floor(s / 604800) + t('w');
+    };
+    const groupOf = n => {
+      if (!n.read) return 'New';
+      const age = (Date.now() - new Date(n.created_at).getTime()) / 86400000;
+      return age < 1 ? 'Today' : age < 7 ? 'This week' : 'Earlier';
+    };
+    let items = [];
+    const setUnread = () => { S.unread = items.filter(n => !n.read).length; drawNav(); };
+    const open = async n => {
+      if (!n.read) {
+        n.read = true; draw(); setUnread();
+        try { await api('notifications/read/', 'POST', { ids: [n.id] }); } catch (e) { n.read = false; draw(); setUnread(); toast(e.message, true); return; }
       }
+      if (n.link) { m.close(); FX.openLink(n.link); }
+    };
+    const rowFor = n => {
+      const [, emoji, kind] = kindFor(n);
+      return h('button.ig-ntf-row' + (n.read ? '' : '.unread'), { type: 'button', onclick: () => open(n),
+        'aria-label': t(n.read ? 'Read notification: {text}' : 'Unread notification: {text}', { text: FX.tr(n.text) }) },
+        h('span.ig-ntf-ava.' + kind, { 'aria-hidden': 'true' }, emoji),
+        h('span.ig-ntf-text', FX.tr(n.text), h('time', { datetime: n.created_at, title: fmtDT(n.created_at) }, ' ' + short(n.created_at))),
+        n.read ? null : h('i.ig-ntf-dot', { 'aria-hidden': 'true' }));
+    };
+    const draw = () => {
       all.hidden = !items.some(n => !n.read);
-      all.onclick = e => busy(e.target, async () => {
-        await api('notifications/read/', 'POST', {});
-        items.forEach(n => { n.read = true; });
-        S.unread = 0;
-        drawNav();
-        list.querySelectorAll('.notif').forEach(row => {
-          row.classList.remove('unread');
-          const badge = row.querySelector('.pill');
-          if (badge) badge.remove();
-        });
-        list.querySelectorAll('.notif-section').forEach(section => {
-          if (section.querySelector('h3')?.textContent === t('New')) {
-            section.remove();
-            return;
-          }
-          const count = section.querySelector('.notif-section-count');
-          if (count) count.textContent = String(section.querySelectorAll('.notif').length);
-        });
-        all.hidden = true;
-        summary.textContent = t('You’re all caught up.');
-        const earlier = list.querySelector('.notif-section');
-        if (earlier) earlier.classList.add('is-all-read');
-      });
-    } catch (e) { list.replaceChildren(h('p.err', e.message)); }
+      if (!items.length) { list.replaceChildren(empty('No notifications yet', 'New updates for your shop will appear here.')); return; }
+      list.replaceChildren(...['New', 'Today', 'This week', 'Earlier'].map(g => {
+        const rows = items.filter(n => groupOf(n) === g);
+        return rows.length ? h('section.ig-ntf-sec', h('h3', t(g)), ...rows.map(rowFor)) : null;
+      }));
+    };
+    all.onclick = e => busy(e.target, async () => {
+      await api('notifications/read/', 'POST', {});
+      items.forEach(n => { n.read = true; });
+      draw(); setUnread();
+    });
+    try { items = [].concat(await api('notifications/') || []); setUnread(); draw(); } catch (e) { list.replaceChildren(h('p.err', e.message)); }
     return m;
   };
   FX.markNotificationsReadForTopic = async function (topic) {
@@ -1311,8 +1255,7 @@
         S.user = null;
         await FX.render(true);
         toast(t('Saved'));
-      }) }, t('Save name'))),
-      h('div.stack.account-profile-settings', pushToggleCard(), designCard));
+      }) }, t('Save name'))));
     const securityPanel = section('account-section--security', 'Sign-in & recovery',
       h('div.stack.s', h('h4', t('Password recovery')),
         h('p.small.muted', t('Add a verified email to receive password-reset codes when SMS is unavailable.')),
@@ -1351,6 +1294,9 @@
           }
         } }, t('Delete my account'))),
       h('button.btn.ghost.account-signout', { onclick: FX.signOut }, t('Log out')));
+    /* no Preferences tab any more: language is the header button, notifications and the design switch live on Profile */
+    profilePanel.append(pushToggleCard());
+    if (designCard) profilePanel.append(designCard);
     const panels = { profile: profilePanel, security: securityPanel, privacy: privacyPanel };
     const tabs = [['profile', 'Profile']];
     if (chaiProfileSection) {

@@ -1,5 +1,5 @@
 from django.utils import timezone
-from .security import check_image_upload, shrink_image
+from .security import shrink_image
 import re
 from urllib.parse import urlparse
 from rest_framework import serializers
@@ -189,8 +189,9 @@ class ProfileImageSerializer(serializers.Serializer):
     profile_image = serializers.ImageField()
 
     def validate_profile_image(self, image):
-        check_image_upload(image, max_bytes=5 * 1024 * 1024, label="profile photo")
         shrink_image(image, 800)
+        if image.size > 5 * 1024 * 1024:
+            raise serializers.ValidationError("Profile photos must be 5 MB or smaller.")
         return image
 
 

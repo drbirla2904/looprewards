@@ -161,6 +161,7 @@ def discover_shops(request):
     )
     offer_ids = [o.id for b in businesses for o in b.offers.all()]
     like_counts = dict(OfferLike.objects.filter(offer_id__in=offer_ids).values("offer_id").annotate(n=Count("id")).values_list("offer_id", "n"))
+    my_saved = set(SavedOffer.objects.filter(user=request.user, offer_id__in=offer_ids).values_list("offer_id", flat=True)) if request.user.is_authenticated else set()
     my_likes = set(OfferLike.objects.filter(user=request.user, offer_id__in=offer_ids).values_list("offer_id", flat=True)) if request.user.is_authenticated else set()
     chai_bonus = (ChaiInviteSettings.objects.filter(pk=1).values_list("bonus_coins", flat=True).first() or 20
                   if settings.CHAI_INVITE_ENABLED else 0)
@@ -236,6 +237,7 @@ def discover_shops(request):
                 "items": items,
                 "likes": like_counts.get(offer.id, 0),
                 "liked": offer.id in my_likes,
+                "saved": offer.id in my_saved,
             })
         shop_chai = getattr(biz, "chai_settings", None)
         shop_chai_enabled = (bool(shop_chai and shop_chai.enabled and shop_chai.accepting_requests) if shop_chai else bool(settings.CHAI_INVITE_ENABLED)) and biz.category in blueprints.CHAI_CATEGORIES
@@ -259,6 +261,8 @@ def discover_shops(request):
             "active_offers": active_offers,
             "spin_available": spin_available,
             "chai_enabled": shop_chai_enabled,
+            "ugc_enabled": bool(biz.ugc_enabled),
+            "ugc_reward_coins": biz.ugc_reward_coins,
             "chai_meetups_30d": meetup_counts.get(biz.id, 0),
             "chai_bonus_coins": shop_chai_bonus,
             "chai_invite_cost_coins": shop_chai.invite_cost_coins if shop_chai else 10,
@@ -387,6 +391,12 @@ def public_business(request, code):
     data["chai_enabled"] = bool(settings.CHAI_INVITE_ENABLED and biz.category in blueprints.CHAI_CATEGORIES
                                 and (not shop_chai or (shop_chai.enabled and shop_chai.accepting_requests)))
     data["chai_bonus_coins"] = 0
+    data["ugc_enabled"] = bool(biz.ugc_enabled and biz.is_live)
+    data["ugc_reward_coins"] = biz.ugc_reward_coins
+    if data["ugc_enabled"]:
+        from . import ugc as _ugc, ugc_render as _ur
+        data["ugc_reels"] = _ur.ffmpeg_ready()
+        data["ugc_top"] = _ugc.top_creators(biz)
     data["chai_invite_cost_coins"] = shop_chai.invite_cost_coins if shop_chai else 10
     data["chai_meetups_30d"] = ChaiMatch.objects.filter(
         status="completed", request__shop=biz, completed_at__gte=timezone.now() - timedelta(days=30)).count()
@@ -683,7 +693,7 @@ def my_businesses(request):
 
 from . import counter
 from .models import StaffMember, can_manage
-from .models import OfferLike
+from .models import OfferLike, SavedOffer
 
 
 @api_view(["GET", "POST", "DELETE"])

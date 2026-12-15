@@ -32,7 +32,6 @@
     const interestPanel = h('div.card.stack',
       h('div.stack.s', h('h3', t('Offer requests')), h('p.small.muted', t('Customers who ask to buy an offer item appear here.'))),
       interestList);
-    interestPanel.hidden = true;
     const rows = [];
     const newItem = () => ({
       name: inp({ maxlength: 120, ph: 'Item name' }),
@@ -63,6 +62,7 @@
     const loadOffers = async () => {
       const offers = await api('b/' + code() + '/offers/');
       removeAll.hidden = !offers.some(offer => offer.active);
+      liveCount = offers.filter(offer => offer.active && !offer.expired).length; drawTabs();
       offerList.replaceChildren(...(offers.length ? offers.map(offer => h('div.card.stack.s',
         h('div.row.between.wrap', h('div.stack.s', h('b', (offer.title ? offer.title + ' · ' : '') + (offer.offer_type === 'percent_off' ? Number(offer.value) + '% off' : offer.offer_type === 'fixed_price' ? t('Fixed price') : t('Buy 1 get 1'))),
           offer.ends_on ? h('small' + (offer.expired ? '.err' : '.muted'), offer.expired ? t('Ended on {d}', { d: offer.ends_on }) : t('Valid till {d}', { d: offer.ends_on })) : h('small.muted', t('No end date'))),
@@ -101,7 +101,7 @@
     };
     const loadOfferInterests = async () => {
       const interests = (await api('b/' + code() + '/offer-interests/')).filter(interest => interest.status !== 'closed');
-      interestPanel.hidden = interests.length === 0;
+      askCount = interests.filter(i => i.status === 'new').length; drawTabs();
       interestList.replaceChildren(...(interests.length ? interests.map(interest => {
         const status = interest.status === 'new' ? ['New request', 'info'] :
           interest.status === 'contacted' ? ['Contacted', 'warn'] : ['Closed', 'ok'];
@@ -119,7 +119,7 @@
             h('a.btn.ghost.sm', { href: 'tel:' + interest.mobile }, t('Call customer')),
             interest.status === 'new' ? h('button.btn.ghost.sm', { onclick: e => setStatus(e, 'contacted') }, t('Mark contacted')) : null,
             h('button.btn.ghost.sm', { onclick: e => setStatus(e, 'closed') }, t('Close request'))) : null);
-      }) : []));
+      }) : [empty('No requests yet', 'When a customer asks to buy an offer item, it shows up here.')]));
     };
     const save = h('button.btn.lg.gold.block', { onclick: e => busy(e.target, async () => {
       const items = rows.map(row => ({ name: row.name.value.trim(), description: row.description.value.trim(), price: row.price.value, offer_price: type.value === 'fixed_price' ? row.offerPrice.value : 0 }));
@@ -141,16 +141,31 @@
       drawType();
       await loadOffers();
       toast(t('Offer added. It is now visible to everyone.'));
+      show('live');
     }) }, t('Add offer'));
-    await Promise.all([loadOffers(), loadOfferInterests()]);
-    return h('div.stack.l', { style: 'max-width:680px' },
-      h('div', h('h1', t('Shop offers')), h('p.muted', t('These offers are visible to everyone on your shop page, separate from rewards.'))),
-      interestPanel,
-      h('div.card.stack', currentHeader, offerList),
-      h('div.card.stack', h('h3', t('Add offer items')), field('Offer type', type), discountField,
+    /* three tabs instead of one long page: live offers, a new offer, customer requests */
+    let tab = 'live', liveCount = 0, askCount = 0;
+    const heroTxt = h('div.rw-hero-txt'), seg = h('div.rw-chips', { role: 'tablist' });
+    const panes = {
+      live: h('div.card.stack', currentHeader, offerList),
+      add: h('div.card.stack', h('h3', t('Add offer items')), field('Offer type', type), discountField,
         h('div.g2', field('Offer name (optional)', offerTitle), field('Valid till (optional)', endsOn, 'Leave empty to keep it running until you turn it off.')),
         h('div.row.between', h('b', t('Items')), h('button.btn.ghost.sm', { onclick: () => { if (rows.length >= 20) return toast(t('Add up to 20 items per offer.')); rows.push(newItem()); drawProducts(); } }, '+ ' + t('Add item'))),
-        products, save));
+        products, save),
+      asks: interestPanel
+    };
+    const show = k => { tab = k; Object.entries(panes).forEach(([n, el]) => { el.hidden = n !== k; }); drawTabs(); window.scrollTo({ top: 0 }); };
+    function drawTabs() {
+      heroTxt.replaceChildren(h('b', liveCount === 1 ? t('1 live offer') : t('{n} live offers', { n: liveCount })), h('small', askCount ? (askCount === 1 ? t('1 new request') : t('{n} new requests', { n: askCount })) : t('No new requests')));
+      seg.replaceChildren(...[['live', t('Live')], ['add', t('New offer')], ['asks', askCount ? t('Requests') + ' (' + askCount + ')' : t('Requests')]].map(([k, label]) =>
+        h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => show(k) }, label)));
+    }
+    await Promise.all([loadOffers(), loadOfferInterests()]);
+    show(liveCount || askCount ? (askCount && !liveCount ? 'asks' : 'live') : 'add');
+    return h('div.stack.l', { style: 'max-width:680px' },
+      h('div', h('h1', t('Shop offers')), h('p.muted', t('These offers are visible to everyone on your shop page, separate from rewards.'))),
+      h('div.rw-hero', h('span.rw-hero-ico', FX.ico('mega')), heroTxt),
+      seg, panes.live, panes.add, panes.asks);
   };
 
   /* ---------- insights ---------- */

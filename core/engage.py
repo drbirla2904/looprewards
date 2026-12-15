@@ -393,6 +393,7 @@ def wallet(user):
             "rating_average": round(float(rating["average"]), 1) if rating else None,
             "rating_count": rating["count"] if rating else 0,
             "logo_url": biz.logo.url if biz.logo else "", "live": biz.is_live,
+            "ugc_enabled": bool(biz.ugc_enabled and biz.is_live), "ugc_reward_coins": biz.ugc_reward_coins,
             "bookings_enabled": biz.bookings_enabled, "referral_code": ensure_ref_code(p),
             "visits": st["visits"], "tier": st["tier"], "streak": st["streak"],
             "streak_this_week": st["streak_this_week"], "best": st["best"],

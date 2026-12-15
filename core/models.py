@@ -104,6 +104,9 @@ class Business(models.Model):
     gold_perk = models.CharField(max_length=120, blank=True)
     # --- v2: appointments for service businesses ---
     bookings_enabled = models.BooleanField(default=False)
+    # --- v3.13: customers' camera posts/reels (owner approves, optional coin reward, optional Instagram) ---
+    ugc_enabled = models.BooleanField(default=False)
+    ugc_reward_coins = models.PositiveIntegerField(default=20)
 
     def __str__(self):
         return self.name
@@ -601,6 +604,18 @@ class OfferLike(models.Model):
         constraints = [models.UniqueConstraint(fields=("user", "offer"), name="one_like_per_user_offer")]
 
 
+class SavedOffer(models.Model):
+    """A customer bookmarking an offer to use later; they get one reminder before it ends."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="saved_offers")
+    offer = models.ForeignKey(ShopOffer, on_delete=models.CASCADE, related_name="saves")
+    created_at = models.DateTimeField(auto_now_add=True)
+    reminded = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+        constraints = [models.UniqueConstraint(fields=("user", "offer"), name="one_save_per_user_offer")]
+
+
 class ShopPost(models.Model):
     """A shop post shown in customers' Local offers feed: an image with an optional caption and price.
     kind "quick_sell" = clearance at a discount (limited time / quantity); "stock_release" = fresh stock just arrived."""
@@ -901,3 +916,53 @@ class SpinRecord(models.Model):
             models.UniqueConstraint(fields=("profile", "business", "spin_date", "sequence"),
                                     name="unique_customer_daily_spin_sequence"),
         ]
+
+
+def _ugc_media_path(instance, filename):
+    import uuid
+    ext = "mp4" if filename.lower().endswith(".mp4") else "jpg"
+    return f"ugc/{instance.business_id}/{uuid.uuid4().hex}.{ext}"   # unguessable name; Instagram fetches it by URL
+
+
+class CustomerPost(models.Model):
+    """A photo or reel a customer made with the in-app camera for a shop. The owner approves it (and may reward the customer),
+    then it can be posted to the shop's connected Instagram account. `media` is the finished file with the OFFLet watermark."""
+    KINDS = [("photo", "Photo"), ("reel", "Reel")]
+    STATUSES = [("processing", "Processing"), ("pending", "Waiting for the shop"), ("approved", "Approved"),
+                ("rejected", "Declined"), ("withdrawn", "Withdrawn"), ("failed", "Could not be processed")]
+    IG_STATES = [("", "Not posted"), ("publishing", "Posting"), ("published", "Posted"), ("failed", "Failed")]
+    business = models.ForeignKey(Business, on_delete=models.CASCADE, related_name="ugc_posts")
+    author = models.ForeignKey(User, on_delete=models.CASCADE, related_name="ugc_posts")
+    kind = models.CharField(max_length=6, choices=KINDS)
+    media = models.FileField(upload_to=_ugc_media_path, blank=True)
+    poster = models.ImageField(upload_to=_ugc_media_path, blank=True)   # still frame for reels
+    caption = models.CharField(max_length=300, blank=True)
+    duration = models.FloatField(default=0)
+    status = models.CharField(max_length=10, choices=STATUSES, default="processing")
+    error = models.CharField(max_length=200, blank=True)
+    consent = models.BooleanField(default=False)   # the customer agreed the shop may post it publicly
+    owner_note = models.CharField(max_length=200, blank=True)
+    reward_coins = models.PositiveIntegerField(default=0)
+    rewarded = models.BooleanField(default=False)
+    ig_state = models.CharField(max_length=10, choices=IG_STATES, blank=True, default="")
+    ig_media_id = models.CharField(max_length=40, blank=True)
+    ig_permalink = models.CharField(max_length=200, blank=True)
+    ig_error = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    decided_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ("-created_at", "-id")
+        indexes = [models.Index(fields=("business", "status", "-id"), name="ugc_biz_status_id"),
+                   models.Index(fields=("author", "-id"), name="ugc_author_id")]
+
+
+class InstagramConnection(models.Model):
+    """A shop's connected Instagram professional account. The access token is stored encrypted."""
+    business = models.OneToOneField(Business, on_delete=models.CASCADE, related_name="instagram")
+    ig_user_id = models.CharField(max_length=40)
+    username = models.CharField(max_length=60, blank=True)
+    token_enc = models.TextField()
+    expires_at = models.DateTimeField()
+    refreshed_at = models.DateTimeField(default=timezone.now)
+    connected_at = models.DateTimeField(auto_now_add=True)

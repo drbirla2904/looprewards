@@ -152,6 +152,26 @@
     return btn;
   }
   /* share an offer through the phone's share sheet (WhatsApp, Instagram, SMS...), or copy the link */
+  function saveButton(offer) {
+    if (!offer || !offer.id || S.role !== 'customer') return null;
+    let saved = Boolean(offer.saved);
+    const btn = h('button.ig-like.on-media', { type: 'button' });
+    const icon = on => {
+      const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg'), path = document.createElementNS(ns, 'path');
+      svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
+      path.setAttribute('d', 'M6 3h12v18l-6-4.5L6 21z'); path.setAttribute('fill', on ? 'currentColor' : 'none'); path.setAttribute('stroke', 'currentColor');
+      path.setAttribute('stroke-width', '1.9'); path.setAttribute('stroke-linejoin', 'round'); svg.appendChild(path); return svg;
+    };
+    const paint = () => { btn.classList.toggle('liked', saved); btn.setAttribute('aria-pressed', String(saved)); btn.setAttribute('aria-label', t(saved ? 'Remove from saved' : 'Save this offer')); btn.replaceChildren(icon(saved), h('span', t(saved ? 'Saved' : 'Save'))); };
+    btn.addEventListener('click', async e => {
+      e.stopPropagation();
+      const was = saved; saved = !saved; paint(); FX.haptic(saved ? 14 : 8);
+      try { const r = await api('offers/' + offer.id + '/save/', saved ? 'POST' : 'DELETE', {}); saved = r.saved; offer.saved = saved; paint(); if (saved) toast(t('Saved. We will remind you before it ends.')); }
+      catch (err) { saved = was; paint(); toast(err.message, true); }
+    });
+    paint();
+    return btn;
+  }
   function shareButton(shop, offer) {
     const btn = h('button.ig-like.on-media', { type: 'button', 'aria-label': t('Share this offer') });
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
@@ -385,7 +405,9 @@
       [['📷', 'Scan the QR code at the counter'], ['✅', 'Tap once after you buy to collect a stamp'], ['🎁', 'Show your reward pass and enjoy']].map(([e, x]) => h('div.row', h('span', { style: 'font-size:calc(26px * var(--font-scale, .8))' }, e), h('span', t(x)))));
     const stories = storiesRow(w, () => { code.focus(); code.scrollIntoView({ behavior: 'smooth', block: 'center' }); });
     FX.prefetchOffers();   // warm the Local offers feed in the background so that tab opens instantly
-    return h('div.stack.l.customer-home', stories, hero,
+    const ugcShops = (w.shops || []).filter(s => s.ugc_enabled);
+    const ugcHome = ugcShops.length && FX.ugcHomeCard ? FX.ugcHomeCard(ugcShops) : null;
+    return h('div.stack.l.customer-home', stories, hero, ugcHome,
       w.shops.length ? h('div.section-t', t('My shops')) : null,
       w.shops.length ? h('div.ig-feed', w.shops.map(shopCard)) : how,
       h('section.ig-explore', h('div.row.between', h('h3', t('Discover shops')), nearbyBtn),
@@ -396,7 +418,7 @@
   };
   R.offers = async function () {
     const feed = h('div.local-offers-feed');
-    const shell = h('div.local-offers-template', h('div.local-offers-heading', h('div', h('h1', t('Local offers')), h('p.muted', t('Offers and Spin & Win near you'))), h('button.iconbtn', { type: 'button', 'aria-label': t('Refresh local offers'), title: t('Refresh'), onclick: () => FX.render(true) }, '↻')), feed);
+    const shell = h('div.local-offers-template', h('div.local-offers-heading', h('div', h('h1', t('Local offers')), h('p.muted', t('Offers and Spin & Win near you'))), h('a.iconbtn.saved-link', { href: '#/saved', 'aria-label': t('Saved offers'), title: t('Saved offers') }, '🔖'), h('button.iconbtn', { type: 'button', 'aria-label': t('Refresh local offers'), title: t('Refresh'), onclick: () => FX.render(true) }, '↻')), feed);
     try {
       let lat = null, lng = null;
       let here = FX.cachedLoc();                      // use the last known spot so the feed opens at once
@@ -448,18 +470,20 @@
         if (offers.length) offers.forEach((offer, index) => reelItems.push({ shop, offer, index }));
         else reelItems.push({ shop, offer: null, index: 0 });
       });
-      reelItems.push(...reelItems.map(item => {
-        const offers = item.shop.active_offers || [];
-        const nextOffer = offers.length ? offers[(item.index + 1) % offers.length] : null;
-        return { shop: item.shop, offer: nextOffer, index: (item.index + 1) % Math.max(1, offers.length) };
-      }));
+      const dayMs = 864e5, todayMid = new Date(new Date().toDateString());
+      const daysLeft = o => o && o.ends_on ? Math.round((new Date(o.ends_on + 'T00:00:00') - todayMid) / dayMs) : null;
+      const dealOf = (o, it) => {
+        if (!o || !it) return null;
+        const base = Number(it.price) || 0, now = o.offer_type === 'percent_off' && base ? base * (1 - Number(o.value) / 100) : Number(it.offer_price) || 0;
+        return now > 0 ? { now, was: base > now ? base : 0 } : null;
+      };
+      const endsText = n => n === 0 ? t('Ends today') : n === 1 ? t('Ends tomorrow') : t('Ends in {n} days', { n });
       const offerEls = reelItems.map(({ shop, offer }) => {
         const offerLabel = offer
           ? offer.offer_type === 'percent_off' ? Number(offer.value) + '% off'
             : offer.offer_type === 'fixed_price' ? t('Fixed price') : offer.offer_type === 'bogo' ? t('Buy 1 get 1') : t('Special offer')
           : null;
         const follow = h('button.btn.sm', { type: 'button', 'aria-pressed': String(Boolean(shop.followed)), onclick: async e => {
-          e.preventEvent?.();
           const method = shop.followed ? 'DELETE' : 'POST';
           const data = await api('shops/' + encodeURIComponent(shop.shop_code) + '/follow/', method, {});
           shop.followed = data.followed;
@@ -476,13 +500,19 @@
           : h('div.local-offer-placeholder', h('span.category-emoji', shop.category_emoji || '🏪')));
         const distance = shop.distance_km != null ? h('span.local-offer-distance', shop.distance_km < 1 ? '< 1 km' : shop.distance_km + ' km') : null;
         const visibleOffers = (shop.active_offers || []).slice(0, 5);
-        const offerCopy = offer
-          ? h('div.local-offer-copy', h('span.local-offer-badge', offerLabel), offer.title ? h('h2', offer.title) : null,
-            offer.items[0] ? h('p', offer.items[0].name + (Number(offer.items[0].offer_price) > 0 ? ' · ' + FX.rupee(offer.items[0].offer_price) : '')) : null,
-            visibleOffers.length > 1
+        const deal = dealOf(offer, offer && offer.items && offer.items[0]), left = daysLeft(offer);
+        const offerHash = '/shop/' + shop.shop_code + '?tab=offers&item=' + encodeURIComponent(offer?.items?.[0]?.name || '');
+        const spinChip = shop.spin_available ? h('span.local-offer-badge.spin', '🎰 ' + t('Spin & Win')) : null;
+        const offerCopy = (offer || spinChip)
+          ? h('div.local-offer-copy', h('div.row.s.wrap', offer ? h('span.local-offer-badge', offerLabel) : null, left != null && left >= 0 && left <= 7 ? h('span.local-offer-badge.urgent', '⏳ ' + endsText(left)) : null, spinChip), offer && offer.title ? h('h2', offer.title) : null,
+            offer && offer.items[0] ? h('p', offer.items[0].name) : null,
+            deal ? h('div.sale-price', h('b', FX.rupee(Math.round(deal.now))), deal.was ? h('s', FX.rupee(deal.was)) : null, deal.was ? h('span.save-chip', t('Save {a}', { a: FX.rupee(Math.round(deal.was - deal.now)) })) : null) : null,
+            offer && visibleOffers.length > 1
               ? h('div.local-offer-list', ...visibleOffers.slice(1).map(item => h('span', item.title || (item.offer_type === 'percent_off' ? Number(item.value) + '% off' : t('Special offer')))))
               : null,
-            offer.ends_on ? h('small', t('Valid till {d}', { d: FX.fmtDate(offer.ends_on) })) : null)
+            offer && offer.ends_on ? h('small', t('Valid till {d}', { d: FX.fmtDate(offer.ends_on) })) : null,
+            h('div.row.s', offer ? h('button.btn.sm.offer-cta', { type: 'button', onclick: () => { location.hash = offerHash; } }, t('View offer')) : null,
+              shop.lat != null && shop.lng != null ? h('button.btn.ghost.sm.offer-cta', { type: 'button', onclick: () => window.open('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(shop.lat + ',' + shop.lng), '_blank', 'noopener') }, '📍 ' + t('Directions')) : null))
           : null;
         const card = h('article.local-offer-card', { role: 'link', tabindex: '0', 'aria-label': t('View offers from {shop}', { shop: shop.name }), onclick: e => {
           if (e.target.closest('button')) return;
@@ -494,26 +524,48 @@
           }
         }}, media,
           h('div.local-offer-overlay'),
-          offer ? h('div.local-offer-side', likeButton(offer, '.on-media'), shareButton(shop, offer)) : null,
+          offer ? h('div.local-offer-side', likeButton(offer, '.on-media'), saveButton(offer), shareButton(shop, offer)) : null,
           h('div.local-offer-content', h('div.row.between', h('div.local-offer-shop', h('b', shop.name), h('div.local-offer-meta', ratingSummary(shop), distance)), follow),
             offerCopy));
+        card._m = { shop, offer, left };
         return card;
       });
       /* mix posts in: one post after every two offers, the rest follow */
-      const postEls = postsRes.posts.map(postCard), merged = [];
+      const wrapPost = p => { const el = postCard(p); el._m = { shop: p.shop, post: p }; return el; };
+      const postEls = postsRes.posts.map(wrapPost), merged = [];
       offerEls.forEach((el, i) => { merged.push(el); if (i % 2 === 1 && postEls.length) merged.push(postEls.shift()); });
       merged.push(...postEls);
-      feed.replaceChildren(...merged);
+      /* filter chips: everything is already loaded, so switching is instant */
+      const cats = new Map();
+      shops.forEach(sh => { if (sh.category && !cats.has(sh.category)) cats.set(sh.category, (sh.category_emoji || '') + ' ' + (FX.lang === 'hi' && sh.category_label_hi ? sh.category_label_hi : (sh.category_label || sh.category))); });
+      const FILTERS = [['all', t('All'), () => true], ['following', t('Following'), m => m.shop.followed],
+        ['near', t('Near me'), m => m.shop.distance_km != null && m.shop.distance_km < 3],
+        ['ending', t('Ending soon'), m => m.left != null && m.left >= 0 && m.left <= 3], ['quick', t('Quick sell'), m => Boolean(m.post)],
+        ...[...cats].slice(0, 6).map(([k, label]) => ['cat:' + k, label.trim(), m => m.shop.category === k])];
+      const pass = {}; FILTERS.forEach(f => { pass[f[0]] = f[2]; });
+      let active = 'all';
+      const chipBar = h('div.offer-chips', { role: 'tablist', 'aria-label': t('Filter offers') });
+      const showing = () => merged.filter(el => pass[active](el._m || {}));
+      const paintFeed = () => {
+        const list = showing();
+        feed.replaceChildren(...(list.length ? list : [h('article.local-offer-card.local-offer-empty', empty('Nothing here yet', 'Try another filter, or check back soon.'))]));
+        feed.scrollTo({ top: 0 });
+      };
+      const paintChips = () => chipBar.replaceChildren(...FILTERS.filter(f => f[0] === 'all' || f[0] === active || merged.some(el => f[2](el._m || {})))
+        .map(f => h('button', { type: 'button', role: 'tab', 'aria-selected': String(f[0] === active), onclick: () => { active = f[0]; paintChips(); paintFeed(); } }, f[1])));
+      if (FILTERS.length > 1 && merged.length > 2) { paintChips(); shell.insertBefore(chipBar, feed); }
+      paintFeed();
       let loopReset = false;
       feed.addEventListener('scroll', () => {
-        if (loopReset || merged.length < 2) return;
+        if (loopReset || feed.children.length < 2) return;
         const reachedEnd = feed.scrollTop + feed.clientHeight >= feed.scrollHeight - feed.clientHeight * 0.35;
         if (reachedEnd && postNext && !loadingPosts) {      // more posts waiting: load the next page as you scroll
           loadingPosts = true;
           const q = new URLSearchParams(params); q.set('before', postNext);
           api('posts/feed/?' + q.toString()).then(more => {
             postNext = more.next;
-            feed.append(...(more.posts || []).map(postCard));
+            const els = (more.posts || []).map(wrapPost); merged.push(...els);
+            feed.append(...els.filter(el => pass[active](el._m)));
           }).catch(() => {}).finally(() => { loadingPosts = false; });
           return;
         }
@@ -529,6 +581,21 @@
       feed.replaceChildren(h('article.local-offer-card.local-offer-empty', h('p.err', e.message || 'Something went wrong. Please try again.')));
       return shell;
     }
+  };
+
+  R.saved = async function () {
+    const list = await api('me/saved/');
+    const row = o => {
+      const left = o.days_left, was = Number(o.price), now = o.offer_type === 'percent_off' && was ? was * (1 - Number(o.value) / 100) : Number(o.offer_price);
+      const label = o.offer_type === 'percent_off' ? Number(o.value) + '% off' : o.offer_type === 'bogo' ? t('Buy 1 get 1') : t('Special offer');
+      return h('a.saved-row', { href: '#/shop/' + o.shop.shop_code + '?tab=offers&item=' + encodeURIComponent(o.item || '') },
+        h('span.post-avatar', o.shop.logo_url ? h('img', { src: o.shop.logo_url, alt: '' }) : h('span', FX.initial(o.shop.name))),
+        h('div.grow.stack.xs', h('b', o.shop.name), h('span', o.title || o.item || label), now > 0 ? h('span.small', h('b', FX.rupee(Math.round(now))), was > now ? h('s.muted', ' ' + FX.rupee(was)) : null) : h('span.small.muted', label),
+          left != null ? h('small', { class: left <= 1 ? 'err' : 'muted' }, left === 0 ? t('Ends today') : left === 1 ? t('Ends tomorrow') : t('Ends in {n} days', { n: left })) : h('small.muted', t('No end date'))),
+        h('button.btn.ghost.sm', { type: 'button', 'aria-label': t('Remove from saved'), onclick: async e => { e.preventDefault(); e.stopPropagation(); await api('offers/' + o.id + '/save/', 'DELETE', {}); FX.render(true); } }, '✕'));
+    };
+    return h('div.stack.l', h('div', h('h1', t('Saved offers')), h('p.muted', t('We remind you the day before they end'))),
+      list.length ? h('div.stack.s', list.map(row)) : empty('Nothing saved yet', 'Tap Save on an offer in Local offers to keep it here.'));
   };
 
   R.shop = async function (args) {
@@ -741,7 +808,7 @@
     draw();
     watchPending(biz, me);
     const ti = me.tier;
-    return h('div.stack.l', { style: Object.assign({ maxWidth: '760px', margin: '0 auto', width: '100%' }, FX.shopVars(biz.brand_color)) }, head(biz, me), socialFollowCard(biz, me), offerCatalog(biz, code, me), focusCard(biz, me, goTab),
+    return h('div.stack.l', { style: Object.assign({ maxWidth: '760px', margin: '0 auto', width: '100%' }, FX.shopVars(biz.brand_color)) }, head(biz, me), socialFollowCard(biz, me), FX.ugcShopCard && FX.ugcShopCard(biz), offerCatalog(biz, code, me), focusCard(biz, me, goTab),
       h('div.card.row.between.wrap', h('div.row', tierPill(ti.tier), h('div', h('div.bold', t('{n} visits', { n: ti.visits })), ti.perk ? h('small.muted', ti.perk) : null)),
         ti.next ? h('small.muted', t('{n} more visits to {tier}', { n: ti.to_next, tier: t(ti.next === 'gold' ? 'Gold' : 'Silver') }) + (ti.next_perk ? ': ' + ti.next_perk : '')) : h('small.muted', t('Top tier reached')),
         streakView(me)),
@@ -1008,6 +1075,11 @@
             g.trigger === 'social' ? pill(t('Social follow reward'), 'info') : null
     ];
     if (g.status === 'active') {
+      /* redemption at a glance: ask the shop, they approve, show the pass */
+      const at = requestStatus === 'pending' ? 1 : 0;
+      content.push(h('ol.rd-steps', { 'aria-label': t('Redemption steps') },
+        [['Ask', 'Request'], ['Approve', 'Shop approves'], ['Enjoy', 'Show at counter']].map(([k, label], i) =>
+          h('li' + (i < at ? '.done' : i === at ? '.now' : ''), h('i', i < at ? '✓' : String(i + 1)), h('span', t(label))))));
       content.push(h('div.ticket-controls', requestActions,
         h('button.btn.ghost.sm', { onclick: () => passModal(g, color, shopName || shop) }, t('Show at counter'))));
     } else {
@@ -1121,8 +1193,11 @@
           h('div.grow', h('b', item.title), h('small.muted', t('{n} coins', { n: item.coins }) + ' · ' + item.code)),
           pill(t(item.status), item.status === 'approved' ? 'ok' : ''))))) : null);
   }
-  function scratchCards(tickets, biz) {
-    return tickets.length ? h('div.card.stack.scratch-cards',
+  function rewardsTab(biz, me) {
+    const act = me.rewards.filter(g => g.status === 'active'), old = me.rewards.filter(g => g.status !== 'active');
+    const coinCard = coinRewardsCard(me.coins, () => refreshShop(biz.shop_code), biz);
+    const tickets = me.scratch_tickets || [];
+    const scratchCard = tickets.length ? h('div.card.stack.scratch-cards',
       h('div.row', h('span.scratch-section-icon', '🎟️'), h('h3', t('Scratch Cards')), pill(t('{n} ready', { n: tickets.filter(item => !item.revealed).length }), 'info')),
       tickets.map(item => h('div.scratch-ticket' + (item.revealed ? '.revealed' : '.ready'),
         h('div.scratch-ticket-art', h('span.scratch-art-icon', item.revealed ? item.is_winner ? '🎁' : '✨' : '🎟️'),
@@ -1151,11 +1226,7 @@
               }]] : []
             });
           }) }, t('Scratch now'))))) : null;
-  }
-  function rewardsTab(biz, me) {
-    const act = me.rewards.filter(g => g.status === 'active'), old = me.rewards.filter(g => g.status !== 'active');
-    const coinCard = coinRewardsCard(me.coins, () => refreshShop(biz.shop_code), biz);
-    return h('div.stack', coinCard, scratchCards(me.scratch_tickets || [], biz),
+    return h('div.stack', coinCard, scratchCard,
       act.length ? act.map(g => ticket(g, null, biz.brand_color, biz.name)) : empty('No rewards ready', 'Keep collecting stamps. Your rewards appear here.'),
       old.length ? h('details', h('summary.muted', t('Past rewards ({n})', { n: old.length })), h('div.stack', { style: 'margin-top:10px' }, old.map(g => ticket(g)))) : null);
   }
@@ -1163,29 +1234,38 @@
     const w = await api('me/wallet/');
     const groups = await Promise.all(w.shops.map(async shop => {
       const me = await api('me/shop/' + shop.shop_code + '/');
-      return {
-        shop, me,
-        active: me.rewards.filter(g => g.status === 'active'),
-        past: me.rewards.filter(g => g.status !== 'active'),
-        scratch: me.scratch_tickets || []
-      };
+      return { shop, me, active: me.rewards.filter(g => g.status === 'active') };
     }));
-    const available = groups.filter(({ me, active, past, scratch }) =>
-      active.length || past.length || scratch.length || me.coins.enabled || me.coins.balance || me.coins.redemptions.length);
-    return h('div.stack.l.rewards-home',
-      h('div.reward-home-head', h('div', h('h1', t('My rewards')), h('p.small.muted', t('Your rewards are grouped by shop.')))),
-      available.length ? available.map(({ shop, me, active, past, scratch }) => {
-        const ready = active.length + scratch.filter(item => !item.revealed).length;
-        return h('section.stack.reward-shop-group',
-          h('div.reward-shop-heading', h('h2', shop.shop), ready ? pill(t('{n} ready', { n: ready }), 'ok') : null),
-          coinRewardsCard(me.coins, () => FX.render(true), shop),
-          scratchCards(scratch, shop),
-          active.length ? h('div.stack.reward-ready-section', h('h3', t('Ready to use')),
-            active.map(g => ticket(g, shop.shop, shop.brand_color, shop.shop))) : null,
-          past.length ? h('details.reward-past', h('summary.muted', t('Past rewards ({n})', { n: past.length })),
-            h('div.stack', { style: 'margin-top:10px' }, past.map(g => ticket(g, shop.shop, shop.brand_color, shop.shop)))) : null);
-      }) :
-      empty('No rewards ready', 'Keep collecting stamps. Your rewards appear here.'));
+    const available = groups.filter(({ me, active }) =>
+      active.length || me.coins.enabled || me.coins.balance || me.coins.redemptions.length);
+    if (!available.length) return h('div.stack.l', h('h1', t('My rewards')),
+      empty('No rewards ready', 'Keep collecting stamps. Your rewards appear here.', h('a.btn', { href: '#/' }, t('Find shops'))));
+    const ready = available.reduce((n, g) => n + g.active.length, 0);
+    const coins = available.reduce((n, g) => n + (Number(g.me.coins.balance) || 0), 0);
+    /* purple summary: what is ready to use and how many coins in total */
+    const hero = h('div.rw-hero',
+      h('span.rw-hero-ico', FX.ico('gift')),
+      h('div.rw-hero-txt', h('b', ready ? t('{n} rewards ready', { n: ready }) : t('No rewards ready yet')),
+        h('small', t('{n} coins in {s} shops', { n: coins, s: available.length }))));
+    const sections = available.map(({ shop, me, active }) => {
+      const avatar = shop.logo_url ? h('img', { src: shop.logo_url, alt: '' }) : h('span.ig-initial', FX.initial(shop.shop));
+      const sub = [active.length ? t('{n} ready', { n: active.length }) : null, me.coins.balance ? t('{n} coins', { n: me.coins.balance }) : null].filter(Boolean).join(' · ');
+      return h('section.rw-shop', { 'data-ready': active.length ? '1' : '', 'data-coins': (me.coins.enabled || me.coins.balance) ? '1' : '' },
+        h('a.rw-shop-head', { href: '#/b/' + shop.shop_code },
+          h('span.ig-ring.plain', h('span.ig-ring-in', avatar)),
+          h('div.grow', h('b', shop.shop), sub ? h('small', sub) : null), h('span.rw-go', '›')),
+        coinRewardsCard(me.coins, () => FX.render(true), shop),
+        active.length ? active.map(g => ticket(g, shop.shop, shop.brand_color, shop.shop)) : null);
+    });
+    const chips = h('div.rw-chips', { role: 'tablist' });
+    const filters = [['all', 'All'], ['ready', 'Ready to use'], ['coins', 'Coins']];
+    let cur = 'all';
+    const draw = () => {
+      chips.replaceChildren(...filters.map(([k, label]) => h('button', { type: 'button', role: 'tab', 'aria-selected': String(cur === k), onclick: () => { cur = k; draw(); } }, t(label))));
+      sections.forEach(sec => { sec.hidden = (cur === 'ready' && !sec.dataset.ready) || (cur === 'coins' && !sec.dataset.coins); });
+    };
+    draw();
+    return h('div.stack.l', h('h1', t('My rewards')), hero, chips, ...sections);
   };
 
   /* ---------- history + rating ---------- */
@@ -1397,7 +1477,7 @@
     return h('div.stack.l.chai-create-page',
       h('a.btn.ghost', { href: '#/chai' }, t('Back to Chai Invites')),
       h('div.chai-page-heading', h('div', h('h1', t('Plan a chai meet-up')),
-        h('p.muted', t('Choose one partner shop. We’ll randomly invite a small group of eligible OFFLet members who match your preferences; the shop is notified too.')))),
+        h('p.muted', t('Choose one partner shop. We’ll invite a small group of eligible customers there; the shop is notified too.')))),
       h('section.stack.chai-location-section', h('h2', t('1. Choose a shop')),
         h('div.row.wrap', nearby, browseAll),
         h('div.row.chai-shop-search', search, find), searchStatus, results, selected),
@@ -1529,8 +1609,7 @@
     draw();
     return h('div.stack.l.chai-page',
       h('div.chai-page-heading', h('div', h('h1', t('Chai Invites')),
-        h('p.muted', t('Meet new friends through random Chai matching with eligible OFFLet members.')),
-        h('p.small.muted', t('Meet at a partner shop. Your phone and exact location stay private.'))),
+        h('p.muted', t('Meet at a partner shop. Your phone and exact location stay private.'))),
         h('a.btn', { href: '#/chai/new' }, t('Create a Chai Invite'))),
       chaiJourney(journey), tabBar, content);
   };

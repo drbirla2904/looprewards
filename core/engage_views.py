@@ -1,6 +1,6 @@
 """v2 API: wallet, customer CRM, campaigns, insights, boosts, perks, services, bookings, feedback, blueprints."""
 from .security import check_image_upload, check_video_upload
-from .models import OfferLike
+from .models import OfferLike, SavedOffer
 from datetime import date, timedelta
 import json
 from decimal import Decimal, InvalidOperation
@@ -1263,3 +1263,39 @@ def offer_like(request, offer_id):
     else:
         OfferLike.objects.filter(user=request.user, offer=offer).delete()
     return Response({"liked": request.method == "POST", "likes": offer.likes.count()})
+
+
+@api_view(["POST", "DELETE"])
+def offer_save(request, offer_id):
+    """Save (POST) or unsave (DELETE) an offer for later. Saved offers get one reminder before they end."""
+    offer = get_object_or_404(ShopOffer, pk=offer_id, active=True, business__status="active")
+    if request.method == "POST":
+        if offer.ends_on and offer.ends_on < timezone.localdate():
+            raise ValidationError("This offer has ended.")
+        if SavedOffer.objects.filter(user=request.user).count() >= 200:
+            raise ValidationError("You have saved a lot of offers. Remove a few first.")
+        SavedOffer.objects.get_or_create(user=request.user, offer=offer)
+    else:
+        SavedOffer.objects.filter(user=request.user, offer=offer).delete()
+    return Response({"saved": request.method == "POST"})
+
+
+@api_view(["GET"])
+def saved_offers(request):
+    today = timezone.localdate()
+    rows = (SavedOffer.objects.filter(user=request.user, offer__active=True, offer__business__status="active")
+            .select_related("offer__business").prefetch_related("offer__items")[:100])
+    out = []
+    for r in rows:
+        o, biz = r.offer, r.offer.business
+        left = (o.ends_on - today).days if o.ends_on else None
+        if left is not None and left < 0:
+            continue
+        item = o.items.first()
+        out.append({"id": o.id, "title": o.title, "offer_type": o.offer_type, "value": str(o.value),
+                    "ends_on": o.ends_on.isoformat() if o.ends_on else None, "days_left": left,
+                    "item": item.name if item else "", "price": str(item.price) if item else "0",
+                    "offer_price": str(item.offer_price) if item else "0",
+                    "shop": {"name": biz.name, "shop_code": biz.shop_code, "logo_url": biz.logo.url if biz.logo else ""}})
+    out.sort(key=lambda x: (x["days_left"] is None, x["days_left"] if x["days_left"] is not None else 0))
+    return Response(out)

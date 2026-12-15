@@ -96,7 +96,11 @@ GST_RATE = int(env("GST_RATE", "18"))  # plan prices are treated as GST-inclusiv
 SELLER = {"name": env("SELLER_NAME", "Your Company Name"), "gstin": env("SELLER_GSTIN", ""),
           "address": env("SELLER_ADDRESS", "")}
 NOTIFY_WEBHOOK_URL = env("NOTIFY_WEBHOOK_URL", "")  # POST {"mobile","text"} -> your SMS/WhatsApp provider bridge
-CHAI_INVITE_ENABLED = env("CHAI_INVITE_ENABLED", "1") == "1"
+CHAI_INVITE_ENABLED = env("CHAI_INVITE_ENABLED", "0") == "1"
+# Customer posts/reels + Instagram (Meta "Instagram API with Instagram Login"); leave blank to hide the Instagram buttons
+META_APP_ID, META_APP_SECRET = env("META_APP_ID", ""), env("META_APP_SECRET", "")
+META_REDIRECT_URI = env("META_REDIRECT_URI", "")  # default: BASE_URL + /api/instagram/callback/
+UGC_SYNC = env("UGC_SYNC", "0") == "1"  # render and post in the request (tests); normally done in the background
 EMAIL_BACKEND = env("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
 EMAIL_HOST = env("EMAIL_HOST", "")
 EMAIL_PORT = int(env("EMAIL_PORT", "587"))

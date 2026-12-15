@@ -94,16 +94,16 @@ img{max-width:100%}
 .account-section{min-width:0;margin:0}
 .account-section--profile,.account-section--design,.account-section--shops,.account-section--danger,.account-signout{grid-column:1/-1}
 .account-settings-panel{min-width:0}
-.seg.account-settings-tabs{display:grid;grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r1)}
+.seg.account-settings-tabs{display:grid;grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;padding:4px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r1)}
 .seg.account-settings-tabs>button{width:100%;min-width:0;min-height:44px;padding:8px 6px;white-space:normal;line-height:1.2}
 .account-settings-tabs>button[aria-selected=true]{background:var(--brand);color:#fff}
+.account-settings-stack{gap:14px}
 .account-password,.account-hidden-shops{padding-top:14px;border-top:1px solid var(--line)}
 .account-danger{display:grid;gap:8px;padding:14px;border:1px solid color-mix(in srgb,var(--red) 40%,var(--line));border-radius:var(--r1);background:color-mix(in srgb,var(--red-s) 35%,var(--card))}
 .account-danger h4,.account-password h4,.account-hidden-shops h4{margin:0}
 .account-identity{display:flex;align-items:center;gap:14px;min-width:0;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .account-identity .avatar{width:56px;height:56px;font-size:20px}
 .account-name-form{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px}
-.account-profile-settings{gap:12px}
 .account-section--danger{border-color:#f0c6c2;background:color-mix(in srgb,var(--red-s) 42%,var(--card))}
 .account-signout{justify-self:start}
 .account-section--chai{grid-column:1/-1}
@@ -921,10 +921,6 @@ dialog{border-radius:24px}
 .reward-history .kpi{padding:10px}
 .reward-history .kpi .v{font-size:calc(18px * var(--font-scale, .8))}
 .reward-history .kpi .l{font-size:calc(10px * var(--font-scale, .8))}
-.reward-shop-group{gap:14px;padding:16px 0}
-.reward-shop-group+.reward-shop-group{border-top:1px solid var(--line)}
-.reward-shop-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.reward-shop-heading h2,.reward-ready-section h3{margin:0}
 @media(min-width:861px){.rewards-grid{grid-template-columns:repeat(5,minmax(0,1fr))}.reward-tile{min-height:174px}}
 @media(max-width:860px){.reward-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){

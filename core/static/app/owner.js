@@ -309,40 +309,28 @@
       items.map(([em, title, sub, ok, route]) => h('button.todo' + (ok ? '.done' : ''), { type: 'button', onclick: () => FX.go(route) },
         h('span.dot2', ok ? '✓' : ''), h('div.grow', h('b', t(title)), h('div', h('small', t(sub)))), h('span', em))));
   }
-  function ownerShopProfile(biz, kpis) {
-    const ratingCount = Number(biz.rating_count ?? kpis.rating_count ?? 0);
-    const ratingAverage = biz.rating_average ?? kpis.rating_avg;
-    const category = FX.lang === 'hi'
-      ? biz.category_label_hi || biz.category_label || biz.category
-      : biz.category_label || biz.category;
-    const avatar = biz.logo_url
-      ? h('img', { src: biz.logo_url, alt: '' })
-      : h('span.ig-initial', biz.category_emoji || FX.initial(biz.name));
-    const rating = ratingCount && ratingAverage != null && Number.isFinite(Number(ratingAverage))
-      ? h('span.shop-rating', { 'aria-label': t('Average rating: {rating} out of 5', {
-        rating: Number(ratingAverage).toFixed(1)
-      }) }, FX.stars(Number(ratingAverage)), h('b', Number(ratingAverage).toFixed(1)))
-      : null;
-    return h('div.owner-shop-profile',
-      h('header.ig-post-head',
+  /* same look as a shop profile on the customer home: round logo, name, rating, category; Quick Sell is the plus bubble */
+  function ownerBar(k) {
+    const b = S.biz, count = Number(k.rating_count || 0), avg = Number(k.rating_average || 0);
+    const avatar = b.logo_url ? h('img', { src: b.logo_url, alt: '' }) : h('span.ig-initial', FX.initial(b.name));
+    return h('div.owner-bar',
+      h('a.ig-story.add', { href: '#/posts', 'aria-label': t('Quick Sell') },
+        h('span.ig-ring.plain', h('span.ig-ring-in', FX.ico('plus'))), h('span.ig-story-name', t('Quick Sell'))),
+      h('a.owner-shop', { href: '#/shop', 'aria-label': b.name },
         h('span.ig-ring', h('span.ig-ring-in', avatar)),
-        h('div.ig-post-who', h('b', biz.name),
-          h('small', rating, category ? h('span.shop-category', category) : null))));
+        h('div.owner-shop-txt', h('b', b.name),
+          h('div.owner-shop-meta',
+            count ? h('span.shop-rating', { 'aria-label': t('Average rating: {rating} out of 5', { rating: avg.toFixed(1) }) }, FX.stars(avg), h('b', avg.toFixed(1))) : h('small', t('No ratings yet')),
+            b.category_label ? h('small', FX.lang === 'hi' && b.category_label_hi ? b.category_label_hi : b.category_label) : null))));
   }
   R[''] = async function () {
-    const [[pend, recent], ins, bk, redemptions, profile] = await Promise.all([queueData(), api('b/' + code() + '/insights/?days=30'), S.biz.bookings_enabled ? api('b/' + code() + '/bookings/?status=open') : [], api('b/' + code() + '/redemptions/'), api('b/' + code() + '/')]);
+    const [[pend, recent], ins, bk, redemptions] = await Promise.all([queueData(), api('b/' + code() + '/insights/?days=30'), S.biz.bookings_enabled ? api('b/' + code() + '/bookings/?status=open') : [], api('b/' + code() + '/redemptions/')]);
     S.redemptionPending = redemptions.length;
     S.pending = pend.length + redemptions.length;
     const k = ins.kpis, reqs = bk.filter(b => b.status === 'requested'), todays = bk.filter(b => b.status === 'confirmed' && new Date(b.starts_at).toDateString() === new Date().toDateString());
-    const shopProfile = ownerShopProfile(Object.assign({}, S.biz, profile), k);
-    const quickSellStory = h('div.ig-stories.owner-quick-sell',
-      h('a.ig-story.add', { href: '#/posts', 'aria-label': t('Quick Sell') },
-        h('span.ig-ring.plain', h('span.ig-ring-in', FX.ico('plus'))),
-        h('span.ig-story-name', t('Quick Sell'))));
     return h('div.stack.l', subBanner(),
-      h('div.owner-home-line', quickSellStory, shopProfile),
-      h('div.hd', h('div', h('h1', t('Give customers a reason to come back.'))),
-        h('div.row', h('a.btn.ghost', { href: '#/counter' }, t('Counter code')))),
+      ownerBar(k),
+      h('div.stack', h('h1', t('Give customers a reason to come back.')), h('div.row', h('a.btn.ghost', { href: '#/counter' }, t('Counter code')))),
       FX.tiles([['ticket', 'Redeem', () => {
         const r = document.getElementById('redeem');
         if (r) {
@@ -559,6 +547,20 @@
     retail: ['Free gift', 'Free accessory', 'Free alteration'], salon: ['Free hair spa', 'Free add-on', 'Free head massage'], fitness: ['Free class', 'Free protein shake', '1 week free'],
     services: ['Free service check', 'Free add-on', 'Free pickup'], other: ['Free item', 'Free gift', 'Free upgrade'] };
   const QUICK_TPL = { stamps: ['🛍️', 'Buy and get', [5, 8, 10, 12]], spend: ['💰', 'Spend and get', [500, 1000, 2000, 5000]], visits: ['🔁', 'Visit and get', [3, 5, 8, 10]] };
+  /* one-tap starter rewards: same API as Quick add, so a new shop can be live in seconds */
+  function presetRewards(onDone) {
+    const cat = (S.biz && S.biz.category) || 'other', free = (GIVE_IDEAS[cat] || GIVE_IDEAS.other)[0];
+    const list = [
+      ['🎁', t('Buy 8, get 1 free'), t('Stamp card · {g}', { g: t(free) }), { template: 'stamps', n: 8, item: '', give: free, give_type: 'free_item', give_value: 0 }],
+      ['％', t('10% off after 5 visits'), t('Visit card'), { template: 'visits', n: 5, item: '', give: t('{v}% off your next bill', { v: 10 }), give_type: 'percent_off', give_value: 10 }],
+      ['₹', t('₹100 off at ₹1,000 spend'), t('Spend card'), { template: 'spend', n: 1000, item: '', give: t('₹{v} off your next bill', { v: 100 }), give_type: 'flat_off', give_value: 100 }],
+    ];
+    return h('div.preset-row', list.map(([em, title, sub, body]) => h('button.preset', { type: 'button', onclick: e => busy(e.currentTarget, async () => {
+      if (!await confirmBox(t('Add “{n}” for your customers?', { n: title }), t('Add reward'))) return;
+      await api('b/' + code() + '/rewards/quick/', 'POST', Object.assign({ expiry_days: 30 }, body));
+      await FX.reloadShops(); FX.confetti(30); toast(t('Reward added. Customers can start earning it now.')); onDone();
+    }) }, h('span.pe', em), h('b', title), h('small', sub))));
+  }
   function quickReward(onDone) {
     const cat = (S.biz && S.biz.category) || 'other';
     let tpl = 'stamps', gtype = 'free_item', touched = false;
@@ -597,10 +599,11 @@
     }) }, t('Add reward'));
     const m = modal(t('Quick add a reward'), h('div.stack', h('p.muted', t('Three quick steps. You can edit everything later.')),
       h('div.stack.s', h('b', '1. ' + t('How do customers earn?')), tplBox),
-      h('div.stack.s', h('b', '2. '), h('div.field', nLabel, n), nChips, itemField),
+      h('div.stack.s', h('b', '2. ' + t('Set the target')), h('div.field', nLabel, n), nChips, itemField),
       h('div.stack.s', h('b', '3. ' + t('What do they get?')), giveBox, gvalField, ideas, h('div.field', h('span', t('Reward name')), give), h('div.field', h('span', t('Valid for')), days)),
       prev, err, go), { drawer: true });
   }
+  FX.quickReward = quickReward;   // also lets the home screen open it directly
   function programCard(p, onDone, stats) {
     const pill1 = p.archived ? pill(t('Archived')) : p.active ? pill(t('Active'), 'ok') : pill(t('Paused'), 'warn');
     const when = p.start || p.end ? h('small.muted', (p.start ? t('From {d}', { d: FX.fmtDate(p.start) }) : '') + (p.start && p.end ? ' · ' : '') + (p.end ? t('Until {d}', { d: FX.fmtDate(p.end) }) : '')) : null;
@@ -621,7 +624,7 @@
             }));
         });
         return h('div.li', { style: 'align-items:flex-start' }, h('div.grow.stack.s', h('b', tk.title), h('div.stack.s', rewardRows),
-          st ? h('small', '👥 ' + t('{n} collecting', { n: st.in_progress }) + (st.available ? ' · 🎁 ' + t('{n} ready', { n: st.available }) : '') + (st.redeemed ? ' · ✅ ' + t('{n} redeemed', { n: st.redeemed }) : '')) : null),
+          st ? h('div.prog-stats', h('span', h('b', st.in_progress), t('collecting')), h('span.ready', h('b', st.available || 0), t('ready')), h('span', h('b', st.redeemed || 0), t('redeemed'))) : null),
           h('div.row.wrap', { style: 'justify-content:flex-end' }, h('button.btn.soft.sm', { onclick: () => peopleDrawer(tk) }, '👥 ' + t('Who')), p.archived ? null : h('button.btn.ghost.sm', { onclick: () => taskEditor(tk, onDone) }, t('Edit'))));
       }),
       p.archived ? null : h('div.row.wrap', h('button.btn.soft.sm', { onclick: () => addTaskEditor(p, onDone) }, '+ ' + t('Add reward')), h('button.btn.ghost.sm', { onclick: () => programEditor(p, onDone) }, t('Rename and dates')),
@@ -817,10 +820,6 @@
     const home = () => h('div.stack.l.rewards-home.final-rewards-page',
       h('div.reward-home-head', h('div', h('small', t('Rewards workspace')), h('h1', t('Rewards')), h('p.muted', t('A simple control room for customer rewards'))),
         h('button.btn.ghost.sm.reward-history-btn', { onclick: rewardHistory }, '◷ ' + t('Reward History'))),
-      h('section.final-reward-hero',
-        h('div', h('span.final-reward-eyebrow', t('Shop performance')), h('h2', t('Your rewards at a glance')),
-          h('p', t('See what is active and open the tool you need.'))),
-        h('div.final-reward-score', h('b', act.rewards.reduce((sum, r) => sum + (r.stats?.available || 0), 0)), h('small', t('Rewards available')))),
       h('div.reward-kpis',
         kpi('Active stamp programs', biz.programs.filter(p => p.active).length),
         kpi('Coins issued, 30 days', coins.stats?.issued_30d || 0),
@@ -845,6 +844,7 @@
       pageHead('Stamp Card', 'Set up stamps and rewards'),
       h('div.row.wrap.reward-actions',
         h('button.btn', { onclick: () => quickReward(done) }, '⚡ ' + t('Quick add a reward'))),
+      biz.programs.length ? null : h('div.stack.s', h('b', t('Start with one tap')), presetRewards(done)),
       biz.programs.length ? h('div.stack', biz.programs.map(p => programCard(p, done, stats))) : empty('No programs yet', 'Tap Quick add a reward to get started.'),
       h('div.section', h('div.hd', h('div', h('h2', t('Boosts')), h('p.small.muted', t('Double stamps on slow days or hours bring customers in when you need them.'))), h('button.btn.soft.sm', { onclick: () => boostEditor(null, done) }, '+ ' + t('Add boost'))),
         h('div.card', boosts.length ? boosts.map(b => h('div.li', h('div.grow', h('b', b.title + ' (' + b.multiplier + 'x)'), h('div.small.muted', (b.weekdays ? b.weekdays.split(',').map(i => wd(+i)).join(', ') : t('Every day')) + (b.start_time ? ' · ' + b.start_time.slice(0, 5) + '-' + b.end_time.slice(0, 5) : ''))),

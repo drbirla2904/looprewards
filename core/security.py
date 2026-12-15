@@ -29,7 +29,6 @@ def shrink_image(upload, max_px=1600, min_bytes=300 * 1024):
     try:
         import io
         import os
-        import tempfile
         from PIL import Image, ImageOps
         upload.seek(0)
         with Image.open(upload) as im:
@@ -51,16 +50,7 @@ def shrink_image(upload, max_px=1600, min_bytes=300 * 1024):
         if len(data) >= upload.size and max(width, height) <= max_px:
             upload.seek(0)
             return upload
-        if callable(getattr(upload, "temporary_file_path", None)):
-            resized = tempfile.NamedTemporaryFile(suffix=ext)
-            resized.write(data)
-            resized.flush()
-            resized.seek(0)
-            original = upload.file
-            upload.file = resized
-            original.close()
-        else:
-            upload.file = io.BytesIO(data)
+        upload.file = io.BytesIO(data)
         upload.size = len(data)
         upload.name = os.path.splitext(upload.name or "image")[0] + ext
         upload.content_type = ctype

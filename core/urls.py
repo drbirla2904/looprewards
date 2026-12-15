@@ -1,5 +1,5 @@
 from django.urls import path
-from . import posts, webpush as wp, engage_views as ev, extras as ex, reports as rp, views as v, billing as b, vendors as vd, spin_views as sv, chai
+from . import posts, webpush as wp, engage_views as ev, extras as ex, reports as rp, views as v, billing as b, vendors as vd, spin_views as sv, chai, ugc
 
 urlpatterns = [
     path("auth/register/", v.register),
@@ -52,10 +52,24 @@ urlpatterns = [
     # ---- v2 growth layer ----
     path("auth/logout/", ev.logout),
     path("offers/<int:offer_id>/like/", ev.offer_like),
+    path("offers/<int:offer_id>/save/", ev.offer_save),
+    path("me/saved/", ev.saved_offers),
     path("posts/feed/", posts.posts_feed),
     path("posts/<int:post_id>/like/", posts.post_like),
     path("b/<str:code>/posts/", posts.shop_posts),
     path("b/<str:code>/posts/<int:pk>/", posts.shop_post_detail),
+    path("b/<str:code>/ugc/", ugc.submit_or_list),
+    path("b/<str:code>/ugc/settings/", ugc.owner_settings),
+    path("b/<str:code>/ugc/<int:pk>/decide/", ugc.decide),
+    path("b/<str:code>/ugc/<int:pk>/publish/", ugc.publish_now),
+    path("b/<str:code>/ugc/<int:pk>/remove/", ugc.owner_remove),
+    path("me/ugc/", ugc.my_posts),
+    path("ugc/<int:pk>/", ugc.post_detail),
+    path("b/<str:code>/instagram/connect/", ugc.ig_connect),
+    path("b/<str:code>/instagram/disconnect/", ugc.ig_disconnect),
+    path("instagram/callback/", ugc.ig_callback),
+    path("instagram/deauthorize/", ugc.ig_deauthorize),
+    path("instagram/data-deletion/", ugc.ig_data_deletion),
     path("push/config/", wp.push_config),
     path("push/subscribe/", wp.push_subscribe),
     path("push/unsubscribe/", wp.push_unsubscribe),
