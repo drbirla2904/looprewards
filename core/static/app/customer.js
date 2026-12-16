@@ -407,7 +407,7 @@
     FX.prefetchOffers();   // warm the Local offers feed in the background so that tab opens instantly
     const ugcShops = (w.shops || []).filter(s => s.ugc_enabled);
     const ugcHome = ugcShops.length && FX.ugcHomeCard ? FX.ugcHomeCard(ugcShops) : null;
-    return h('div.stack.l.customer-home', stories, hero, ugcHome,
+    return h('div.stack.l.customer-home', stories, hero, FX.guideNudge ? FX.guideNudge() : null, ugcHome,
       w.shops.length ? h('div.section-t', t('My shops')) : null,
       w.shops.length ? h('div.ig-feed', w.shops.map(shopCard)) : how,
       h('section.ig-explore', h('div.row.between', h('h3', t('Discover shops')), nearbyBtn),
@@ -1357,39 +1357,70 @@
     const pay = sel([['split', t('Split')], ['treat', t('I will treat')]], 'split');
     const topic = sel(['cricket', 'study', 'business', 'music', 'books', 'food', 'other'].map(value => [value, t(value[0].toUpperCase() + value.slice(1))]), 'cricket');
     const note = h('textarea', { maxlength: 100, rows: 2, placeholder: t('Optional note') });
-    let walletShops = {}, firstFree = false;
+    let walletShops = {}, firstFree = false, step = 1, reviewHost = null;
+    const shopMap = {};
+    const feeOf = shop => firstFree ? 0 : Number(shop && shop.chai_invite_cost_coins != null ? shop.chai_invite_cost_coins : 10);
+    const balanceOf = shop => Number(shop && walletShops[shop.shop_code] || 0);
+    const costBadge = shop => feeOf(shop) ? h('span.chai-cost', '🪙 ', t('{n} coins', { n: feeOf(shop) })) : h('span.chai-cost.free', t('Free'));
+    const refreshCosts = () => {
+      results.querySelectorAll('.chai-shop-option').forEach(btn => {
+        const shop = shopMap[btn.dataset.shopCode], old = btn.querySelector('.chai-cost');
+        if (shop && old) old.replaceWith(costBadge(shop));
+      });
+      drawSummary();
+    };
     api('me/wallet/').then(wallet => {
       walletShops = Object.fromEntries((wallet.shops || []).map(shop => [shop.shop_code, shop.coins == null ? 0 : shop.coins]));
-      if (selectedShop) chooseShop(selectedShop);
+      refreshCosts();
     }).catch(() => {});
-    api('chai/stats/').then(st => { firstFree = Boolean(st.first_invite_free); if (selectedShop) chooseShop(selectedShop); }).catch(() => {});
-    const reward = h('p.chai-reward-note', t('Select a cafe or restaurant to meet at.'));
+    api('chai/stats/').then(st => { firstFree = Boolean(st.first_invite_free); refreshCosts(); }).catch(() => {});
+    const costMini = h('div'), costFull = h('div');
+    const costCard = full => {
+      const shop = selectedShop;
+      if (!shop) return h('p.small.muted', t('Select a cafe or restaurant to meet at.'));
+      const fee = feeOf(shop), bal = balanceOf(shop), short = fee > bal;
+      if (!fee) return h('div.chai-fee.free', h('div.chai-fee-top', h('b', t('Free')), h('span', t('Your first invite'))),
+        h('p', t('No coins needed. After this, each invite costs the shop\'s coin fee.')));
+      return h('div.chai-fee' + (short ? '.short' : ''),
+        h('div.chai-fee-top', h('span', t('Invite cost')), h('b', '🪙 ', t('{n} coins', { n: fee }))),
+        h('div.chai-fee-rows', h('div', h('span', t('Your coins at {shop}', { shop: shop.name })), h('b', String(bal))),
+          h('div', h('span', t('After sending')), h('b', String(Math.max(0, bal - fee))))),
+        full || !short ? h('p', t('Held now. Paid to {shop} when you meet. Refunded if nobody accepts or you cancel.', { shop: shop.name })) : null,
+        short ? h('p.chai-fee-warn', t('You need {n} more coins at this shop. Visit {shop} to earn coins, then come back.', { n: fee - bal, shop: shop.name }),
+          h('a', { href: '#/shop/' + shop.shop_code }, t('Open shop'))) : null);
+    };
     const locationStatus = h('p.small.muted');
     const chooseShop = shop => {
       selectedShop = shop;
-      if (sendButton) sendButton.disabled = false;
       selected.hidden = false;
       selected.replaceChildren(
-        h('div.row.between', h('div.grow', h('b', shop.name), shop.address ? h('small.muted', shop.address) : null),
+        h('div.row.between', h('div.grow', h('b', shop.name), shop.address ? h('small.muted', { style: 'display:block' }, shop.address) : null),
           shop.distance_km != null ? pill(shop.distance_km < 1 ? '< 1 km' : shop.distance_km + ' km', 'info') : null),
-        reward, locationStatus);
-      const inviteCost = firstFree ? 0 : Number(shop.chai_invite_cost_coins != null ? shop.chai_invite_cost_coins : 10);
-      const walletBalance = Number(walletShops[shop.shop_code] || 0);
-      reward.textContent = inviteCost
-        ? t('This invite costs {n} coins, paid to the shop when you meet. If nobody accepts or you cancel, the coins come back.', { n: inviteCost })
-        : t('Your first invite is free. Meet at the shop and both scan the counter code to complete it.');
-      const short = walletBalance < inviteCost;
-      if (sendButton) { sendButton.disabled = short; sendButton.textContent = short ? t('Need {n} coins', { n: inviteCost }) : t('Send Chai Invite'); }
-      locationStatus.textContent = (inviteCost ? t('Your coins at this shop: {n}.', { n: walletBalance }) + ' ' : '') + locationStatus.textContent;
+        costMini, locationStatus);
       locationStatus.textContent = shop.lat != null && shop.lng != null
         ? t('Eligible, verified customers connected to partner shops within {n} km may receive this invite.', {
           n: shop.chai_invite_radius_km || 5
         })
         : t('This shop has no map location yet, so nearby distance matching is unavailable. A small city-wide eligible pool will be used until the shop adds its location.');
+      drawSummary();
       results.querySelectorAll('.chai-shop-option').forEach(button => {
         button.setAttribute('aria-pressed', String(button.dataset.shopCode === shop.shop_code));
+        const lab = button.querySelector('.chai-shop-select');
+        if (lab) lab.textContent = t(button.dataset.shopCode === shop.shop_code ? 'Selected' : 'Choose');
       });
     };
+    const nextBtn1 = h('button.btn.lg.block', { type: 'button', disabled: true, onclick: () => goStep(2) }, t('Next'));
+    function drawSummary() {
+      costMini.replaceChildren(costCard(false));
+      costFull.replaceChildren(costCard(true));
+      nextBtn1.disabled = !selectedShop;
+      if (sendButton) {
+        const shop = selectedShop, short = shop ? feeOf(shop) > balanceOf(shop) : false;
+        sendButton.disabled = !shop || short;
+        sendButton.textContent = short ? t('Need {n} coins', { n: feeOf(shop) }) : feeOf(shop) ? t('Send invite for {n} coins', { n: feeOf(shop) }) : t('Send Chai Invite');
+      }
+      if (reviewHost) drawReview();
+    }
     async function findShops() {
       error.textContent = '';
       searchStatus.textContent = userLocation
@@ -1414,15 +1445,16 @@
         if (!shops.length) {
           selectedShop = null;
           selected.hidden = true;
-          if (sendButton) sendButton.disabled = true;
+          drawSummary();
           results.replaceChildren(empty('No partner shops found', 'Try another city or area, or browse all shops.'));
           return;
         }
         if (selectedShop && !shops.some(shop => shop.shop_code === selectedShop.shop_code)) {
           selectedShop = null;
           selected.hidden = true;
-          if (sendButton) sendButton.disabled = true;
+          drawSummary();
         }
+        shops.forEach(shop => { shopMap[shop.shop_code] = shop; });
         results.replaceChildren(...shops.map(shop => h('button.chai-shop-option', {
           type: 'button',
           'aria-pressed': String(selectedShop && selectedShop.shop_code === shop.shop_code),
@@ -1431,6 +1463,7 @@
         }, h('span.chai-shop-emoji', shop.category_emoji || '🏪'),
         h('span.grow', h('b', shop.name), h('small', shop.address || shop.category_label),
           shop.distance_km != null ? h('small.muted', shop.distance_km < 1 ? '< 1 km' : shop.distance_km + ' km') : null),
+        costBadge(shop),
         h('span.chai-shop-select', t(selectedShop && selectedShop.shop_code === shop.shop_code ? 'Selected' : 'Choose')))));
         if (selectedShop) {
           const current = shops.find(shop => shop.shop_code === selectedShop.shop_code);
@@ -1467,27 +1500,56 @@
         FX.go('chai');
       } catch (failure) { error.textContent = failure.message; }
     }) }, t('Send Chai Invite'));
+    drawSummary();
     const preselect = new URLSearchParams((location.hash.split('?')[1] || '')).get('shop');
     if (preselect) {   // came from a shop page: that shop is already chosen
       api('shops/discover/').then(r => {
         const found = (r.shops || []).find(x => x.shop_code === preselect && x.chai_enabled);
-        if (found) chooseShop(found);
+        if (found) { chooseShop(found); goStep(2); }
       }).catch(() => {});
     }
+    /* three short steps: shop (with the coin cost visible), details, review and send */
+    const stepTitles = ['Shop', 'Details', 'Review'];
+    const stepper = h('ol.chai-steps');
+    const s1 = h('section.stack.chai-location-section', h('h2', t('Choose a shop')),
+      h('div.row.wrap', nearby, browseAll),
+      h('div.row.chai-shop-search', search, find), searchStatus, selected, nextBtn1, results);
+    const timeError = h('p.err', { role: 'alert' });
+    const s2 = h('section.stack.chai-details-section', h('h2', t('Meet-up details')),
+      h('div.g2', field('Time slot starts', start), field('Time slot ends', end)),
+      h('div.g2', field('Item', item), field('Pay type', pay)),
+      h('div.g2', field('Topic', topic), field('Note (optional)', note)),
+      h('p.small.muted', t('Your phone, photo and exact location are never shared with other customers.')), timeError,
+      h('div.row', h('button.btn.ghost', { type: 'button', onclick: () => goStep(1) }, t('Back')),
+        h('button.btn.grow', { type: 'button', onclick: () => {
+          const a = new Date(start.value), b = new Date(end.value);
+          if (!(a.getTime() > Date.now() - 60000) || !(b > a)) { timeError.textContent = t('Choose a future time slot. It must end after it starts.'); return; }
+          timeError.textContent = ''; goStep(3);
+        } }, t('Review'))));
+    reviewHost = h('div.stack');
+    const s3 = h('section.stack.chai-review-section', h('h2', t('Review and send')), reviewHost, costFull, error, sendButton,
+      h('button.btn.ghost.block', { type: 'button', onclick: () => goStep(2) }, t('Back')));
+    function drawReview() {
+      const shop = selectedShop;
+      if (!shop) { reviewHost.replaceChildren(); return; }
+      const row = (k, v) => h('div.chai-sum-row', h('span', t(k)), h('b', v));
+      reviewHost.replaceChildren(h('div.card.chai-sum',
+        row('Shop', shop.name), row('When', FX.fmtDT(new Date(start.value).toISOString()) + ' – ' + new Date(end.value).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })),
+        row('Item', t(item.options[item.selectedIndex].text)), row('Pay', t(pay.options[pay.selectedIndex].text)), row('Topic', t(topic.options[topic.selectedIndex].text))));
+    }
+    function goStep(n) {
+      step = n;
+      s1.hidden = n !== 1; s2.hidden = n !== 2; s3.hidden = n !== 3;
+      stepper.replaceChildren(...stepTitles.map((label, i) => h('li' + (i + 1 === n ? '.on' : i + 1 < n ? '.done' : ''), h('span.chai-step-dot', i + 1 < n ? '✓' : String(i + 1)), h('b', t(label)))));
+      if (n === 3) drawReview();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    goStep(1);
     return h('div.stack.l.chai-create-page',
       h('a.btn.ghost', { href: '#/chai' }, t('Back to Chai Invites')),
       h('div.chai-page-heading', h('div', h('h1', t('Plan a chai meet-up')),
-        h('p.muted', t('Choose one partner shop. We’ll invite a small group of eligible customers there; the shop is notified too.')))),
-      h('section.stack.chai-location-section', h('h2', t('1. Choose a shop')),
-        h('div.row.wrap', nearby, browseAll),
-        h('div.row.chai-shop-search', search, find), searchStatus, results, selected),
-      h('section.stack.chai-details-section', h('h2', t('2. Add meet-up details')),
-        h('div.g2', field('Time slot starts', start), field('Time slot ends', end)),
-        h('div.g2', field('Item', item), field('Pay type', pay)),
-        h('div.g2', field('Topic', topic), field('Note (optional)', note)),
-        h('p.small.muted', t('Your phone, photo and exact location are never shared with other customers.')),
-        reward, error,
-        sendButton));
+        h('p.muted', t('Pick a partner shop. We invite a few nearby customers.')))),
+      stepper, s1, s2, s3);
   }
 
   function chaiStatusLabel(status) {

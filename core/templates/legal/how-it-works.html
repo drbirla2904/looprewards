@@ -1,0 +1,68 @@
+{% extends "legal/base.html" %}{% block title %}How it works{% endblock %}{% block body %}
+<style>
+.hw-lead{font-size:17px;color:#4a4360;margin:0 0 6px}
+.hw-steps{list-style:none;margin:14px 0 8px;padding:0;display:grid;gap:0}
+.hw-steps li{position:relative;display:flex;gap:14px;padding:0 0 18px}
+.hw-steps li:last-child{padding-bottom:0}
+.hw-steps li:not(:last-child)::before{content:"";position:absolute;left:15px;top:34px;bottom:2px;width:2px;background:#d9cff0;border-radius:2px}
+.hw-n{flex:none;width:32px;height:32px;border-radius:50%;background:#5e35b1;color:#fff;font-weight:700;display:grid;place-items:center}
+.hw-steps b{display:block;color:#1c1530;line-height:1.5}
+.hw-steps span{display:block;color:#6b6485;font-size:14px;line-height:1.5}
+.hw-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0}
+.hw-card{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.hw-card b{display:block;color:#1c1530}
+.hw-card span{display:block;color:#6b6485;font-size:14px;line-height:1.5;margin-top:2px}
+.hw-role{margin-top:40px}
+</style>
+<h1>How OFFLet works</h1>
+<p class="hw-lead">Local shops give rewards. Customers collect them. Here is the flow for everyone.</p>
+
+<section class="hw-role" id="customers"><h2>For customers</h2>
+<ol class="hw-steps">
+<li><span class="hw-n">1</span><div><b>Scan</b><span>Scan a shop QR to join. No forms.</span></div></li>
+<li><span class="hw-n">2</span><div><b>Visit</b><span>Pay at the shop. They confirm your visit.</span></div></li>
+<li><span class="hw-n">3</span><div><b>Earn</b><span>Stamps, spend progress and coins grow.</span></div></li>
+<li><span class="hw-n">4</span><div><b>Redeem</b><span>Show your reward code at the counter.</span></div></li>
+</ol>
+<div class="hw-grid">
+<div class="hw-card"><b>Your shops</b><span>Every shop card, stamps and next gift in one place.</span></div>
+<div class="hw-card"><b>Local offers</b><span>Like or save deals. Filter by Following, Near me or Ending soon.</span></div>
+<div class="hw-card"><b>Posts and reels</b><span>Make a photo or reel with the in-app camera. The shop may reward you with coins.</span></div>
+<div class="hw-card"><b>Chai Invite</b><span>Meet a friend at a partner café. You pay the café a few coins.</span></div>
+</div>
+<p>OFFLet is free for customers.</p></section>
+
+<section class="hw-role" id="shops"><h2>For shop owners</h2>
+<ol class="hw-steps">
+<li><span class="hw-n">1</span><div><b>Set up</b><span>Add your shop name, logo and details.</span></div></li>
+<li><span class="hw-n">2</span><div><b>Add a reward</b><span>Pick a starter reward in one tap.</span></div></li>
+<li><span class="hw-n">3</span><div><b>Print your QR</b><span>Put the QR card at the counter.</span></div></li>
+<li><span class="hw-n">4</span><div><b>Approve visits</b><span>Customers scan. You approve the purchase.</span></div></li>
+<li><span class="hw-n">5</span><div><b>Grow</b><span>Offers, Quick Sell, Spin &amp; Win and customer posts.</span></div></li>
+</ol>
+<div class="hw-grid">
+<div class="hw-card"><b>Rewards</b><span>Stamp cards, spend goals and coin rewards.</span></div>
+<div class="hw-card"><b>Offers and Quick Sell</b><span>Promote a deal or clear stock with a timed discount.</span></div>
+<div class="hw-card"><b>Customer posts</b><span>Approve photos and reels from customers, give coins, and post to Instagram.</span></div>
+<div class="hw-card"><b>Insights</b><span>See visits, rewards and offers over time.</span></div>
+</div>
+<p>Try it free for {{ trial }} days. <a href="/pricing/">See pricing</a>.</p></section>
+
+<section class="hw-role" id="staff"><h2>For shop staff</h2>
+<ol class="hw-steps">
+<li><span class="hw-n">1</span><div><b>Open the queue</b><span>New purchases show up here.</span></div></li>
+<li><span class="hw-n">2</span><div><b>Check</b><span>Match the customer and the bill.</span></div></li>
+<li><span class="hw-n">3</span><div><b>Approve or redeem</b><span>Approve the visit, or redeem a reward code.</span></div></li>
+</ol></section>
+
+<section class="hw-role" id="partners"><h2>For partners</h2>
+<ol class="hw-steps">
+<li><span class="hw-n">1</span><div><b>Apply</b><span>Add your PAN and UPI ID once.</span></div></li>
+<li><span class="hw-n">2</span><div><b>Share</b><span>Send your link or onboard a shop.</span></div></li>
+<li><span class="hw-n">3</span><div><b>Shop subscribes</b><span>The shop starts a paid plan.</span></div></li>
+<li><span class="hw-n">4</span><div><b>Earn</b><span>Commission appears in Earnings.</span></div></li>
+</ol></section>
+
+<h2>Questions?</h2>
+<p><a href="/contact/">Contact us</a> or open the app and go to Account, then Help.</p>
+{% endblock %}

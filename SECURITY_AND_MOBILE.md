@@ -157,6 +157,47 @@ Known trade-off: the CSP allows `'unsafe-inline'` scripts because the app uses i
 - Reward-code check card gets the same rounded card style.
 - Local offers feed reviewed: already a full-screen Reels-style feed, left as it is.
 
+## v3.22.0 — Chai Invite: clear coin cost, 3-step flow
+
+- Creating an invite is now Shop, Details, Review. The coin fee is visible on every shop in the list (or "Free" for a first invite), again under the chosen shop, and in full at Review: cost, your coins at that shop, balance after sending, and the hold/refund rule.
+- If the inviter has too few coins at that shop, the button is disabled and the page says how many more are needed and links to the shop.
+- Fixed: the old note about location eligibility overwrote the coin line. Backend rules are unchanged (coins are held on send, kept on completion, refunded on cancel/expiry; first invite free).
+
+## v3.21.0 — How OFFLet works guide
+
+- New in-app guide (`#/guide`) for customer, owner, staff and partner: numbered flow, expandable feature rows with Open buttons, short Q&A. Content is plain data at the top of `static/app/guide.js`.
+- Entry points: Account > Help > How it works, and a dismissible "New here?" card on customer and owner home (hidden after the guide is opened once).
+- New public page `/how-it-works/` (in sitemap, header nav, app footer), tested in `core/tests_guide.py`.
+
+## v3.20.2 — One tab style
+
+- All tab bars (Bookings, Customer posts, QR card, Chai, Account, offers) now use one segmented control: grey track, white selected pill. Old boxed/top-line variants removed.
+
+## v3.20.1 — Small-component standard + simpler Account
+
+- Account: line icons instead of emoji, one-word labels (Activity, Security, Privacy, Help), subtitles removed, language shown as a value on the right.
+- Pills, badges and chips: one size (12px, 600, 24px tall, fully rounded) everywhere.
+- Dialogs: grabber no longer overlaps the title, compact round close button, no stray focus ring.
+
+## v3.20.0 — UI system pass (all roles)
+
+- One spacing scale (4/8/12/16/24) for page padding, section gaps, card padding and list rows on every page.
+- Forms: 48px fields with 14px padding, 16px text (stops iOS zoom), clear focus ring, custom select arrow, consistent labels and error text; dark mode follows the same tokens.
+- Buttons: 44px default, 38px small (was 30-36px), pressed and disabled states, visible keyboard focus. Header buttons 40px.
+- Consistent page titles/subtitles, nested cards no longer double their padding.
+- **Fixed**: the owner Billing plan card showed white text on a white card (unreadable). It is now a brand-purple card.
+- Pages checked for horizontal overflow and tap-target size at 390px for customer, owner, staff and partner.
+
+## v3.19.0 — Account hub + Customer posts on owner home
+
+- **Account page redesigned for every role** (customer, owner, staff, partner): Instagram-style header with ring avatar and camera badge, role pill, quick stats (customer: shops / rewards / visits; owner: shops / rating) and Edit profile. Grouped lists: Your activity, Settings (notifications, language, sign-in & security, privacy & data), Help, and a Log out button. Edit profile, security and privacy open as sub-pages with a back arrow.
+- **Owner home**: new Customer posts card (waiting count, thumbnails, Review now, Connect Instagram, default reward) and a Customer posts tile. If the feature is off, the card offers a one-tap Turn on.
+- Meta unified-login support (META_CONFIG_ID), Instagram wording in Privacy and Terms.
+
+## v3.18.2
+
+- The two QR card templates are back exactly as they were before v3.18 (QR card with the wheel, and Rewards). The v3.18 redesign was removed.
+
 ## v3.17.0 — Owner Rewards page
 
 - Reward cards show collecting / ready / redeemed counts as chips, in a ticket-style card. The home hero is replaced by a compact 2x2 stats grid.

@@ -65,6 +65,15 @@
     bulb: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
     pin: '<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
     arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    chev: '<path d="m9 6 6 6-6 6"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.600 3.800 5.600 3.800 9s-1.300 6.400-3.800 9c-2.500-2.600-3.800-5.600-3.800-9S9.500 5.600 12 3z"/>',
+    lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.500-3 8.200-7 10-4-1.800-7-5.500-7-10V6z"/>',
+    mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    help: '<circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.400-1 .900-1 1.700M12 17h.01"/>',
+    doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+    mark: '<path d="M6 3h12v18l-6-4.500L6 21z"/>',
+    hash: '<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>',
     sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'
   };
   const ico = n => { const s = h('span'); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; return s.firstChild; };
@@ -352,6 +361,7 @@
     d.appendChild(h('div.in', h('div.hd', h('h2', title), h('button.iconbtn', { type: 'button', 'aria-label': t('Close'), onclick: close }, '✕')), body));
     document.body.appendChild(d);
     d.showModal();
+    if (document.activeElement && document.activeElement.classList.contains('iconbtn')) document.activeElement.blur();
     return { el: d, close };
   }
   FX.showPrivateImage = function (url, title, footer) {
@@ -1295,32 +1305,78 @@
         } }, t('Delete my account'))),
       h('button.btn.ghost.account-signout', { onclick: FX.signOut }, t('Log out')));
     /* no Preferences tab any more: language is the header button, notifications and the design switch live on Profile */
-    profilePanel.append(pushToggleCard());
     if (designCard) profilePanel.append(designCard);
     const panels = { profile: profilePanel, security: securityPanel, privacy: privacyPanel };
-    const tabs = [['profile', 'Profile']];
-    if (chaiProfileSection) {
-      tabs.push(['chai', 'Chai Invite']);
-      panels.chai = chaiProfileSection;
+    if (chaiProfileSection) panels.chai = chaiProfileSection;
+    const titles = { profile: 'Edit profile', chai: 'Chai Invite', security: 'Security', privacy: 'Privacy' };
+
+    /* ---- hub: profile header + grouped settings list (Instagram "Settings and activity" style) ---- */
+    const roleLabel = { customer: 'Customer', owner: 'Shop owner', staff: 'Shop staff', vendor: 'Partner' }[S.role] || '';
+    let wallet = null;
+    if (S.role === 'customer') { try { wallet = await api('me/wallet/'); } catch (e) { wallet = null; } }
+    const stat = (n, label) => h('div.acct-stat', h('b', String(n)), h('span', t(label)));
+    const stats = [];
+    if (wallet && wallet.shops) {
+      stats.push(stat(wallet.shops.length, 'Shops'), stat(wallet.total_rewards || 0, 'Rewards'), stat(wallet.total_visits || 0, 'Visits'));
+    } else if (S.role === 'owner') {
+      stats.push(stat((S.shops || []).length, (S.shops || []).length === 1 ? 'Shop' : 'Shops'));
+      if (S.biz && Number(S.biz.rating_count) > 0) stats.push(stat(Number(S.biz.rating_average).toFixed(1), 'Rating'));
     }
-    tabs.push(['security', 'Security'], ['privacy', 'Privacy']);
-    let active = 'profile';
-    const tabBar = h('div.seg.account-settings-tabs', { role: 'tablist', 'aria-label': t('Account sections') });
-    const panel = h('div.account-settings-panel');
+    const header = h('section.acct-head',
+      h('div.acct-avatar', avatar(me.name, img), h('button.acct-cam', { type: 'button', 'aria-label': t('Change photo'), onclick: () => photo.click() }, '📷')),
+      h('div.acct-who', h('h1', me.name || t('Add your name')), h('p.muted', me.mobile),
+        h('div.row.s.wrap', roleLabel ? pill(t(roleLabel), 'info') : null,
+          (S.role === 'owner' || S.role === 'staff') && S.biz ? h('span.small.muted', S.biz.name) : null)),
+      stats.length ? h('div.acct-stats', stats) : null,
+      h('button.btn.ghost.block', { type: 'button', onclick: () => { view = 'profile'; draw(); } }, t('Edit profile')));
+
+    const rowOf = (icon, title, sub, on, opts) => {
+      const inner = [h('span.acct-ico', /^[a-z]+$/.test(icon) ? ico(icon) : icon), h('span.grow', h('b', t(title)), sub ? h('small', sub) : null), opts && opts.right ? opts.right : h('span.acct-chev', '›')];
+      return opts && opts.href ? h('a.acct-row', { href: opts.href, target: opts.external ? '_blank' : null, rel: opts.external ? 'noopener' : null }, ...inner)
+        : h('button.acct-row' + (opts && opts.danger ? '.danger' : ''), { type: 'button', onclick: on }, ...inner);
+    };
+    const has = key => Boolean(FX.routes[S.role] && FX.routes[S.role][key]);
+    const group = (title, ...rows) => { const r = rows.filter(Boolean); return r.length ? h('section.acct-group', h('h2', t(title)), h('div.acct-list', r)) : null; };
+    const activity = [];
+    if (S.role === 'customer') {
+      if (me.chai_enabled) activity.push(rowOf('chai', 'Chai Invite', me.chai_suspended ? t('Paused') : me.dob && me.phone_verified ? '' : t('Finish profile'), () => { view = 'chai'; draw(); }));
+      if (has('myposts')) activity.push(rowOf('image', 'My posts', '', null, { href: '#/myposts' }));
+      if (has('saved')) activity.push(rowOf('mark', 'Saved offers', '', null, { href: '#/saved' }));
+      if (has('rewards')) activity.push(rowOf('gift', 'My rewards', '', null, { href: '#/rewards' }));
+    } else if (S.role === 'owner') {
+      if (has('ugc')) activity.push(rowOf('image', 'Customer posts', '', null, { href: '#/ugc' }));
+      if (has('qr')) activity.push(rowOf('qr', 'Shop QR', '', null, { href: '#/qr' }));
+      if (has('billing')) activity.push(rowOf('card', 'Plan & billing', '', null, { href: '#/billing' }));
+      if (me.chai_enabled && has('chai')) activity.push(rowOf('chai', 'Chai Invites', '', null, { href: '#/chai' }));
+    } else if (S.role === 'staff') {
+      if (has('counter')) activity.push(rowOf('hash', 'Counter code', '', null, { href: '#/counter' }));
+    }
+    const notif = pushToggleCard();
+    const langRow = rowOf('globe', 'Language', '', () => { FX.setLang(FX.lang === 'hi' ? 'en' : 'hi'); FX.start(true); },
+      { right: h('span.acct-pill', FX.lang === 'hi' ? 'हिन्दी' : 'English') });
+    const hub = h('div.stack.l.acct-hub', header,
+      group('Activity', ...activity),
+      group('Settings', h('div.acct-notif', notif), langRow,
+        rowOf('lock', 'Security', '', () => { view = 'security'; draw(); }),
+        rowOf('shield', 'Privacy', '', () => { view = 'privacy'; draw(); }),
+        designCard ? rowOf('sliders', 'Design', '', () => { view = 'profile'; draw(); }) : null),
+      group('Help', rowOf('help', 'How it works', '', null, { href: '#/guide' }),
+        rowOf('mail', 'Contact us', '', null, { href: '/contact/', external: true }),
+        rowOf('doc', 'Terms', '', null, { href: '/terms/', external: true }),
+        rowOf('doc', 'Privacy policy', '', null, { href: '/privacy/', external: true })),
+      h('button.acct-logout', { type: 'button', onclick: FX.signOut }, t('Log out')));
+
+    let view = null;
+    const root = h('div.account-page.acct');
     const draw = () => {
-      tabBar.replaceChildren(...tabs.map(([key, label]) => h('button', {
-        type: 'button', role: 'tab', 'aria-selected': String(active === key),
-        onclick: () => { active = key; draw(); }
-      }, t(label))));
-      panel.replaceChildren(panels[active]);
+      if (!view) { root.replaceChildren(hub); window.scrollTo({ top: 0 }); return; }
+      root.replaceChildren(h('div.stack.l.acct-sub',
+        h('div.acct-subhead', h('button.acct-back', { type: 'button', 'aria-label': t('Back'), onclick: () => { view = null; draw(); } }, '←'), h('h1', t(titles[view]))),
+        panels[view]));
+      window.scrollTo({ top: 0 });
     };
     draw();
-    const chaiShortcut = S.role === 'customer' && me.chai_enabled ? h('a.account-chai-link', { href: '#/chai' },
-      h('span', '🍵'), h('span', t(me.chai_suspended ? 'Chai access paused' : 'Open Chai Invites')), h('span', '→')) : null;
-    return h('div.stack.l.account-page',
-      h('div.account-page-heading', h('div', h('h1', t('Account')),
-        h('p.small.muted', t('Manage your profile, sign-in and privacy.'))), chaiShortcut),
-      tabBar, panel);
+    return root;
   };
 
   /* ---------------- shared: counter code screen ---------------- */

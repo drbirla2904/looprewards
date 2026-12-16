@@ -99,6 +99,7 @@ NOTIFY_WEBHOOK_URL = env("NOTIFY_WEBHOOK_URL", "")  # POST {"mobile","text"} -> 
 CHAI_INVITE_ENABLED = env("CHAI_INVITE_ENABLED", "0") == "1"
 # Customer posts/reels + Instagram (Meta "Instagram API with Instagram Login"); leave blank to hide the Instagram buttons
 META_APP_ID, META_APP_SECRET = env("META_APP_ID", ""), env("META_APP_SECRET", "")
+META_CONFIG_ID = env("META_CONFIG_ID", "")  # set for "Instagram API with unified login" (Facebook Login for Business); blank = Instagram Login
 META_REDIRECT_URI = env("META_REDIRECT_URI", "")  # default: BASE_URL + /api/instagram/callback/
 UGC_SYNC = env("UGC_SYNC", "0") == "1"  # render and post in the request (tests); normally done in the background
 EMAIL_BACKEND = env("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")

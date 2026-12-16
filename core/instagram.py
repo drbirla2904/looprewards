@@ -28,6 +28,8 @@ AUTH_URL = "https://www.instagram.com/oauth/authorize"
 TOKEN_URL = "https://api.instagram.com/oauth/access_token"
 GRAPH = "https://graph.instagram.com"
 API_VERSION = "v21.0"
+FB_DIALOG = f"https://www.facebook.com/{API_VERSION}/dialog/oauth"
+FB_GRAPH = f"https://graph.facebook.com/{API_VERSION}"
 SCOPES = "instagram_business_basic,instagram_business_content_publish"
 STATE_SALT = "offlet-ig-connect"
 POLL_EVERY, POLL_TRIES = 15, 24          # a reel can take a few minutes to process on Meta's side
@@ -35,6 +37,15 @@ POLL_EVERY, POLL_TRIES = 15, 24          # a reel can take a few minutes to proc
 
 class IGError(Exception):
     """Message is safe to show to the shop owner."""
+
+
+def unified():
+    """True when the Meta app uses "Instagram API with unified login" (Facebook Login for Business + a Configuration ID)."""
+    return bool(getattr(settings, "META_CONFIG_ID", ""))
+
+
+def _base():
+    return FB_GRAPH if unified() else f"{GRAPH}/{API_VERSION}"
 
 
 def configured():
@@ -90,6 +101,10 @@ def connect_url(biz, user):
     if not configured():
         raise IGError("Instagram posting is not set up on this server yet.")
     state = signing.dumps({"b": biz.id, "u": user.id}, salt=STATE_SALT)
+    if unified():   # permissions come from the Configuration, so no scope is sent
+        q = urllib.parse.urlencode({"client_id": settings.META_APP_ID, "config_id": settings.META_CONFIG_ID,
+                                    "redirect_uri": redirect_uri(), "response_type": "code", "state": state})
+        return FB_DIALOG + "?" + q
     q = urllib.parse.urlencode({"client_id": settings.META_APP_ID, "redirect_uri": redirect_uri(), "response_type": "code",
                                 "scope": SCOPES, "state": state})
     return AUTH_URL + "?" + q
@@ -110,6 +125,8 @@ def complete_connection(code, state):
     if not biz:
         raise IGError("That shop could not be found.")
     code = (code or "").split("#")[0]
+    if unified():
+        return _complete_unified(biz, code)
     short = _call("POST", TOKEN_URL, {"client_id": settings.META_APP_ID, "client_secret": settings.META_APP_SECRET,
                                       "grant_type": "authorization_code", "redirect_uri": redirect_uri(), "code": code})
     row = (short.get("data") or [short])[0]
@@ -133,12 +150,43 @@ def complete_connection(code, state):
     return biz
 
 
+def _complete_unified(biz, code):
+    from .models import InstagramConnection
+    tok = _call("GET", f"{FB_GRAPH}/oauth/access_token", {"client_id": settings.META_APP_ID, "client_secret": settings.META_APP_SECRET,
+                                                          "redirect_uri": redirect_uri(), "code": code})
+    token = tok.get("access_token")
+    if not token:
+        raise IGError("Instagram did not return a login. Try again.")
+    ig_id, username = "", ""
+    try:    # the owner picks Instagram accounts in the login screen; no Facebook Page is needed for these
+        rows = _call("GET", f"{FB_GRAPH}/me/assigned_instagram_accounts", {"fields": "id,username", "access_token": token}).get("data") or []
+        if rows:
+            ig_id, username = str(rows[0].get("id") or ""), rows[0].get("username") or ""
+    except IGError:
+        pass
+    if not ig_id:   # accounts linked to a Facebook Page
+        pages = _call("GET", f"{FB_GRAPH}/me/accounts", {"fields": "instagram_business_account{id,username}", "access_token": token}).get("data") or []
+        for pg in pages:
+            acc = pg.get("instagram_business_account")
+            if acc and acc.get("id"):
+                ig_id, username = str(acc["id"]), acc.get("username") or ""
+                break
+    if not ig_id:
+        raise IGError("No Instagram Professional account was found. Pick the account in the login screen and switch it to a Business or Creator account.")
+    # business tokens usually do not expire; if Meta sent a lifetime use it, otherwise check again in a year
+    secs = int(tok.get("expires_in") or 0) or 365 * 86400
+    InstagramConnection.objects.update_or_create(
+        business=biz, defaults={"ig_user_id": ig_id, "username": username[:60], "token_enc": encrypt(token),
+                                "expires_at": timezone.now() + timedelta(seconds=secs), "refreshed_at": timezone.now()})
+    return biz
+
+
 def get_token(conn):
     """The decrypted token, refreshed first if it is close to expiring (Meta tokens last 60 days)."""
     if conn.expires_at <= timezone.now():
         raise IGError("The Instagram connection expired. Connect Instagram again.")
     token = decrypt(conn.token_enc)
-    if conn.expires_at - timezone.now() < timedelta(days=10) and timezone.now() - conn.refreshed_at > timedelta(hours=24):
+    if not unified() and conn.expires_at - timezone.now() < timedelta(days=10) and timezone.now() - conn.refreshed_at > timedelta(hours=24):
         try:
             fresh = _call("GET", f"{GRAPH}/refresh_access_token", {"grant_type": "ig_refresh_token", "access_token": token})
             if fresh.get("access_token"):
@@ -185,11 +233,11 @@ def publish(post_id):
             params.update({"media_type": "REELS", "video_url": _public_url(post.media), "share_to_feed": "true"})
         else:
             params["image_url"] = _public_url(post.media)
-        container = _call("POST", f"{GRAPH}/{API_VERSION}/{ig}/media", params).get("id")
+        container = _call("POST", f"{_base()}/{ig}/media", params).get("id")
         if not container:
             raise IGError("Instagram did not accept the file.")
         for _ in range(POLL_TRIES):
-            status = _call("GET", f"{GRAPH}/{API_VERSION}/{container}", {"fields": "status_code", "access_token": token}).get("status_code")
+            status = _call("GET", f"{_base()}/{container}", {"fields": "status_code", "access_token": token}).get("status_code")
             if status == "FINISHED":
                 break
             if status in ("ERROR", "EXPIRED"):
@@ -197,12 +245,12 @@ def publish(post_id):
             time.sleep(0 if getattr(settings, "UGC_SYNC", False) else POLL_EVERY)
         else:
             raise IGError("Instagram is taking too long. Try posting again in a few minutes.")
-        media_id = _call("POST", f"{GRAPH}/{API_VERSION}/{ig}/media_publish", {"creation_id": container, "access_token": token}).get("id")
+        media_id = _call("POST", f"{_base()}/{ig}/media_publish", {"creation_id": container, "access_token": token}).get("id")
         if not media_id:
             raise IGError("Instagram did not publish the post.")
         link = ""
         try:
-            link = _call("GET", f"{GRAPH}/{API_VERSION}/{media_id}", {"fields": "permalink", "access_token": token}).get("permalink", "")
+            link = _call("GET", f"{_base()}/{media_id}", {"fields": "permalink", "access_token": token}).get("permalink", "")
         except IGError:
             pass
         post.ig_state, post.ig_media_id, post.ig_permalink, post.ig_error = "published", str(media_id)[:40], link[:200], ""

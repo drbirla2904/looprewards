@@ -50,7 +50,7 @@ DESIGN_BRANDING = {
     "organic": {"brand": "#47785b", "background": "#f5f7ef", "icon_start": "#79a985",
                 "icon_end": "#345a43", "icon_accent": "#d8a84e"},
 }
-ASSET_VERSION = "3.17.0"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
+ASSET_VERSION = "3.22.0"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
 SEO_TITLE = "OFFLet | Digital Loyalty Rewards for Local Shops"
 SEO_DESCRIPTION = ("OFFLet helps local shops bring customers back with digital loyalty cards, QR-code rewards, "
                   "bookings and offers. Start a free trial with no app to install.")
@@ -167,7 +167,7 @@ def robots_txt(request):
 
 def sitemap_xml(request):
     paths = ("/", "/about/", "/pricing/", "/contact/", "/privacy/", "/terms/",
-             "/refund/", "/shipping-delivery/")
+             "/refund/", "/shipping-delivery/", "/how-it-works/")
     urls = "".join(f"<url><loc>{xml_escape(_site_url(path))}</loc></url>" for path in paths)
     content = ('<?xml version="1.0" encoding="UTF-8"?>'
                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'

@@ -323,8 +323,26 @@
             count ? h('span.shop-rating', { 'aria-label': t('Average rating: {rating} out of 5', { rating: avg.toFixed(1) }) }, FX.stars(avg), h('b', avg.toFixed(1))) : h('small', t('No ratings yet')),
             b.category_label ? h('small', FX.lang === 'hi' && b.category_label_hi ? b.category_label_hi : b.category_label) : null))));
   }
+  /* owner home: customer posts waiting for review (or an invitation to turn the feature on) */
+  function ugcHomeCard(cfg, list, onDone) {
+    if (!cfg) return null;
+    if (!cfg.enabled) {
+      return h('div.card.stack.ugc-home-card', h('div.row.s', h('span.ugc-cta-icon', '📸'), h('div.grow', h('h3', t('Let customers post for your shop')), h('p.small.muted', t('Customers shoot photos and reels in the app. You approve, reward them and post to Instagram with one tap.')))),
+        h('button.btn', { type: 'button', onclick: e => busy(e.target, async () => { await api('b/' + code() + '/ugc/settings/', 'PATCH', { enabled: true }); toast(t('Customer posts are on.')); onDone(); }) }, t('Turn on customer posts')));
+    }
+    const pending = list ? (list.counts.pending || 0) : 0, posts = list ? list.posts.slice(0, 4) : [];
+    return h('div.card.stack.ugc-home-card',
+      h('div.hd', h('div', h('h3', t('Customer posts')), h('p.small.muted', pending ? t('{n} waiting for your review', { n: pending }) : t('Nothing waiting right now'))),
+        pending ? pill(String(pending), 'warn') : (cfg.instagram && cfg.instagram.connected ? pill('@' + cfg.instagram.username, 'ok') : null)),
+      posts.length ? h('div.ugc-home-strip', posts.map(p => h('a.ugc-home-th', { href: '#/ugc', 'aria-label': t('Review post') },
+        p.kind === 'reel' ? (p.poster_url ? h('img', { src: p.poster_url, alt: '', loading: 'lazy' }) : null) : (p.media_url ? h('img', { src: p.media_url, alt: '', loading: 'lazy' }) : null),
+        p.kind === 'reel' ? h('span.play', '▶') : null))) : null,
+      h('div.row.s.wrap', h('a.btn' + (pending ? '' : '.ghost'), { href: '#/ugc' }, pending ? t('Review now') : t('Open customer posts')),
+        cfg.instagram && cfg.instagram.configured && !cfg.instagram.connected ? h('a.btn.ghost', { href: '#/ugc/settings' }, t('Connect Instagram')) : null,
+        cfg.reward_coins ? h('small.muted', '🪙 ' + t('Default reward {n} coins', { n: cfg.reward_coins })) : null));
+  }
   R[''] = async function () {
-    const [[pend, recent], ins, bk, redemptions] = await Promise.all([queueData(), api('b/' + code() + '/insights/?days=30'), S.biz.bookings_enabled ? api('b/' + code() + '/bookings/?status=open') : [], api('b/' + code() + '/redemptions/')]);
+    const [[pend, recent], ins, bk, redemptions, ugcCfg, ugcList] = await Promise.all([queueData(), api('b/' + code() + '/insights/?days=30'), S.biz.bookings_enabled ? api('b/' + code() + '/bookings/?status=open') : [], api('b/' + code() + '/redemptions/'), api('b/' + code() + '/ugc/settings/').catch(() => null), api('b/' + code() + '/ugc/?status=pending').catch(() => null)]);
     S.redemptionPending = redemptions.length;
     S.pending = pend.length + redemptions.length;
     const k = ins.kpis, reqs = bk.filter(b => b.status === 'requested'), todays = bk.filter(b => b.status === 'confirmed' && new Date(b.starts_at).toDateString() === new Date().toDateString());
@@ -340,11 +358,13 @@
           FX.markNotificationsReadForTopic('redemption');
         }
       }],
-        ['users', 'Customers', '#/customers'], ['gift', 'Rewards', '#/rewards'],
+        ['users', 'Customers', '#/customers'], ['gift', 'Rewards', '#/rewards'], ['image', 'Customer posts', '#/ugc'],
         ...(S.user && S.user.chai_enabled ? [['chai', 'Chai Invites', '#/chai']] : []),
         ['pie', 'Spin & Win', '#/spin'], ['mega', 'Offers', '#/campaigns'], ['chart', 'Insights', '#/insights'], ['qr', 'QR card', '#/qr'], ['share', 'Refer & Earn', '#/refer'], ['bell', 'Alerts', FX.inbox, S.unread || null]]),
       h('div.card.stack.approval-panel', h('div.approval-panel-heading', h('div', h('h3', t('Purchase approvals')), h('p.small.muted', t('Check each visit and approve or decline it.'))), pend.length ? pill(pend.length, 'warn') : null),
         pend.length ? h('div.approval-list', pend.map(e => queueRow(e, refresh))) : empty('All caught up', 'New purchases from customers show up here.')),
+      FX.guideNudge ? FX.guideNudge() : null,
+      ugcHomeCard(ugcCfg, ugcList, refresh),
       reqs.length || todays.length ? h('div.card', h('h3', t('Bookings')), bookingQueue(reqs.concat(todays), refresh)) : null,
       redeemBox(redemptions), setupCard(k),
       h('div.card.stack', h('div', h('h3', t('Support OFFLet')),
