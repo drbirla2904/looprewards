@@ -42,6 +42,7 @@
     users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c2 .6 3.2 2.3 3.5 5.2"/>',
     gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8h14v-8M12 8c-1-4-6-4-5-1 .5 1.500 3 1 5 1zm0 0c1-4 6-4 5-1-.5 1.500-3 1-5 1z"/>',
     cal: '<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M8 3v4M16 3v4M3.500 10h17"/>',
+    bolt: '<path d="M13 3 5 13.500h6L10 21l8-10.500h-6z"/>',
     mega: '<path d="M3 11v2a1 1 0 0 0 1 1h3l8 4V6L7 10H4a1 1 0 0 0-1 1zM18.500 9a4 4 0 0 1 0 6"/>',
     chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     shop: '<path d="M3 10v10h18V10M2.500 10 4.500 4h15l2 6M9 20v-6h6v6M2.500 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>',
@@ -110,17 +111,27 @@
   Object.assign(FX, { rupee, fmtDate, fmtDT, num, ago, until, fmtVal, shopVars, initial });
 
   /* ---------------- API ---------------- */
+  /* "topic: This field is required." becomes "Topic is needed: choose a topic." Plain words, and what to do. */
+  const nice = k => { const w = String(k).replace(/_/g, ' ').trim(); return w.charAt(0).toUpperCase() + w.slice(1); };
   function errText(j) {
     if (!j) return '';
-    if (typeof j === 'string') return j;
+    if (typeof j === 'string') return /<html|<!doctype/i.test(j) ? '' : j;
     if (Array.isArray(j)) return j.map(errText).join(' ');
     if (j.detail) return errText(j.detail);
-    return Object.entries(j).map(([k, v]) => (k === 'non_field_errors' ? '' : k + ': ') + errText(v)).join(' ');
+    return Object.entries(j).map(([k, v]) => {
+      const msg = errText(v);
+      if (k === 'non_field_errors') return msg;
+      if (/required|may not be (blank|null)|not a valid/i.test(msg) && msg.length < 60) return nice(k) + ': ' + (/required|blank|null/i.test(msg) ? t('please fill this in.') : t('please check this.'));
+      return nice(k) + ': ' + msg;
+    }).join(' ');
   }
   function apiResult(status, j) {
     if (status === 204) return null;
     if (status === 401 && S.token) { FX.signOut(); throw new Error(t('Please log in again.')); }
-    if (status < 200 || status >= 300) throw new Error(FX.tr(errText(j)) || t('Something went wrong. Please try again.'));
+    if (status < 200 || status >= 300) throw new Error(FX.tr(errText(j)) || (status >= 500 ? t('Our server had a problem, not you. Wait a minute and try again. If it keeps happening, tell support.')
+      : status === 403 ? t('You do not have permission to do this with this account.') : status === 404 ? t('We could not find that. It may have been removed.')
+        : status === 413 ? t('That file is too big. Choose a smaller one.') : status === 429 ? t('Too many tries. Wait a minute and try again.')
+          : t('Something went wrong. Check what you entered and try again.')));
     return j;
   }
   async function apiRaw(path, method, body, onUploadProgress) {
@@ -764,7 +775,7 @@
     customer: [['', 'Home', 'home'], ['offers', 'Local offers', 'mega'], ['scan', 'Scan', 'scan'], ['rewards', 'Rewards', 'gift'], ['account', 'Account', 'user']],
     staff: [['', 'Queue', 'check'], ['bookings', 'Bookings', 'cal'], ['counter', 'Counter code', 'scan'], ['account', 'Account', 'user']],
     vendor: [['', 'Dashboard', 'home'], ['kit', 'Marketing kit', 'mega'], ['statements', 'Earnings', 'card'], ['account', 'Account', 'user']],
-    owner: [['', 'Today', 'home'], ['customers', 'Customers', 'users'], ['rewards', 'Rewards', 'gift'], ['campaigns', 'Offers', 'mega'], ['posts', 'Quick Sell', 'image'], ['ugc', 'Customer posts', 'image'],
+    owner: [['', 'Today', 'home'], ['customers', 'Customers', 'users'], ['rewards', 'Rewards', 'gift'], ['campaigns', 'Offers', 'mega'], ['posts', 'Quick Sell', 'bolt'], ['ugc', 'Customer posts', 'image'],
       ['bookings', 'Bookings', 'cal'], ['insights', 'Insights', 'chart'], ['qr', 'QR card', 'qr'], ['shop', 'Chai settings', 'sliders'], ['account', 'Account', 'user'],
       ['spin', 'Spin & Win', 'pie'], ['chai', 'Chai Invites', 'chai'], ['refer', 'Refer & Earn', 'share'], ['billing', 'Billing', 'card']]
   };
@@ -809,6 +820,20 @@
       (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()).catch(() => {});
     } catch (e) { /* optional */ }
   }
+  /* "More" uses the same grouped rows as the Account page: icon tile, label, chevron */
+  function moreList(rest) {
+    const row = i => h('a.acct-row', { href: '#/' + i[0], 'aria-current': curPath() === i[0] ? 'page' : null, onclick: () => { const d = document.querySelector('dialog.more'); if (d) d.remove(); } },
+      h('span.acct-ico', ico(i[2])), h('span.grow', h('b', t(i[1]))), S.pending && i[0] === '' ? h('span.dot', S.pending) : null, h('span.acct-chev', '›'));
+    const groups = NAV_GROUPS[S.role];
+    if (!groups) return h('div.acct-list', rest.map(row));
+    const out = [];
+    groups.forEach(([label, keys], gi) => {
+      const list = keys.map(k => rest.find(i => i[0] === k)).filter(Boolean);
+      if (gi === groups.length - 1) list.push(...rest.filter(i => !groups.some(g => g[1].includes(i[0]))));
+      if (list.length) out.push(h('section.acct-group', h('h2', t(label)), h('div.acct-list', list.map(row))));
+    });
+    return h('div.acct-more', out);
+  }
   function drawNav() {
     drawBadge();
     const items = navItems();
@@ -824,7 +849,7 @@
     }
     const main = items.slice(0, items.length > 5 ? 4 : 5), rest = items.length > 5 ? items.slice(4) : [];
     tabs.replaceChildren(...main.map(i => navLink(i)));
-    if (rest.length) tabs.appendChild(h('button.nav', { onclick: () => { const m = modal(t('More'), h('div.stack.s', rest.map(i => navLink(i)))); m.el.classList.add('more'); } }, ico('more'), t('More')));
+    if (rest.length) tabs.appendChild(h('button.nav', { onclick: () => { const m = modal(t('More'), moreList(rest)); m.el.classList.add('more'); } }, ico('more'), t('More')));
     const bell = $('#bellDot'); if (bell) { bell.textContent = S.unread > 9 ? '9+' : S.unread; bell.hidden = !S.unread; }
     const notificationButton = $('#notificationToggle');
     if (notificationButton) {
@@ -890,9 +915,26 @@
   /* Notifications, styled like Instagram's Activity: round icon, text with a short time after it, a dot for unread,
      grouped New / Today / This week / Earlier. One draw() rebuilds the list so counts and groups never go stale. */
   FX.inbox = async function () {
+    if (document.querySelector('.ntf-page')) return;
     const list = h('div.ig-ntf', h('div.skel.block'));
     const all = h('button.ig-ntf-all', { type: 'button', hidden: true, 'aria-label': t('Mark all notifications as read') }, t('Mark all read'));
-    const m = modal(t('Notifications'), h('div.stack.notification-panel', h('div.ig-ntf-bar', all), list), { cls: 'notifications' });
+    let closed = false;
+    const close = noBack => {
+      if (closed) return; closed = true;
+      window.removeEventListener('popstate', onPop); document.removeEventListener('keydown', onKey);
+      page.remove(); document.documentElement.classList.remove('ntf-open');
+      if (noBack !== true && history.state && history.state.ntf) history.back();
+    };
+    const onPop = () => { if (!closed) { closed = true; window.removeEventListener('popstate', onPop); document.removeEventListener('keydown', onKey); page.remove(); document.documentElement.classList.remove('ntf-open'); } };
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    const page = h('div.ntf-page', { role: 'dialog', 'aria-modal': 'true', 'aria-label': t('Notifications') },
+      h('header.ntf-bar', h('button.ntf-back', { type: 'button', 'aria-label': t('Back'), onclick: () => close() }, ico('chev')), h('h1', t('Notifications')), all),
+      h('div.ntf-scroll', list));
+    document.body.appendChild(page);
+    document.documentElement.classList.add('ntf-open');
+    try { history.pushState({ ntf: 1 }, ''); } catch (e) { /* history may be blocked */ }
+    window.addEventListener('popstate', onPop); document.addEventListener('keydown', onKey);
+    const m = { el: page, close };
     const KINDS = [[/reward|redeem|coupon|redemption/i, '🎁', 'gift'], [/coin/i, '🪙', 'coin'], [/chai/i, '🍵', 'chai'],
       [/booking|appointment/i, '📅', 'cal'], [/offer|sale|discount|deal|stock|quick/i, '🏷️', 'offer'], [/like/i, '❤️', 'like'],
       [/purchase|stamp|approv|visit/i, '✅', 'check'], [/follow/i, '👋', 'follow']];
@@ -908,7 +950,7 @@
     const groupOf = n => {
       if (!n.read) return 'New';
       const age = (Date.now() - new Date(n.created_at).getTime()) / 86400000;
-      return age < 1 ? 'Today' : age < 7 ? 'This week' : 'Earlier';
+      return age < 1 ? 'Today' : age < 7 ? 'This week' : age < 30 ? 'This month' : 'Earlier';
     };
     let items = [];
     const setUnread = () => { S.unread = items.filter(n => !n.read).length; drawNav(); };
@@ -917,7 +959,7 @@
         n.read = true; draw(); setUnread();
         try { await api('notifications/read/', 'POST', { ids: [n.id] }); } catch (e) { n.read = false; draw(); setUnread(); toast(e.message, true); return; }
       }
-      if (n.link) { m.close(); FX.openLink(n.link); }
+      if (n.link) { close(true); FX.openLink(n.link); }
     };
     const rowFor = n => {
       const [, emoji, kind] = kindFor(n);
@@ -929,11 +971,13 @@
     };
     const draw = () => {
       all.hidden = !items.some(n => !n.read);
-      if (!items.length) { list.replaceChildren(empty('No notifications yet', 'New updates for your shop will appear here.')); return; }
-      list.replaceChildren(...['New', 'Today', 'This week', 'Earlier'].map(g => {
+      if (!items.length) { list.replaceChildren(empty('No notifications yet', 'New updates will appear here.')); return; }
+      /* null must never reach replaceChildren: it would be written as the text "null" */
+      const secs = ['New', 'Today', 'This week', 'This month', 'Earlier'].map(g => {
         const rows = items.filter(n => groupOf(n) === g);
         return rows.length ? h('section.ig-ntf-sec', h('h3', t(g)), ...rows.map(rowFor)) : null;
-      }));
+      }).filter(Boolean);
+      list.replaceChildren(...secs);
     };
     all.onclick = e => busy(e.target, async () => {
       await api('notifications/read/', 'POST', {});

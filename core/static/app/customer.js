@@ -502,7 +502,7 @@
         const visibleOffers = (shop.active_offers || []).slice(0, 5);
         const deal = dealOf(offer, offer && offer.items && offer.items[0]), left = daysLeft(offer);
         const offerHash = '/shop/' + shop.shop_code + '?tab=offers&item=' + encodeURIComponent(offer?.items?.[0]?.name || '');
-        const spinChip = shop.spin_available ? h('span.local-offer-badge.spin', '🎰 ' + t('Spin & Win')) : null;
+        const spinChip = null;  /* Spin & Win lives on the shop page, not on offer cards */
         const offerCopy = (offer || spinChip)
           ? h('div.local-offer-copy', h('div.row.s.wrap', offer ? h('span.local-offer-badge', offerLabel) : null, left != null && left >= 0 && left <= 7 ? h('span.local-offer-badge.urgent', '⏳ ' + endsText(left)) : null, spinChip), offer && offer.title ? h('h2', offer.title) : null,
             offer && offer.items[0] ? h('p', offer.items[0].name) : null,
@@ -511,7 +511,7 @@
               ? h('div.local-offer-list', ...visibleOffers.slice(1).map(item => h('span', item.title || (item.offer_type === 'percent_off' ? Number(item.value) + '% off' : t('Special offer')))))
               : null,
             offer && offer.ends_on ? h('small', t('Valid till {d}', { d: FX.fmtDate(offer.ends_on) })) : null,
-            h('div.row.s', offer ? h('button.btn.sm.offer-cta', { type: 'button', onclick: () => { location.hash = offerHash; } }, t('View offer')) : null,
+            h('div.row.s', offer ? h('button.btn.sm.offer-cta', { type: 'button', onclick: () => { location.hash = '#' + offerHash; } }, t('View offer')) : null,
               shop.lat != null && shop.lng != null ? h('button.btn.ghost.sm.offer-cta', { type: 'button', onclick: () => window.open('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(shop.lat + ',' + shop.lng), '_blank', 'noopener') }, '📍 ' + t('Directions')) : null))
           : null;
         const card = h('article.local-offer-card', { role: 'link', tabindex: '0', 'aria-label': t('View offers from {shop}', { shop: shop.name }), onclick: e => {
@@ -695,7 +695,7 @@
           };
           const hashItem = new URLSearchParams(location.hash.split('?')[1] || '').get('item');
           const selected = hashItem && hashItem === item.name;
-          if (selected) setTimeout(() => document.querySelector('.offer-customer-item.selected')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 250);
+          if (selected) setTimeout(() => { document.querySelector('.offer-customer-item.selected')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(openDetail, 450); }, 250);
           return h('article.offer-customer-item' + (selected ? '.selected' : ''), { role: 'button', tabindex: '0', onclick: e => {
             if (e.target.closest('button')) return;
             openDetail();
@@ -1484,7 +1484,13 @@
     await findShops();
     sendButton = h('button.btn.lg.block', { disabled: !selectedShop, onclick: e => busy(e.currentTarget, async () => {
       error.textContent = '';
-      if (!selectedShop) { error.textContent = t('Choose a partner shop first.'); return; }
+      /* check in order and send the person to the first thing that is missing */
+      const fix = (step, el, msg) => { error.textContent = msg; goStep(step); setTimeout(() => { try { el.focus(); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (x) { /* ignore */ } }, 80); };
+      if (!selectedShop) { fix(1, search, t('Step 1: choose a partner shop.')); return; }
+      if (!start.value || !end.value) { fix(2, start.value ? end : start, t('Step 2: pick when the meet-up starts and ends.')); return; }
+      if (new Date(start.value) < new Date()) { fix(2, start, t('Step 2: the start time has already passed. Pick a later time.')); return; }
+      if (new Date(end.value) <= new Date(start.value)) { fix(2, end, t('Step 2: the end time must be after the start time.')); return; }
+      if (!String(topic.value || '').trim()) { fix(2, topic, t('Step 2: choose what you want to talk about.')); return; }
       try {
         const created = await api('chai/requests/', 'POST', {
           shop_code: selectedShop.shop_code,

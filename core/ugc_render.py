@@ -18,16 +18,27 @@ from django.conf import settings
 
 log = logging.getLogger(__name__)
 MAX_SECONDS = 90
-SIZES = {"9:16": (1080, 1920), "1:1": (1080, 1080), "4:5": (1080, 1350)}
-FILTERS = {
-    "none": "",
-    "warm": "colorbalance=rs=.10:gs=.02:bs=-.10,eq=saturation=1.10",
-    "cool": "colorbalance=rs=-.08:bs=.12,eq=saturation=1.05",
-    "vivid": "eq=saturation=1.50:contrast=1.08",
-    "fade": "eq=saturation=.78:contrast=.90:brightness=.05",
-    "mono": "hue=s=0,eq=contrast=1.10",
-    "noir": "hue=s=0,eq=contrast=1.40:brightness=-.06",
+SIZES = {"9:16": (1080, 1920), "1:1": (1080, 1080), "4:5": (1080, 1350), "16:9": (1920, 1080)}
+# Looks are numbers, never text from the phone. b=brightness, c=contrast, s=saturation, w=warmth (-1 cool .. 1 warm),
+# v=vignette 0..1, f=fade (lifted blacks) 0..1. The phone shows the same numbers with CSS filters.
+NEUTRAL = {"b": 0.0, "c": 1.0, "s": 1.0, "w": 0.0, "v": 0.0, "f": 0.0}
+PRESETS = {
+    "none": {},
+    "clean": {"c": 1.06, "s": 1.12, "b": 0.01},
+    "sunny": {"w": 0.55, "s": 1.18, "b": 0.03, "c": 1.04},
+    "golden": {"w": 0.85, "c": 1.05, "s": 1.05, "f": 0.25, "v": 0.2},
+    "cool": {"w": -0.55, "s": 1.05, "c": 1.04},
+    "teal": {"w": -0.35, "c": 1.16, "s": 1.12, "v": 0.2},
+    "vivid": {"s": 1.55, "c": 1.1},
+    "matte": {"c": 0.92, "s": 0.88, "b": 0.03, "f": 0.5},
+    "film": {"c": 1.1, "s": 0.9, "w": 0.25, "f": 0.3, "v": 0.4},
+    "cine": {"c": 1.18, "s": 0.82, "w": -0.2, "v": 0.45},
+    "mono": {"s": 0.0, "c": 1.1},
+    "noir": {"s": 0.0, "c": 1.4, "b": -0.05, "v": 0.5},
+    # older names from v3.13 still work
+    "warm": {"w": 0.5, "s": 1.1}, "fade": {"s": 0.78, "c": 0.9, "b": 0.05, "f": 0.4},
 }
+LIMITS = {"b": (-0.3, 0.3), "c": (0.6, 1.6), "s": (0.0, 2.0), "w": (-1.0, 1.0), "v": (0.0, 1.0), "f": (0.0, 1.0)}
 WATERMARK = Path(__file__).resolve().parent / "static" / "app" / "ugc-watermark.png"
 TIMEOUT = 240
 
@@ -96,20 +107,46 @@ def clean_overlay(raw_path, size, out_path):
         im.save(out_path, "PNG")
 
 
-def render(src, kind, ratio="9:16", px=0.5, py=0.5, zoom=1.0, filt="none", overlay=None, workdir=None):
+def look_filter(filt, strength=1.0, adjust=None):
+    """ffmpeg filter text for a preset at a strength (0..1) plus the person's own brightness/contrast/... changes."""
+    k = _num(strength, 0, 1, 1)
+    p = {n: NEUTRAL[n] + (PRESETS.get(filt, {}).get(n, NEUTRAL[n]) - NEUTRAL[n]) * k for n in NEUTRAL}
+    adj = adjust or {}
+    p["b"] += _num(adj.get("b"), *LIMITS["b"], 0.0)
+    p["c"] *= _num(adj.get("c"), *LIMITS["c"], 1.0)
+    p["s"] *= _num(adj.get("s"), *LIMITS["s"], 1.0)
+    p["w"] += _num(adj.get("w"), *LIMITS["w"], 0.0)
+    p["v"] += _num(adj.get("v"), *LIMITS["v"], 0.0)
+    parts = []
+    if abs(p["b"]) > .001 or abs(p["c"] - 1) > .001 or abs(p["s"] - 1) > .001:
+        parts.append(f"eq=brightness={max(-.5, min(.5, p['b'])):.3f}:contrast={max(.5, min(2.0, p['c'])):.3f}:saturation={max(0, min(3.0, p['s'])):.3f}")
+    w = max(-1.0, min(1.0, p["w"]))
+    if abs(w) > .02:
+        parts.append(f"colorbalance=rs={.10 * w:.3f}:gs={.025 * w:.3f}:bs={-.12 * w:.3f}:rm={.14 * w:.3f}:gm={.03 * w:.3f}:bm={-.16 * w:.3f}")
+    f = max(0.0, min(1.0, p["f"]))
+    if f > .02:
+        parts.append(f"curves=all='0/{.10 * f:.3f} 1/{1 - .05 * f:.3f}'")
+    v = max(0.0, min(1.0, p["v"]))
+    if v > .02:
+        parts.append(f"vignette=angle={.25 + .75 * v:.3f}")
+    return ",".join(parts)
+
+
+def render(src, kind, ratio="9:16", px=0.5, py=0.5, zoom=1.0, filt="none", overlay=None, workdir=None, strength=1.0, adjust=None):
     """Returns (final_path, poster_path_or_None, duration_seconds). `src` is a server-side temp file."""
     if not ffmpeg_ready():
         raise RenderError("Photo and reel processing is not available on this server yet.")
     ratio = ratio if ratio in SIZES else "9:16"
-    filt = filt if filt in FILTERS else "none"
+    filt = filt if filt in PRESETS else "none"
     W, H = SIZES[ratio]
     px, py, zoom = _num(px, 0, 1, .5), _num(py, 0, 1, .5), _num(zoom, 1, 3, 1)
     A = W / H
     cw = f"trunc(min(iw\\,ih*{A:.6f})/{zoom:.4f}/2)*2"   # commas inside an expression must be escaped for ffmpeg
     chain = (f"crop=w={cw}:h=trunc({cw}/{A:.6f}/2)*2:x={px:.4f}*(iw-out_w):y={py:.4f}*(ih-out_h),"
              f"scale={W}:{H}:flags=lanczos,setsar=1")
-    if FILTERS[filt]:
-        chain += "," + FILTERS[filt]
+    look = look_filter(filt, strength, adjust)
+    if look:
+        chain += "," + look
     wm_w = int(W * .24)
     wm_y = 150 if ratio == "9:16" else 48
     inputs, graph = [], f"[0:v]{chain},format=yuv420p[b0]"
@@ -137,8 +174,8 @@ def render(src, kind, ratio="9:16", px=0.5, py=0.5, zoom=1.0, filt="none", overl
     out = work / "final.mp4"
     _run(base + ["-f", demuxer, "-i", str(src)] + inputs + [
         "-filter_complex", graph, "-map", "[out]", "-map", "0:a:0?", "-t", str(MAX_SECONDS),
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-r", "30", "-pix_fmt", "yuv420p", "-profile:v", "high",
-        "-movflags", "+faststart", "-c:a", "aac", "-b:a", "128k", "-ar", "44100", "-ac", "2", str(out)])
+        "-c:v", "libx264", "-preset", "faster", "-crf", "20", "-r", "30", "-pix_fmt", "yuv420p", "-profile:v", "high",
+        "-movflags", "+faststart", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", str(out)])
     duration = probe_duration(out)
     if duration < 1:
         raise RenderError("That reel is too short. Record at least 1 second.")

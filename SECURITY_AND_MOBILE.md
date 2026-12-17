@@ -157,6 +157,33 @@ Known trade-off: the CSP allows `'unsafe-inline'` scripts because the app uses i
 - Reward-code check card gets the same rounded card style.
 - Local offers feed reviewed: already a full-screen Reels-style feed, left as it is.
 
+## v3.23.3
+
+- **Log in / Register screen** redone for phones: smaller wordmark, bold tagline, no big gap, grey segmented Log in / Register switch, 52 px inputs with a purple focus ring, no yellow browser autofill, a taller full-width button, and Forgot password as a plain link.
+
+## v3.23.2
+
+- **More menu** now uses the same grouped rows as the Account page (icon tile, label, chevron), grouped as Overview / Customers / Grow / Shop. Current page is a filled purple tile. Quick Sell has its own bolt icon (it shared one with Customer posts).
+
+## v3.23.1
+
+- **Demo data:** `python manage.py seed_demo_full` creates an owner (9000000001), staff (9000000002), vendor (9000000003), five customers (9000000011-15), four shops with stamp rewards, coins, boosts, spin wheels, offers with pictures, shop posts, services, follows, wallets, pending approvals and notifications. Password for all: Demo@12345. `--reset` removes the old set. Covered by `tests_seed_demo.py`.
+- **One level of box:** empty states, shop-page offers and the owner Rewards program card no longer sit boxes inside boxes.
+
+## v3.23.0
+
+Reworked from the 8 screenshots in error1.zip.
+
+- **Post / reel studio (rewritten).** The shop is chosen first. HD camera (up to 1080p, full frame, no forced crop), microphone requested up front with a live sound meter, flash, 1x/2x/3x zoom and 0/3/10 s timer where the phone supports them. Reels record video and sound together at about 5 Mbps. Editor has 12 looks with a strength slider, brightness / contrast / saturation / warmth / vignette, text styles and crop (9:16, 4:5, 1:1, 16:9). The server renders the same look at 1080p with audio. Sending shows clear errors.
+- **nginx:** `/api/b/<code>/ugc/` now allows 160 MB uploads (the global 12 MB limit blocked every reel). Copy `deploy/nginx-offlet.conf` and reload nginx.
+- **Free item as a reward** for approved customer posts (migration 0048): default in Settings, changeable per post, shown to the customer.
+- **Notifications** are a full-screen page (New / Today / This week / This month / Earlier). Fixed the stray "nullnull" text.
+- **Chai Invite:** fixed a server error when creating an invite (the transaction was on the wrong function). The form now checks shop, time and topic in order and jumps to the first missing step. API errors are plain words with what to do.
+- **Tabs:** bars with 5 or more tabs scroll sideways instead of squeezing.
+- **Local offers:** Spin badge removed; "View offer" opens that offer.
+- **Owner Shop offers** redesigned: stat tiles, offer cards with a cover photo, a 3-step builder with type tiles, quick discount and date chips, photo / clip tiles with previews and a live price preview.
+- **Owner Rewards:** fewer nested boxes; grouped rows with hairlines and flat stats.
+
 ## v3.22.0 — Chai Invite: clear coin cost, 3-step flow
 
 - Creating an invite is now Shop, Details, Review. The coin fee is visible on every shop in the list (or "Free" for a first invite), again under the chosen shop, and in full at Review: cost, your coins at that shop, balance after sending, and the hold/refund rule.

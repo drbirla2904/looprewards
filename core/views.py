@@ -263,6 +263,7 @@ def discover_shops(request):
             "chai_enabled": shop_chai_enabled,
             "ugc_enabled": bool(biz.ugc_enabled),
             "ugc_reward_coins": biz.ugc_reward_coins,
+            "ugc_reward_item": biz.ugc_reward_item,
             "chai_meetups_30d": meetup_counts.get(biz.id, 0),
             "chai_bonus_coins": shop_chai_bonus,
             "chai_invite_cost_coins": shop_chai.invite_cost_coins if shop_chai else 10,
@@ -393,6 +394,7 @@ def public_business(request, code):
     data["chai_bonus_coins"] = 0
     data["ugc_enabled"] = bool(biz.ugc_enabled and biz.is_live)
     data["ugc_reward_coins"] = biz.ugc_reward_coins
+    data["ugc_reward_item"] = biz.ugc_reward_item
     if data["ugc_enabled"]:
         from . import ugc as _ugc, ugc_render as _ur
         data["ugc_reels"] = _ur.ffmpeg_ready()

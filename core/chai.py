@@ -370,12 +370,12 @@ def phone_verify(request):
     return Response({"phone_verified": True})
 
 
-@transaction.atomic
 def _first_invite_free(user):
     """The first meet-up an inviter completes costs nothing; after that each invite costs the shop's coin fee."""
     return not ChaiMatch.objects.filter(status="completed", request__requester=user).exists()
 
 
+@transaction.atomic
 def _create_request(user, data):
     user = User.objects.select_for_update().get(pk=user.pk)
     _enabled(user)

@@ -107,6 +107,7 @@ class Business(models.Model):
     # --- v3.13: customers' camera posts/reels (owner approves, optional coin reward, optional Instagram) ---
     ugc_enabled = models.BooleanField(default=False)
     ugc_reward_coins = models.PositiveIntegerField(default=20)
+    ugc_reward_item = models.CharField(max_length=60, blank=True, default="")   # optional free item, e.g. "Free chai"
 
     def __str__(self):
         return self.name
@@ -177,7 +178,7 @@ class Reward(models.Model):
     TYPES = [("free_item", "free_item"), ("percent_off", "percent_off"), ("flat_off", "flat_off"),
              ("gift", "gift"), ("cashback", "cashback"), ("special_offer", "special_offer"), ("custom", "custom")]
     TRIGGERS = [("task", "task"), ("welcome", "welcome"), ("referral", "referral"), ("retired", "retired"),
-                ("winback", "winback"), ("spin", "spin"), ("social", "social")]
+                ("winback", "winback"), ("spin", "spin"), ("social", "social"), ("ugc", "ugc")]
     task = models.ForeignKey(Task, null=True, blank=True, on_delete=models.CASCADE, related_name="rewards")
     title = models.CharField(max_length=120)
     type = models.CharField(max_length=15, choices=TYPES)
@@ -943,6 +944,7 @@ class CustomerPost(models.Model):
     consent = models.BooleanField(default=False)   # the customer agreed the shop may post it publicly
     owner_note = models.CharField(max_length=200, blank=True)
     reward_coins = models.PositiveIntegerField(default=0)
+    reward_item = models.CharField(max_length=60, blank=True, default="")
     rewarded = models.BooleanField(default=False)
     ig_state = models.CharField(max_length=10, choices=IG_STATES, blank=True, default="")
     ig_media_id = models.CharField(max_length=40, blank=True)

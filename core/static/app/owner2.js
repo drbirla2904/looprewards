@@ -24,6 +24,9 @@
     const offerTitle = inp({ maxlength: 80, ph: 'e.g. Weekend special' });
     const endsOn = inp({ type: 'date', min: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10) });
     const discountField = h('div');
+    const TYPES = [['percent_off', '％', 'Percentage off', 'Like 20% off'], ['fixed_price', '₹', 'Fixed price', 'A special price'], ['bogo', '2×', 'Buy 1 get 1', 'One free with one']];
+    const typeTiles = h('div.ofr-types', { role: 'radiogroup', 'aria-label': t('Offer type') });
+    const drawTypeTiles = () => typeTiles.replaceChildren(...TYPES.map(([k, ic, l, sub]) => h('button.ofr-type', { type: 'button', role: 'radio', 'aria-checked': String(type.value === k), onclick: () => { type.value = k; type.dispatchEvent(new Event('change')); drawTypeTiles(); } }, h('span.ofr-type-ic', ic), h('b', t(l)), h('small', t(sub)))));
     const products = h('div.stack.s');
     const offerList = h('div.stack.s');
     const interestList = h('div.stack.s');
@@ -42,62 +45,88 @@
       gallery: Array.from({ length: 4 }, () => h('input', { type: 'file', accept: 'image/jpeg,image/png,image/webp' })),
       video: h('input', { type: 'file', accept: 'video/mp4,video/webm,video/quicktime' }),
     });
+    /* one square tile per picture or clip: tap to choose, shows a preview, x clears it */
+    const mediaTile = (input, label, kind) => {
+      const tile = h('div.ofr-tile'), prev = h('div.ofr-tile-prev');
+      let url = '';
+      const paint = () => {
+        if (url) { URL.revokeObjectURL(url); url = ''; }
+        const f = input.files && input.files[0];
+        tile.classList.toggle('has', !!f);
+        if (!f) { prev.replaceChildren(h('span.ofr-plus', kind === 'video' ? '🎬' : '+'), h('small', label)); return; }
+        url = URL.createObjectURL(f);
+        prev.replaceChildren(kind === 'video' ? h('video', { src: url, muted: true, playsinline: true, preload: 'metadata' }) : h('img', { src: url, alt: '' }),
+          h('button.ofr-x', { type: 'button', 'aria-label': t('Remove'), onclick: e => { e.stopPropagation(); input.value = ''; paint(); } }, '✕'));
+      };
+      input.hidden = true;
+      input.addEventListener('change', () => {
+        const f = input.files[0];
+        if (f && f.size > (kind === 'video' ? 60 : 12) * 1048576) { toast(t(kind === 'video' ? 'That clip is over 60 MB. Choose a shorter one.' : 'That photo is over 12 MB. Choose a smaller one.'), true); input.value = ''; }
+        paint();
+      });
+      tile.append(h('button.ofr-pick', { type: 'button', 'aria-label': label, onclick: () => input.click() }, prev), input);
+      paint();
+      return tile;
+    };
     const drawProducts = () => {
-      products.replaceChildren(...rows.map((row, index) => h('div.offer-product.stack.s',
-        field('Item name', row.name),
-        h('div.g2', field('Price (₹)', row.price), type.value === 'fixed_price' ? field('Offer price (₹)', row.offerPrice) : null),
-        field('Description', row.description),
-        field('Cover image', row.image),
-        field('Gallery (up to 4 images)', h('div.offer-gallery-inputs', ...row.gallery.map((input, mediaIndex) => h('label.offer-gallery-input', h('span', t('Image {n}', { n: mediaIndex + 1 })), input)))),
-        field('Product video (optional, MP4/WebM/MOV)', row.video),
-        rows.length > 1 ? FX.iconButton('trash', 'Remove item', { onclick: () => { rows.splice(index, 1); drawProducts(); } }) : null)));
+      products.replaceChildren(...rows.map((row, index) => {
+        const nowP = h('div.ofr-calc');
+        const calc = () => {
+          const pr = Number(row.price.value), v = Number(discount.value);
+          const now = type.value === 'percent_off' ? pr * (1 - v / 100) : type.value === 'fixed_price' ? Number(row.offerPrice.value) : null;
+          nowP.replaceChildren(...(pr > 0 ? (type.value === 'bogo' ? [h('b', FX.rupee(pr)), h('span.save-chip', t('Buy 1 get 1'))]
+            : now > 0 && now < pr ? [h('b', FX.rupee(Math.round(now))), h('s', FX.rupee(pr)), h('span.save-chip', t('Save {a}', { a: FX.rupee(Math.round(pr - now)) }))] : [h('small.muted', t('Customers will see the price here.'))]) : [h('small.muted', t('Add the price to see the offer.'))]));
+        };
+        [row.price, row.offerPrice, discount].forEach(el => el.addEventListener('input', calc)); calc();
+        return h('div.ofr-item', h('div.ofr-item-head', h('b', t('Item {n}', { n: index + 1 })), rows.length > 1 ? FX.iconButton('trash', 'Remove item', { onclick: () => { rows.splice(index, 1); drawProducts(); } }) : null),
+          h('div.ofr-media', h('div.ofr-cover', mediaTile(row.image, t('Cover photo'), 'image')),
+            h('div.ofr-more', h('small.muted', t('More photos and a clip (optional)')),
+              h('div.ofr-grid', ...row.gallery.map((input, i) => mediaTile(input, t('Photo {n}', { n: i + 2 }), 'image')), mediaTile(row.video, t('Clip'), 'video')))),
+          field('Item name', row.name),
+          h('div.g2', field('Price (₹)', row.price), type.value === 'fixed_price' ? field('Offer price (₹)', row.offerPrice) : null),
+          nowP, field('Details (optional)', row.description));
+      }));
     };
     const drawType = () => {
-      discountField.replaceChildren(type.value === 'percent_off' ? field('Discount (%)', discount) : null);
+      discountField.replaceChildren(type.value === 'percent_off' ? h('div.stack.s', h('span.small.bold', t('Discount')),
+        h('div.ofr-chips', ...[10, 20, 30, 50].map(n => h('button', { type: 'button', 'aria-pressed': String(Number(discount.value) === n), onclick: () => { discount.value = n; discount.dispatchEvent(new Event('input')); drawType(); } }, n + '%')), h('label.ofr-custom', discount, h('span', '%')))) : null);
       drawProducts();
     };
     type.addEventListener('change', drawType);
     rows.push(newItem());
-    drawType();
+    drawType(); drawTypeTiles();
     const loadOffers = async () => {
       const offers = await api('b/' + code() + '/offers/');
       removeAll.hidden = !offers.some(offer => offer.active);
       liveCount = offers.filter(offer => offer.active && !offer.expired).length; drawTabs();
-      offerList.replaceChildren(...(offers.length ? offers.map(offer => h('div.card.stack.s',
-        h('div.row.between.wrap', h('div.stack.s', h('b', (offer.title ? offer.title + ' · ' : '') + (offer.offer_type === 'percent_off' ? Number(offer.value) + '% off' : offer.offer_type === 'fixed_price' ? t('Fixed price') : t('Buy 1 get 1'))),
-          offer.ends_on ? h('small' + (offer.expired ? '.err' : '.muted'), offer.expired ? t('Ended on {d}', { d: offer.ends_on }) : t('Valid till {d}', { d: offer.ends_on })) : h('small.muted', t('No end date'))),
-          h('div.row.wrap', h('button.btn.ghost.sm', { onclick: e => busy(e.target, async () => { await api('b/' + code() + '/offers/' + offer.id + '/', 'PATCH', { active: !offer.active }); await loadOffers(); }) }, t(offer.active ? 'Turn off' : 'Turn on')),
-            FX.iconButton('trash', 'Delete offer', { onclick: async e => { if (await confirmBox(t('Delete this offer permanently? Customers will no longer see it.'), t('Delete offer'), true)) { await busy(e.target, async () => { await api('b/' + code() + '/offers/' + offer.id + '/', 'DELETE'); await loadOffers(); }); } } }),
-            offer.active && !offer.expired ? null : h('small.muted', t('Hidden from customers')))),
-        offer.expired || offer.ends_on ? h('div.row.wrap', h('small.muted', t('Extend until')), ...[7, 30].map(n => h('button.btn.ghost.sm', { onclick: e => busy(e.target, async () => {
-          const d = new Date(Date.now() + n * 864e5); const iso = new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-          await api('b/' + code() + '/offers/' + offer.id + '/', 'PATCH', { ends_on: iso, active: true }); await loadOffers();
-        }) }, t('{n} days', { n }))), h('button.btn.ghost.sm', { onclick: e => busy(e.target, async () => { await api('b/' + code() + '/offers/' + offer.id + '/', 'PATCH', { ends_on: null, active: true }); await loadOffers(); }) }, t('No end date'))) : null,
-        offer.items.map(item => {
-          const price = Number(item.price);
-          const current = offer.offer_type === 'fixed_price' ? Number(item.offer_price) :
-            offer.offer_type === 'percent_off' ? price * (1 - Number(offer.value) / 100) : null;
-          const image = item.image
-            ? h('img.offer-thumb', { src: item.image, alt: item.name, loading: 'lazy', decoding: 'async' })
-            : h('div.offer-thumb-placeholder', { 'aria-hidden': 'true' }, '✦');
-          const savings = offer.offer_type === 'bogo' ? 0 : Math.max(0, price - current);
-          const removeItem = FX.iconButton('trash', 'Remove item', {
-            onclick: async e => {
-              if (!await confirmBox(t('Remove this item? Any requests for it will also be removed.'), t('Remove item'), true)) return;
-              await busy(e.target, async () => {
-                await api('b/' + code() + '/offer-items/' + item.id + '/', 'DELETE');
-                await Promise.all([loadOffers(), loadOfferInterests()]);
-              });
-            }
-          });
-          return h('div.offer-admin-item', image,
-            h('div.offer-admin-copy', h('b.offer-item-name', item.name),
-              h('div.offer-price', offer.offer_type === 'bogo'
-                ? [h('b', FX.rupee(price)), h('span.offer-saving', t('Buy 1 get 1'))]
-                : [h('b', FX.rupee(current)), h('del', FX.rupee(price)),
-                  savings > 0 ? h('span.offer-saving', t('Save {a}', { a: FX.rupee(savings) })) : null]),
-              removeItem));
-        }))) : [empty('No offers yet', 'Add an offer to show it to everyone on your shop page.')]));
+      offerList.replaceChildren(...(offers.length ? offers.map(offer => {
+        const label = offer.offer_type === 'percent_off' ? Number(offer.value) + '% off' : offer.offer_type === 'fixed_price' ? t('Fixed price') : t('Buy 1 get 1');
+        const first = offer.items[0], cover = first && (first.image || ((first.media || []).find(m => m.kind === 'image') || {}).url);
+        const live = offer.active && !offer.expired;
+        const extend = n => { const d = new Date(Date.now() + n * 864e5); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+        return h('article.ofr-card' + (live ? '' : '.off'),
+          h('div.ofr-card-top', cover ? h('img', { src: cover, alt: '', loading: 'lazy' }) : h('div.ofr-card-ph', '🏷️'),
+            h('span.ofr-badge', label), h('span.ofr-state' + (live ? '.on' : ''), live ? t('Live') : offer.expired ? t('Ended') : t('Off'))),
+          h('div.ofr-card-body',
+            h('h3', offer.title || label),
+            h('small.muted', offer.ends_on ? (offer.expired ? t('Ended on {d}', { d: FX.fmtDate(offer.ends_on) }) : t('Valid till {d}', { d: FX.fmtDate(offer.ends_on) })) : t('No end date')),
+            h('div.ofr-items', offer.items.map(item => {
+              const price = Number(item.price);
+              const cur = offer.offer_type === 'fixed_price' ? Number(item.offer_price) : offer.offer_type === 'percent_off' ? price * (1 - Number(offer.value) / 100) : null;
+              const img = item.image || ((item.media || []).find(m => m.kind === 'image') || {}).url;
+              return h('div.ofr-line', img ? h('img', { src: img, alt: '', loading: 'lazy' }) : h('span.ofr-line-ph', '✦'), h('span.grow', item.name),
+                h('span.ofr-line-price', cur != null ? [h('b', FX.rupee(Math.round(cur))), h('s', FX.rupee(price))] : h('b', FX.rupee(price))),
+                FX.iconButton('trash', 'Remove item', { onclick: async e => {
+                  if (!await confirmBox(t('Remove this item? Any requests for it will also be removed.'), t('Remove item'), true)) return;
+                  await busy(e.target, async () => { await api('b/' + code() + '/offer-items/' + item.id + '/', 'DELETE'); await Promise.all([loadOffers(), loadOfferInterests()]); });
+                } }));
+            })),
+            h('div.ofr-actions',
+              h('button.btn.ghost.sm', { type: 'button', onclick: e => busy(e.target, async () => { await api('b/' + code() + '/offers/' + offer.id + '/', 'PATCH', { active: !offer.active }); await loadOffers(); }) }, t(offer.active ? 'Turn off' : 'Turn on')),
+              h('button.btn.ghost.sm', { type: 'button', onclick: e => busy(e.target, async () => { await api('b/' + code() + '/offers/' + offer.id + '/', 'PATCH', { ends_on: extend(7), active: true }); await loadOffers(); }) }, t('+7 days')),
+              h('button.btn.ghost.sm', { type: 'button', onclick: e => busy(e.target, async () => { await api('b/' + code() + '/offers/' + offer.id + '/', 'PATCH', { ends_on: extend(30), active: true }); await loadOffers(); }) }, t('+30 days')),
+              FX.iconButton('trash', 'Delete offer', { onclick: async e => { if (await confirmBox(t('Delete this offer permanently? Customers will no longer see it.'), t('Delete offer'), true)) { await busy(e.target, async () => { await api('b/' + code() + '/offers/' + offer.id + '/', 'DELETE'); await loadOffers(); }); } } }))));
+      }) : [empty('No offers yet', 'Add an offer to show it to everyone on your shop page.')]));
     };
     const loadOfferInterests = async () => {
       const interests = (await api('b/' + code() + '/offer-interests/')).filter(interest => interest.status !== 'closed');
@@ -121,7 +150,7 @@
             h('button.btn.ghost.sm', { onclick: e => setStatus(e, 'closed') }, t('Close request'))) : null);
       }) : [empty('No requests yet', 'When a customer asks to buy an offer item, it shows up here.')]));
     };
-    const save = h('button.btn.lg.gold.block', { onclick: e => busy(e.target, async () => {
+    const save = h('button.btn.lg.block', { onclick: e => busy(e.target, async () => {
       const items = rows.map(row => ({ name: row.name.value.trim(), description: row.description.value.trim(), price: row.price.value, offer_price: type.value === 'fixed_price' ? row.offerPrice.value : 0 }));
       if (items.some(item => !item.name || !item.price || (type.value === 'fixed_price' && !item.offer_price))) throw new Error(t('Enter a name and price for each item.'));
       const form = new FormData();
@@ -137,7 +166,7 @@
       });
       await api('b/' + code() + '/offers/', 'POST', form);
       rows.splice(0, rows.length, newItem());
-      offerTitle.value = ''; endsOn.value = '';
+      offerTitle.value = ''; endsOn.value = ''; drawDates();
       drawType();
       await loadOffers();
       toast(t('Offer added. It is now visible to everyone.'));
@@ -145,26 +174,32 @@
     }) }, t('Add offer'));
     /* three tabs instead of one long page: live offers, a new offer, customer requests */
     let tab = 'live', liveCount = 0, askCount = 0;
-    const heroTxt = h('div.rw-hero-txt'), seg = h('div.rw-chips', { role: 'tablist' });
+    const dayIso = n => { const d = new Date(Date.now() + n * 864e5); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
+    const dateChips = h('div.ofr-chips');
+    const drawDates = () => dateChips.replaceChildren(...[[7, '7 days'], [30, '30 days'], [0, 'No end date']].map(([n, l]) => h('button', { type: 'button', 'aria-pressed': String(n === 0 ? !endsOn.value : endsOn.value === dayIso(n)), onclick: () => { endsOn.value = n ? dayIso(n) : ''; drawDates(); } }, t(l))), endsOn);
+    endsOn.addEventListener('change', drawDates); drawDates();
+    const heroTxt = h('div.ofr-stats'), seg = h('div.seg', { role: 'tablist' });
     const panes = {
-      live: h('div.card.stack', currentHeader, offerList),
-      add: h('div.card.stack', h('h3', t('Add offer items')), field('Offer type', type), discountField,
-        h('div.g2', field('Offer name (optional)', offerTitle), field('Valid till (optional)', endsOn, 'Leave empty to keep it running until you turn it off.')),
-        h('div.row.between', h('b', t('Items')), h('button.btn.ghost.sm', { onclick: () => { if (rows.length >= 20) return toast(t('Add up to 20 items per offer.')); rows.push(newItem()); drawProducts(); } }, '+ ' + t('Add item'))),
-        products, save),
+      live: h('div.stack.s', currentHeader, offerList),
+      add: h('div.stack.l',
+        h('section.ofr-step', h('h3', t('1. What kind of offer?')), typeTiles, discountField),
+        h('section.ofr-step', h('h3', t('2. Name and dates')), field('Offer name (optional)', offerTitle),
+          h('div.stack.s', h('span.small.bold', t('Valid till')), dateChips)),
+        h('section.ofr-step', h('div.row.between', h('h3', t('3. Items')), h('button.btn.ghost.sm', { type: 'button', onclick: () => { if (rows.length >= 20) return toast(t('Add up to 20 items per offer.')); rows.push(newItem()); drawProducts(); } }, '+ ' + t('Add item'))), products),
+        save),
       asks: interestPanel
     };
     const show = k => { tab = k; Object.entries(panes).forEach(([n, el]) => { el.hidden = n !== k; }); drawTabs(); window.scrollTo({ top: 0 }); };
     function drawTabs() {
-      heroTxt.replaceChildren(h('b', liveCount === 1 ? t('1 live offer') : t('{n} live offers', { n: liveCount })), h('small', askCount ? (askCount === 1 ? t('1 new request') : t('{n} new requests', { n: askCount })) : t('No new requests')));
+      heroTxt.replaceChildren(h('div.ofr-stat', h('b', String(liveCount)), h('small', t('Live offers'))), h('div.ofr-stat' + (askCount ? '.hot' : ''), h('b', String(askCount)), h('small', t('New requests'))));
       seg.replaceChildren(...[['live', t('Live')], ['add', t('New offer')], ['asks', askCount ? t('Requests') + ' (' + askCount + ')' : t('Requests')]].map(([k, label]) =>
         h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === k), onclick: () => show(k) }, label)));
     }
     await Promise.all([loadOffers(), loadOfferInterests()]);
     show(liveCount || askCount ? (askCount && !liveCount ? 'asks' : 'live') : 'add');
     return h('div.stack.l', { style: 'max-width:680px' },
-      h('div', h('h1', t('Shop offers')), h('p.muted', t('These offers are visible to everyone on your shop page, separate from rewards.'))),
-      h('div.rw-hero', h('span.rw-hero-ico', FX.ico('mega')), heroTxt),
+      h('div', h('h1', t('Shop offers')), h('p.muted', t('Everyone can see these on your shop page.'))),
+      heroTxt,
       seg, panes.live, panes.add, panes.asks);
   };
 

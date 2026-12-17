@@ -20,7 +20,7 @@ from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
 
 from . import engage, instagram, ugc_render
-from .models import AuditLog, Business, CustomerPost, CustomerProfile, InstagramConnection
+from .models import AuditLog, Business, CustomerPost, CustomerProfile, InstagramConnection, Reward
 from .notify import push
 from .posts import _owner_biz
 from .security import check_image_upload
@@ -55,11 +55,16 @@ def _stale_fix(qs):
         status="failed", error="Processing took too long. Please record it again.")
 
 
+def _item(value):
+    """A short free-item name the owner types, e.g. "Free chai". Plain text only."""
+    return " ".join(str(value or "").split())[:60]
+
+
 def _mine(post):
     return {"id": post.id, "shop": post.business.name, "shop_code": post.business.shop_code, "kind": post.kind,
             "status": post.status, "error": post.error, "caption": post.caption, "media_url": _url(post.media),
             "poster_url": _url(post.poster), "duration": round(post.duration, 1), "owner_note": post.owner_note,
-            "reward_coins": post.reward_coins if post.rewarded else 0, "posted": post.ig_state == "published",
+            "reward_coins": post.reward_coins if post.rewarded else 0, "reward_item": post.reward_item, "posted": post.ig_state == "published",
             "permalink": post.ig_permalink, "created_at": post.created_at.isoformat()}
 
 
@@ -68,7 +73,7 @@ def _for_owner(post):
     return {"id": post.id, "kind": post.kind, "status": post.status, "caption": post.caption,
             "media_url": _url(post.media), "poster_url": _url(post.poster), "duration": round(post.duration, 1),
             "author": (post.author.first_name or "Customer")[:30], "author_mobile": ("•••• " + mobile[-4:]) if mobile else "",
-            "owner_note": post.owner_note, "reward_coins": post.reward_coins, "rewarded": post.rewarded,
+            "owner_note": post.owner_note, "reward_coins": post.reward_coins, "reward_item": post.reward_item, "rewarded": post.rewarded,
             "ig_state": post.ig_state, "ig_error": post.ig_error, "permalink": post.ig_permalink,
             "created_at": post.created_at.isoformat()}
 
@@ -162,7 +167,9 @@ def submit(request, code):
         shutil.rmtree(workdir, ignore_errors=True)
         raise
     opts = {"ratio": str(request.data.get("crop_ratio") or "9:16"), "px": request.data.get("crop_x", .5),
-            "py": request.data.get("crop_y", .5), "zoom": request.data.get("zoom", 1), "filt": str(request.data.get("filter") or "none")}
+            "py": request.data.get("crop_y", .5), "zoom": request.data.get("zoom", 1), "filt": str(request.data.get("filter") or "none"),
+            "strength": request.data.get("strength", 1),
+            "adjust": {k: request.data.get("adj_" + k) for k in ("b", "c", "s", "w", "v")}}
     post = CustomerPost.objects.create(business=biz, author=request.user, kind=kind, caption=caption, consent=True,
                                        status="processing")
     args = (post.id, raw, workdir, kind, opts, ov_path)
@@ -235,10 +242,13 @@ def owner_settings(request, code):
                 raise ValidationError({"reward_coins": f"Enter a number from 0 to {MAX_REWARD}."})
             biz.ugc_reward_coins = coins
             fields.append("ugc_reward_coins")
+        if "reward_item" in request.data:
+            biz.ugc_reward_item = _item(request.data["reward_item"])
+            fields.append("ugc_reward_item")
         if fields:
             biz.save(update_fields=fields)
     week = biz.ugc_posts.filter(created_at__gte=timezone.now() - timedelta(days=7)).exclude(status__in=("withdrawn", "failed")).count()
-    return Response({"enabled": biz.ugc_enabled, "reward_coins": biz.ugc_reward_coins, "instagram": _ig_status(biz), "week": week,
+    return Response({"enabled": biz.ugc_enabled, "reward_coins": biz.ugc_reward_coins, "reward_item": biz.ugc_reward_item, "instagram": _ig_status(biz), "week": week,
                      "reels_available": ugc_render.ffmpeg_ready()})
 
 
@@ -255,6 +265,7 @@ def decide(request, code, pk):
         raise ValidationError({"coins": "Enter a whole number."})
     if not 0 <= coins <= MAX_REWARD:
         raise ValidationError({"coins": f"Enter a number from 0 to {MAX_REWARD}."})
+    item = _item(request.data.get("item", biz.ugc_reward_item))
     want_ig = str(request.data.get("publish", "")).lower() in ("1", "true", "yes", "on")
     new_caption = request.data.get("caption")
     if new_caption is not None:
@@ -278,16 +289,24 @@ def decide(request, code, pk):
         post.status = "approved"
         if new_caption is not None:
             post.caption = new_caption
-        if coins and not post.rewarded:
+        if (coins or item) and not post.rewarded:
             profile = CustomerProfile.objects.filter(user=post.author, business=biz).first()
             if profile:
-                engage.award_coins(profile, coins, f"Your {post.kind} was approved")
-                post.reward_coins, post.rewarded = coins, True
+                if coins:
+                    engage.award_coins(profile, coins, f"Your {post.kind} was approved")
+                    post.reward_coins = coins
+                if item:
+                    reward, _ = Reward.objects.get_or_create(business=biz, trigger="ugc", type="free_item", title=item,
+                                                             defaults={"item_name": item, "expiry_days": 30, "terms": "Given for a customer post."})
+                    engage._grant(profile, reward)
+                    post.reward_item = item
+                post.rewarded = True
         if want_ig:
             post.ig_state, post.ig_error = "publishing", ""
         post.save()
         AuditLog.objects.create(business=biz, actor=request.user, action="ugc_approve", ref=str(post.id))
-    gift = f" You earned {post.reward_coins} coins." if post.rewarded else ""
+    gifts = ([f"{post.reward_coins} coins"] if post.reward_coins else []) + ([f"a free item: {post.reward_item}"] if post.reward_item else [])
+    gift = f" You earned {' and '.join(gifts)}." if gifts else ""
     push(post.author, f"{biz.name} approved your {post.kind}!{gift}", link="/app/#/myposts")
     if want_ig:
         transaction.on_commit(lambda: instagram.publish_async(post.id))
