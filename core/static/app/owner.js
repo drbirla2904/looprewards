@@ -348,7 +348,7 @@
     const k = ins.kpis, reqs = bk.filter(b => b.status === 'requested'), todays = bk.filter(b => b.status === 'confirmed' && new Date(b.starts_at).toDateString() === new Date().toDateString());
     return h('div.stack.l', subBanner(),
       ownerBar(k),
-      h('div.stack', h('h1', t('Give customers a reason to come back.')), h('div.row', h('a.btn.ghost', { href: '#/counter' }, t('Counter code')))),
+      h('h1', t('Give customers a reason to come back.')),
       FX.tiles([['ticket', 'Redeem', () => {
         const r = document.getElementById('redeem');
         if (r) {
@@ -360,7 +360,7 @@
       }],
         ['users', 'Customers', '#/customers'], ['gift', 'Rewards', '#/rewards'], ['image', 'Customer posts', '#/ugc'],
         ...(S.user && S.user.chai_enabled ? [['chai', 'Chai Invites', '#/chai']] : []),
-        ['pie', 'Spin & Win', '#/spin'], ['mega', 'Offers', '#/campaigns'], ['chart', 'Insights', '#/insights'], ['qr', 'QR card', '#/qr'], ['share', 'Refer & Earn', '#/refer'], ['bell', 'Alerts', FX.inbox, S.unread || null]]),
+        ['pie', 'Spin & Win', '#/spin'], ['mega', 'Offers', '#/campaigns'], ['chart', 'Insights', '#/insights'], ['qr', 'QR card', '#/qr'], ['share', 'Refer & Earn', '#/refer'], ['hash', 'Counter code', '#/counter']]),
       h('div.card.stack.approval-panel', h('div.approval-panel-heading', h('div', h('h3', t('Purchase approvals')), h('p.small.muted', t('Check each visit and approve or decline it.'))), pend.length ? pill(pend.length, 'warn') : null),
         pend.length ? h('div.approval-list', pend.map(e => queueRow(e, refresh))) : empty('All caught up', 'New purchases from customers show up here.')),
       FX.guideNudge ? FX.guideNudge() : null,

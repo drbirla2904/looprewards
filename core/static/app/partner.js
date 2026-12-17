@@ -77,17 +77,17 @@
     const earning = d.business_referral_earning;
     const shops = d.businesses.slice().sort((a, b) => (ORDER[a.health] - ORDER[b.health]));
     const needs = shops.filter(b => b.health !== 'live' || b.state === 'expired' || b.state === 'grace').length;
-    return h('div.stack.l', h('div.hd', h('div', h('h1', t('Partner dashboard')), h('p.muted', t('Earn on every subscription payment from the shops you bring'))), h('button.btn', { onclick: () => assistModal(() => FX.render(true)) }, '+ ' + t('Onboard a shop'))),
+    return h('div.stack.l.partner-home', h('div.hd', h('div', h('h1', t('Partner dashboard')), h('p.muted', t('Earn on every subscription payment from the shops you bring'))), h('button.btn', { onclick: () => assistModal(() => FX.render(true)) }, '+ ' + t('Onboard a shop'))),
       earning && !earning.enabled ? h('div.banner.blue', t(earning.program_enabled ? 'Your referral commissions are paused. Subscribe to an active yearly plan to earn from businesses you refer.' : 'Business referral commissions are currently disabled by the platform administrator.')) : null,
+      h('div.g4', kpi('Owners referred', d.referred_owner_count), kpi('Shops live', d.referred_shop_count), kpi('Ready to pay', paise(c.payable)), kpi('Paid so far', paise(c.paid), t('On hold: {a}', { a: paise(c.hold) }))),
+      h('div.card.stack', h('h3', t('Your referral link')), h('code', { style: 'word-break:break-all' }, url), h('div.row.wrap', h('button.btn', { onclick: () => FX.share(text, url) }, t('Share on WhatsApp')), h('button.btn.ghost', { onclick: () => FX.copy(url) }, t('Copy link')), h('a.btn.ghost', { href: '#/kit' }, t('Marketing kit')))),
       tierCard(d),
+      h('div.card', h('div.hd', h('h3', t('Your shops')), needs ? pill(t('{n} need attention', { n: needs }), 'warn') : null), shops.length ? shops.map(shopRow) : empty('No shops yet', 'Share your link or onboard a shop yourself.')),
+      d.recent_commissions.length ? h('div.card', h('h3', t('Recent commissions')), d.recent_commissions.map(x => h('div.li', h('div.grow', h('b', paise(x.amount)), h('div.small.muted', FX.fmtDate(x.date) + ' · ' + x.plan)), pill(t(x.status), x.status === 'paid' ? 'ok' : x.status === 'payable' ? 'info' : 'warn')))) : null,
       h('div.card.stack', h('div.hd', h('div', h('h3', t('Payout details')), h('small.muted', t('Used for partner commission payouts'))),
         h('button.btn.ghost.sm', { onclick: () => payoutModal(d) }, t('Edit'))),
         h('div.g2', h('div', h('small.muted', t('PAN')), h('div', d.pan)), h('div', h('small.muted', t('UPI ID')), h('div', d.upi_id)))),
-      h('div.card.stack', h('h3', t('Your referral link')), h('code', { style: 'word-break:break-all' }, url), h('div.row.wrap', h('button.btn', { onclick: () => FX.share(text, url) }, t('Share on WhatsApp')), h('button.btn.ghost', { onclick: () => FX.copy(url) }, t('Copy link')), h('a.btn.ghost', { href: '#/kit' }, t('Marketing kit')))),
-      h('div.g4', kpi('Owners referred', d.referred_owner_count), kpi('Shops live', d.referred_shop_count), kpi('Ready to pay', paise(c.payable)), kpi('Paid so far', paise(c.paid), t('On hold: {a}', { a: paise(c.hold) }))),
       h('p.small.muted', t('Commissions are held for {n} days, then paid monthly once they reach {m}.', { n: d.commission_hold_days, m: paise(d.minimum_payout_paise) }) + ' ' + t('Details are in Earnings.')),
-      h('div.card', h('div.hd', h('h3', t('Your shops')), needs ? pill(t('{n} need attention', { n: needs }), 'warn') : null), shops.length ? shops.map(shopRow) : empty('No shops yet', 'Share your link or onboard a shop yourself.')),
-      d.recent_commissions.length ? h('div.card', h('h3', t('Recent commissions')), d.recent_commissions.map(x => h('div.li', h('div.grow', h('b', paise(x.amount)), h('div.small.muted', FX.fmtDate(x.date) + ' · ' + x.plan)), pill(t(x.status), x.status === 'paid' ? 'ok' : x.status === 'payable' ? 'info' : 'warn')))) : null,
       d.payouts.length ? h('div.card', h('h3', t('Payouts')), d.payouts.map(p => h('div.li', h('div.grow', h('b', paise(p.amount)), h('div.small.muted', FX.fmtDate(p.date) + (p.reference ? ' · ' + p.reference : ''))), pill(t(p.status), p.status === 'paid' ? 'ok' : 'warn')))) : null);
   };
 

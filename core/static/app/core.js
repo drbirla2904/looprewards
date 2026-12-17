@@ -75,9 +75,12 @@
     doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
     mark: '<path d="M6 3h12v18l-6-4.500L6 21z"/>',
     hash: '<path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16"/>',
-    sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>'
+    sliders: '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/>',
+    flip: '<path d="M4 11a8 8 0 0 1 14-4.500L20 9M20 4v5h-5M20 13a8 8 0 0 1-14 4.500L4 15M4 20v-5h5"/>',
+    wand: '<path d="m4 20 11-11M14 4l1 2.500L17.500 7.500 15 8.500 14 11l-1-2.500L10.500 7.500 13 6.500zM19 13l.6 1.400L21 15l-1.400.6L19 17l-.6-1.400L17 15l1.400-.6z"/>',
+    crop: '<path d="M7 3v14h14M3 7h14v14"/>'
   };
-  const ico = n => { const s = h('span'); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[n] || '') + '</svg>'; return s.firstChild; };
+  const ico = n => { const s = h('span'); s.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" data-i="' + n + '">' + (ICONS[n] || '') + '</svg>'; return s.firstChild; };
   FX.ico = ico;
   const donationUrl = window.OFFLET_DONATION_URL || '';
   const donationIcon = window.OFFLET_DONATION_ICON || '/static/app/donate-icon.png';
@@ -431,26 +434,30 @@
     }
     return '/b/' + encodeURIComponent(code) + '/' + (params.size ? '?' + params.toString() : '');
   }
-  function scanShopQR() {
+  function scanShopQR(opts) {
+    opts = opts && opts.parse ? opts : {};
+    const resolveRaw = raw => opts.parse ? opts.parse(raw) : shopQRTarget(raw);
+    const done = target => { if (opts.onCode) { opts.onCode(target); } else location.href = target; };
     const video = h('video.scan-video', { autoplay: true, playsinline: true, muted: true, 'aria-label': t('Camera view') });
-    const camera = h('div.scan-camera', video);
+    const camera = h('div.scan-camera', video, h('div.scan-frame', h('i'), h('i'), h('i'), h('i')));
     const status = h('p.scan-status', { role: 'status' }, t('Starting camera…'));
     const code = h('input', { type: 'text', inputmode: 'text', maxlength: 6, autocomplete: 'off', autocapitalize: 'characters', placeholder: t('6-character shop code'), 'aria-label': t('6-character shop code') });
     const codeError = h('p.scan-error', { role: 'alert', hidden: true });
     const openCode = () => {
-      const target = shopQRTarget(code.value);
+      const target = resolveRaw(code.value);
       if (!target) {
         codeError.textContent = t('Enter a valid 6-character shop code.');
         codeError.hidden = false;
         return;
       }
       stopCamera();
-      location.href = target;
+      m.close();
+      done(target);
     };
     const manual = h('form.scan-manual', { onsubmit: e => { e.preventDefault(); openCode(); } },
       h('label', t('Or enter shop code'), code), codeError,
       h('button.btn.block', { type: 'submit' }, t('Open shop')));
-    const m = modal(t('Scan shop QR'), h('div.stack', camera, status, manual), { cls: 'scan-modal' });
+    const m = modal(t(opts.title || 'Scan shop QR'), h('div.stack', camera, status, opts.parse ? null : manual), { cls: 'scan-modal' });
     let stream = null, frame = 0, checking = false, stopped = false;
     let wakeLock = null;
     try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { wakeLock = l; if (stopped) l.release().catch(() => {}); }).catch(() => {}); } catch (e) { /* optional */ }
@@ -470,7 +477,7 @@
     }
     if (!Detector) {
       camera.hidden = true;
-      status.textContent = t('QR scanning is not supported in this browser. Enter the shop code instead.');
+      status.textContent = t('This browser cannot scan inside the app. Open your phone camera, point it at the QR code and tap the link. Or enter the shop code.');
       return;
     }
     let detector;
@@ -486,22 +493,22 @@
         stream = cameraStream;
         video.srcObject = stream;
         await video.play();
-        status.textContent = t('Point your camera at a shop QR code.');
+        status.textContent = t(opts.parse ? 'Point your camera at the counter QR code.' : 'Point your camera at a shop QR code.');
         const scanFrame = async () => {
           if (stopped || checking || !m.el.open) return;
           checking = true;
           try {
             const results = await detector.detect(video);
             for (const result of results) {
-              const target = shopQRTarget(result.rawValue);
+              const target = resolveRaw(result.rawValue);
               if (!target) {
-                status.textContent = t('That QR code is not a shop QR code. Keep scanning or enter the shop code.');
+                status.textContent = t(opts.parse ? 'That is not the counter QR code. Keep scanning.' : 'That QR code is not a shop QR code. Keep scanning or enter the shop code.');
                 continue;
               }
               FX.haptic(18);
               stopCamera();
               m.close();
-              location.href = target;
+              done(target);
               return;
             }
           } catch (e) {
@@ -745,11 +752,11 @@
   };
   setInterval(() => FX.refreshDesign().catch(e => console.error('Global interface design sync failed:', e)), 60000);
   const applyTextSize = id => {
-    const size = TEXT_SIZES.find(x => x.id === id) || TEXT_SIZES[2];
+    const size = TEXT_SIZES.find(x => x.id === id) || TEXT_SIZES[1];
     document.documentElement.style.setProperty('--font-scale', size.scale);
     return size;
   };
-  let textSize = applyTextSize(localStorage.fx_font_size || 'medium');
+  let textSize = applyTextSize(localStorage.fx_font_size || 'small');
   FX.cycleTextSize = () => {
     const current = TEXT_SIZES.indexOf(textSize);
     const next = TEXT_SIZES[(current + 1) % TEXT_SIZES.length];
@@ -849,7 +856,7 @@
     }
     const main = items.slice(0, items.length > 5 ? 4 : 5), rest = items.length > 5 ? items.slice(4) : [];
     tabs.replaceChildren(...main.map(i => navLink(i)));
-    if (rest.length) tabs.appendChild(h('button.nav', { onclick: () => { const m = modal(t('More'), moreList(rest)); m.el.classList.add('more'); } }, ico('more'), t('More')));
+    if (rest.length) tabs.appendChild(h('a.nav', { href: '#/account', 'aria-current': rest.some(i => i[0] === curPath()) ? 'page' : null }, ico('more'), t('More')));
     const bell = $('#bellDot'); if (bell) { bell.textContent = S.unread > 9 ? '9+' : S.unread; bell.hidden = !S.unread; }
     const notificationButton = $('#notificationToggle');
     if (notificationButton) {
@@ -1363,8 +1370,8 @@
     if (wallet && wallet.shops) {
       stats.push(stat(wallet.shops.length, 'Shops'), stat(wallet.total_rewards || 0, 'Rewards'), stat(wallet.total_visits || 0, 'Visits'));
     } else if (S.role === 'owner') {
-      stats.push(stat((S.shops || []).length, (S.shops || []).length === 1 ? 'Shop' : 'Shops'));
-      if (S.biz && Number(S.biz.rating_count) > 0) stats.push(stat(Number(S.biz.rating_average).toFixed(1), 'Rating'));
+      const nShops = Array.isArray(S.shops) ? S.shops.length : 0; if (nShops) stats.push(stat(nShops, nShops === 1 ? 'Shop' : 'Shops'));
+      if (S.biz) { try { const pb = await api('b/' + S.biz.shop_code + '/'); if (Number(pb.rating_count) > 0) stats.push(stat(Number(pb.rating_average).toFixed(1) + ' ★', 'Rating')); } catch (e) { /* optional */ } }
     }
     const header = h('section.acct-head',
       h('div.acct-avatar', avatar(me.name, img), h('button.acct-cam', { type: 'button', 'aria-label': t('Change photo'), onclick: () => photo.click() }, '📷')),
@@ -1381,17 +1388,20 @@
     };
     const has = key => Boolean(FX.routes[S.role] && FX.routes[S.role][key]);
     const group = (title, ...rows) => { const r = rows.filter(Boolean); return r.length ? h('section.acct-group', h('h2', t(title)), h('div.acct-list', r)) : null; };
-    const activity = [];
+    const activity = [], ownerGroups = [];
     if (S.role === 'customer') {
       if (me.chai_enabled) activity.push(rowOf('chai', 'Chai Invite', me.chai_suspended ? t('Paused') : me.dob && me.phone_verified ? '' : t('Finish profile'), () => { view = 'chai'; draw(); }));
       if (has('myposts')) activity.push(rowOf('image', 'My posts', '', null, { href: '#/myposts' }));
       if (has('saved')) activity.push(rowOf('mark', 'Saved offers', '', null, { href: '#/saved' }));
       if (has('rewards')) activity.push(rowOf('gift', 'My rewards', '', null, { href: '#/rewards' }));
     } else if (S.role === 'owner') {
-      if (has('ugc')) activity.push(rowOf('image', 'Customer posts', '', null, { href: '#/ugc' }));
-      if (has('qr')) activity.push(rowOf('qr', 'Shop QR', '', null, { href: '#/qr' }));
-      if (has('billing')) activity.push(rowOf('card', 'Plan & billing', '', null, { href: '#/billing' }));
-      if (me.chai_enabled && has('chai')) activity.push(rowOf('chai', 'Chai Invites', '', null, { href: '#/chai' }));
+      /* the owner's "More" tab lands here: every shop section, grouped */
+      const items = navItems().filter(i => i[0] !== 'account');
+      (NAV_GROUPS.owner || []).forEach(([label, keys], gi, all) => {
+        const list = keys.map(k => items.find(i => i[0] === k)).filter(Boolean);
+        if (gi === all.length - 1) list.push(...items.filter(i => !all.some(g => g[1].includes(i[0]))));
+        ownerGroups.push([label, list.map(i => rowOf(i[2], i[1], S.pending && i[0] === '' ? t('{n} waiting', { n: S.pending }) : '', null, { href: '#/' + i[0] }))]);
+      });
     } else if (S.role === 'staff') {
       if (has('counter')) activity.push(rowOf('hash', 'Counter code', '', null, { href: '#/counter' }));
     }
@@ -1399,6 +1409,7 @@
     const langRow = rowOf('globe', 'Language', '', () => { FX.setLang(FX.lang === 'hi' ? 'en' : 'hi'); FX.start(true); },
       { right: h('span.acct-pill', FX.lang === 'hi' ? 'हिन्दी' : 'English') });
     const hub = h('div.stack.l.acct-hub', header,
+      ...ownerGroups.map(([label, rows]) => group(label, ...rows)),
       group('Activity', ...activity),
       group('Settings', h('div.acct-notif', notif), langRow,
         rowOf('lock', 'Security', '', () => { view = 'security'; draw(); }),

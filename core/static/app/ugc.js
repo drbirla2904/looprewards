@@ -4,7 +4,7 @@
 (function (FX) {
   'use strict';
   const { h, api, S, pill, empty, toast, busy, confirmBox } = FX;
-  const t = FX.t;
+  const t = FX.t, ico = FX.ico;
   const MAX_REEL = 90;
   const RATIOS = [['9:16', 9 / 16, 'Story'], ['4:5', 4 / 5, 'Portrait'], ['1:1', 1, 'Square'], ['16:9', 16 / 9, 'Wide']];
   /* looks: the same numbers the server uses (core/ugc_render.py PRESETS). b brightness, c contrast, s saturation, w warmth, v vignette, f fade */
@@ -90,7 +90,7 @@
     async function openCamera() {
       stopStream();
       const video = { facingMode: { ideal: st.facing }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 60 } };
-      const audio = st.mode === 'reel' ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true } : false;
+      const audio = mimeFor() ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true } : false;
       const gum = c => navigator.mediaDevices.getUserMedia(c);
       st.noMic = false;
       try {
@@ -120,45 +120,45 @@
       video.className = 'ugc-live' + (st.facing === 'user' ? ' mirror' : '');
       const track = st.stream.getVideoTracks()[0], caps = (track && track.getCapabilities) ? track.getCapabilities() : {};
       const hasMic = st.stream.getAudioTracks().length > 0;
-      const hasRec = !!mimeFor() && (!biz || biz.ugc_reels !== false);
+      const canRec = !!mimeFor();
       /* a landscape picture (laptop webcam) is shown whole, not cropped to fill a tall screen */
+      const qual = h('span.ugc-q', '');
       const fit = () => { if (video.videoWidth) video.classList.toggle('contain', video.videoWidth / video.videoHeight > .75); qual.textContent = Math.min(video.videoWidth, video.videoHeight) + 'p'; };
       video.addEventListener('loadedmetadata', fit);
-      const qual = h('span.ugc-q', '');
-      const ringSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      ringSvg.setAttribute('viewBox', '0 0 80 80'); ringSvg.classList.add('ugc-ring');
-      const trackC = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      [['cx', 40], ['cy', 40], ['r', 36], ['fill', 'none'], ['stroke', 'rgba(255,255,255,.55)'], ['stroke-width', 5]].forEach(([k, v]) => trackC.setAttribute(k, v));
-      const arc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      [['cx', 40], ['cy', 40], ['r', 36], ['fill', 'none'], ['stroke', '#ff4d6d'], ['stroke-width', 5], ['stroke-linecap', 'round'], ['stroke-dasharray', 226.2], ['stroke-dashoffset', 226.2], ['transform', 'rotate(-90 40 40)']]
-        .forEach(([k, v]) => arc.setAttribute(k, v));
-      ringSvg.append(trackC, arc);
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const circle = (stroke, w, extra) => { const c = document.createElementNS(svgNS, 'circle'); Object.entries(Object.assign({ cx: 48, cy: 48, r: 43, fill: 'none', stroke, 'stroke-width': w }, extra || {})).forEach(([k, v]) => c.setAttribute(k, v)); return c; };
+      const ringSvg = document.createElementNS(svgNS, 'svg'); ringSvg.setAttribute('viewBox', '0 0 96 96'); ringSvg.classList.add('ugc-ring');
+      const arc = circle('#ff3b5c', 5, { 'stroke-linecap': 'round', 'stroke-dasharray': 270, 'stroke-dashoffset': 270, transform: 'rotate(-90 48 48)' });
+      ringSvg.append(circle('#fff', 4), arc);
       const clock = h('div.ugc-clock', { hidden: true }, '0:00');
       const countEl = h('div.ugc-count', { hidden: true });
+      const focus = h('div.ugc-focus', { hidden: true });
+      const zoomPill = h('div.ugc-zoompill', { hidden: true });
       const shutter = h('button.ugc-shutter', { type: 'button', 'aria-label': t('Take photo') }, ringSvg, h('span.core'));
-      const flip = h('button.ugc-flip', { type: 'button', 'aria-label': t('Switch camera'), onclick: () => { st.facing = st.facing === 'user' ? 'environment' : 'user'; openCamera(); } }, '⟲');
-      /* extras that only show when the phone supports them */
+      const flip = h('button.ugc-flip.big', { type: 'button', 'aria-label': t('Switch camera'), onclick: () => { st.facing = st.facing === 'user' ? 'environment' : 'user'; openCamera(); } }, ico('flip'));
+      /* tools on the right, like Instagram's camera */
       let torchOn = false;
-      const torch = caps.torch ? h('button.ugc-flip', { type: 'button', 'aria-label': t('Flash'), 'aria-pressed': 'false', onclick: async e => {
+      const torch = caps.torch ? h('button.ugc-rail-btn', { type: 'button', 'aria-label': t('Flash'), 'aria-pressed': 'false', onclick: async e => {
         torchOn = !torchOn; try { await track.applyConstraints({ advanced: [{ torch: torchOn }] }); } catch (x) { torchOn = false; }
-        e.currentTarget.setAttribute('aria-pressed', String(torchOn)); e.currentTarget.textContent = torchOn ? '⚡' : '⚡︎';
-      } }, '⚡︎') : null;
-      const timerBtn = h('button.ugc-flip.ugc-tm', { type: 'button', 'aria-label': t('Timer'), onclick: e => { st.timer = st.timer === 0 ? 3 : st.timer === 3 ? 10 : 0; e.currentTarget.textContent = st.timer ? st.timer + 's' : '⏱'; } }, st.timer ? st.timer + 's' : '⏱');
+        e.currentTarget.setAttribute('aria-pressed', String(torchOn));
+      } }, ico('bolt'), h('small', t('Flash'))) : null;
+      const timerBtn = h('button.ugc-rail-btn', { type: 'button', 'aria-label': t('Timer'), onclick: e => { st.timer = st.timer === 0 ? 3 : st.timer === 3 ? 10 : 0; e.currentTarget.querySelector('b').textContent = st.timer ? st.timer + 's' : '⏱'; e.currentTarget.setAttribute('aria-pressed', String(!!st.timer)); } },
+        h('b', st.timer ? st.timer + 's' : '⏱'), h('small', t('Timer')));
       const zoomBar = (caps.zoom && caps.zoom.max > 1.2) ? h('div.ugc-zoom', [1, 2, 3].filter(z => z <= caps.zoom.max + .01).map(z => h('button', { type: 'button', 'aria-pressed': String(z === 1), onclick: async e => {
-        try { await track.applyConstraints({ advanced: [{ zoom: clamp(z, caps.zoom.min || 1, caps.zoom.max) }] }); zoomBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); } catch (x) { /* not supported */ }
+        try { await track.applyConstraints({ advanced: [{ zoom: clamp(z, caps.zoom.min || 1, caps.zoom.max) }] }); zoomBar.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false')); e.currentTarget.setAttribute('aria-pressed', 'true'); st.zoomNow = z; } catch (x) { /* not supported */ }
       } }, z + '×'))) : null;
       const modes = h('div.ugc-modes');
-      const hint = h('p.ugc-hint');
       const paintModes = () => {
-        modes.replaceChildren(...[['photo', 'Photo'], ['reel', 'Reel']].filter(([k]) => k === 'photo' || hasRec).map(([k, l]) =>
-          h('button', { type: 'button', 'aria-pressed': String(st.mode === k), onclick: () => { if (st.recording || st.mode === k) return; st.mode = k; openCamera(); } }, t(l))));
-        shutter.className = 'ugc-shutter' + (st.mode === 'reel' ? ' reel' : '');
+        modes.replaceChildren(...[['photo', 'POST'], ['reel', 'REEL']].filter(([k]) => k === 'photo' || canRec).map(([k, l]) =>
+          h('button', { type: 'button', 'aria-pressed': String(st.mode === k), onclick: () => { if (st.recording) return; st.mode = k; paintModes(); } }, t(l))));
+        shutter.classList.toggle('reel', st.mode === 'reel');
         shutter.setAttribute('aria-label', t(st.mode === 'reel' ? 'Start recording' : 'Take photo'));
-        hint.textContent = st.mode === 'reel' ? t('Tap to record up to {n} seconds', { n: MAX_REEL }) : t('Tap to take a photo');
+        hint.textContent = canRec ? (st.mode === 'reel' ? t('Tap to record, or hold. Up to {n} seconds', { n: MAX_REEL }) : t('Tap for a photo. Hold to record a reel')) : t('Tap to take a photo');
       };
-      /* microphone level, so the person can see that sound is being recorded */
-      const mic = h('div.ugc-mic', { hidden: st.mode !== 'reel' }, h('span', hasMic ? '🎙' : '🔇'), h('div.bar', h('i')), h('small', hasMic ? t('Sound on') : t('No sound')));
-      if (st.mode === 'reel' && !hasMic) toast(t('Microphone is off. Allow it in your browser settings to record sound.'), true);
+      const hint = h('p.ugc-hint');
+      /* microphone level, shown only while recording so the person can see sound is being captured */
+      const mic = h('div.ugc-mic', { hidden: true }, h('span', hasMic ? '🎙' : '🔇'), h('div.bar', h('i')), h('small', hasMic ? t('Sound on') : t('No sound')));
+      if (canRec && !hasMic) toast(t('Microphone is off. Allow it in your browser settings to record sound.'), true);
       if (hasMic) {
         try {
           const AC = window.AudioContext || window.webkitAudioContext; st.ac = new AC();
@@ -179,25 +179,51 @@
         st.media = { blob, kind, w, h: hgt, secs };
         if (st.url) URL.revokeObjectURL(st.url);
         st.url = URL.createObjectURL(blob);
-        Object.assign(st, freshState(), { px: .5, py: .5, zoom: 1, texts: [], sel: -1, tab: 'looks', snap });
+        Object.assign(st, freshState(), { px: .5, py: .5, zoom: 1, texts: [], sel: -1, panel: '', snap });
         /* start with the shape that crops the least */
         const A = w / hgt; st.ratio = RATIOS.slice().sort((a, b) => Math.abs(Math.log(A / a[1])) - Math.abs(Math.log(A / b[1])))[0][0];
         drawEditor();
       };
+      /* a photo or video already on the phone (the gallery tile) */
+      const fromFile = f => {
+        const u = URL.createObjectURL(f), bad = msg => { URL.revokeObjectURL(u); toast(msg, true); };
+        if (/^video\//.test(f.type)) {
+          if (f.size > 150 * 1048576) return bad(t('That video is over 150 MB. Choose a shorter one.'));
+          const v = document.createElement('video'); v.preload = 'metadata'; v.muted = true; v.playsInline = true;
+          v.onloadedmetadata = () => {
+            if (v.duration > MAX_REEL + .5) return bad(t('Reels can be up to {n} seconds. Choose a shorter video.', { n: MAX_REEL }));
+            const w = v.videoWidth, hh = v.videoHeight, secs = v.duration;
+            v.onseeked = () => { let snap = ''; try { const c = document.createElement('canvas'), k = 240 / Math.max(w, hh); c.width = Math.round(w * k); c.height = Math.round(hh * k); c.getContext('2d').drawImage(v, 0, 0, c.width, c.height); snap = c.toDataURL('image/jpeg', .8); } catch (x) { /* optional */ } URL.revokeObjectURL(u); finish(f, 'reel', w, hh, secs, snap); };
+            v.currentTime = Math.min(.5, secs / 2);
+          };
+          v.onerror = () => bad(t('That video could not be opened.'));
+          v.src = u; return;
+        }
+        if (f.size > 12 * 1048576) return bad(t('That photo is over 12 MB. Choose a smaller one.'));
+        const im = new Image();
+        im.onload = () => { const c = document.createElement('canvas'), k = 240 / Math.max(im.naturalWidth, im.naturalHeight); c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const snap = c.toDataURL('image/jpeg', .8); URL.revokeObjectURL(u); finish(f, 'photo', im.naturalWidth, im.naturalHeight, 0, snap); };
+        im.onerror = () => bad(t('Choose a JPG or PNG photo.'));
+        im.src = u;
+      };
+      const pick = h('input', { type: 'file', accept: 'image/*,video/*', hidden: true, onchange: e => { const f = e.target.files[0]; e.target.value = ''; if (f) fromFile(f); } });
+      const gallery = h('button.ugc-gallery', { type: 'button', 'aria-label': t('Choose from your phone'), onclick: () => pick.click() }, ico('image'));
       const takePhoto = () => {
         const vw = video.videoWidth, vh = video.videoHeight;
         if (!vw) return;
         const k = Math.min(1, 2560 / Math.max(vw, vh));
         const c = document.createElement('canvas'); c.width = Math.round(vw * k); c.height = Math.round(vh * k);
-        c.getContext('2d').drawImage(video, 0, 0, c.width, c.height);
+        const g = c.getContext('2d');
+        if (st.facing === 'user') { g.translate(c.width, 0); g.scale(-1, 1); }   /* the front camera is saved the way it was shown */
+        g.drawImage(video, 0, 0, c.width, c.height);
         const snap = snapNow();
+        shutter.classList.add('flash'); setTimeout(() => shutter.classList.remove('flash'), 150);
         c.toBlob(blob => { if (blob) finish(blob, 'photo', c.width, c.height, 0, snap); }, 'image/jpeg', .95);
       };
       const startReel = () => {
         const mime = mimeFor(), chunks = [], vw = video.videoWidth, vh = video.videoHeight;
         let snap = '';
         try { st.rec = new MediaRecorder(st.stream, Object.assign(mime ? { mimeType: mime } : {}, { videoBitsPerSecond: 5000000, audioBitsPerSecond: 128000 })); }
-        catch (e) { toast(t('This browser cannot record video.'), true); return; }
+        catch (e) { toast(t('This browser cannot record video.'), true); return false; }
         st.rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
         st.rec.onstop = () => {
           clearInterval(st.clock); st.recording = false;
@@ -207,35 +233,76 @@
         };
         st.recording = true; st.t0 = Date.now(); st.rec.start(1000);
         setTimeout(() => { snap = snapNow(); }, 800);
-        shutter.classList.add('on'); clock.hidden = false; flip.hidden = true; modes.hidden = true; if (torch) torch.hidden = true; timerBtn.hidden = true;
-        hint.textContent = t('Tap to stop');
+        cam.classList.add('rec'); shutter.classList.add('on'); clock.hidden = false; mic.hidden = false; hint.textContent = t('Release or tap to stop');
         st.clock = setInterval(() => {
           const s = (Date.now() - st.t0) / 1000;
-          arc.setAttribute('stroke-dashoffset', String(226.2 * (1 - Math.min(1, s / MAX_REEL))));
+          arc.setAttribute('stroke-dashoffset', String(270 * (1 - Math.min(1, s / MAX_REEL))));
           clock.textContent = Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
           if (s >= MAX_REEL && st.rec.state === 'recording') st.rec.stop();
         }, 200);
+        return true;
       };
-      const run = () => st.mode === 'photo' ? takePhoto() : startReel();
-      shutter.addEventListener('click', () => {
-        if (st.recording) { st.rec.stop(); return; }
-        if (st.counting) { clearTimeout(st.count); st.counting = false; countEl.hidden = true; return; }
-        if (!st.timer) { run(); return; }
+      /* shutter: tap = photo (POST) or start/stop (REEL); hold = record while pressed, like Instagram */
+      const withTimer = fn => {
+        if (!st.timer) { fn(); return; }
         let n = st.timer; st.counting = true; countEl.hidden = false; countEl.textContent = n;
-        const tick = () => { n -= 1; if (n <= 0) { st.counting = false; countEl.hidden = true; run(); } else { countEl.textContent = n; st.count = setTimeout(tick, 1000); } };
+        const tick = () => { n -= 1; if (n <= 0) { st.counting = false; countEl.hidden = true; fn(); } else { countEl.textContent = n; st.count = setTimeout(tick, 1000); } };
         st.count = setTimeout(tick, 1000);
+      };
+      let holdT = 0, pressedWhileRec = false, heldStart = false;
+      shutter.addEventListener('pointerdown', e => {
+        if (st.counting) { clearTimeout(st.count); st.counting = false; countEl.hidden = true; return; }
+        pressedWhileRec = !!st.recording; heldStart = false;
+        try { shutter.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ }
+        if (canRec && !st.recording && !st.timer) holdT = setTimeout(() => { if (startReel()) heldStart = true; }, 380);
       });
+      const release = () => {
+        clearTimeout(holdT);
+        if (st.recording) { if (heldStart || pressedWhileRec) st.rec.stop(); return; }
+        if (st.counting || heldStart) return;
+        withTimer(() => { if (st.mode === 'reel' && canRec) startReel(); else takePhoto(); });
+      };
+      shutter.addEventListener('pointerup', release);
+      shutter.addEventListener('pointercancel', () => { clearTimeout(holdT); if (st.recording && heldStart) st.rec.stop(); });
+      shutter.addEventListener('contextmenu', e => e.preventDefault());
+      /* gestures on the picture: tap to focus, double tap to flip, pinch to zoom */
+      const cam = h('div.ugc-cam', video);
+      const ptrs = new Map(); let pinch0 = 0, zoom0 = 1, lastTap = 0, zTimer = 0;
+      const setZoom = async z => {
+        if (!caps.zoom) return; z = clamp(z, caps.zoom.min || 1, caps.zoom.max);
+        try { await track.applyConstraints({ advanced: [{ zoom: z }] }); st.zoomNow = z; zoomPill.hidden = false; zoomPill.textContent = z.toFixed(1) + '×'; clearTimeout(zTimer); zTimer = setTimeout(() => { zoomPill.hidden = true; }, 900); } catch (x) { /* not supported */ }
+      };
+      const dist = () => { const [a, b] = [...ptrs.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+      video.addEventListener('pointerdown', e => { ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: Date.now() }); if (ptrs.size === 2) { pinch0 = dist(); zoom0 = st.zoomNow || 1; } });
+      video.addEventListener('pointermove', e => { if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, Object.assign(ptrs.get(e.pointerId), { x: e.clientX, y: e.clientY })); if (ptrs.size === 2 && pinch0) setZoom(zoom0 * dist() / pinch0); });
+      video.addEventListener('pointerup', e => {
+        const p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId);
+        if (!p || ptrs.size || pinch0) { pinch0 = 0; return; }
+        if (Date.now() - p.t > 300) return;
+        const now = Date.now();
+        if (now - lastTap < 320 && !st.recording) { lastTap = 0; flip.click(); return; }
+        lastTap = now;
+        const r = cam.getBoundingClientRect();
+        focus.style.left = (e.clientX - r.left) + 'px'; focus.style.top = (e.clientY - r.top) + 'px'; focus.hidden = false; focus.classList.remove('go'); void focus.offsetWidth; focus.classList.add('go');
+        setTimeout(() => { focus.hidden = true; }, 900);
+        try { track.applyConstraints({ advanced: [{ focusMode: 'single-shot', pointsOfInterest: [{ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }] }] }).catch(() => {}); } catch (x) { /* optional */ }
+      });
+      ['pointercancel', 'pointerleave'].forEach(n => video.addEventListener(n, e => { ptrs.delete(e.pointerId); if (!ptrs.size) pinch0 = 0; }));
       paintModes();
-      root.replaceChildren(h('div.ugc-cam', video,
-        h('div.ugc-top', h('button.ugc-x', { type: 'button', 'aria-label': t('Close'), onclick: close }, '✕'), clock, shopChip(), h('div.row.s', timerBtn, torch, flip)),
-        qual, countEl, mic,
-        h('div.ugc-bottom', hint, zoomBar, h('div.ugc-shutter-row', shutter), modes)));
+      const rail = h('div.ugc-rail', ...[timerBtn, torch].filter(Boolean));
+      cam.append(
+        h('div.ugc-top', h('button.ugc-x', { type: 'button', 'aria-label': t('Close'), onclick: close }, '✕'), clock, shopChip(), h('span.ugc-top-sp')),
+        rail, qual, countEl, focus, zoomPill, mic,
+        h('div.ugc-bottom', hint, zoomBar,
+          h('div.ugc-shutter-row', gallery, shutter, flip),
+          modes), pick);
+      root.replaceChildren(cam);
     }
 
     /* ---------- step 2: edit ---------- */
     function frameSize() {
       const A = RATIOS.find(r => r[0] === st.ratio)[1];
-      const maxH = Math.max(240, window.innerHeight - 330);
+      const maxH = window.innerHeight;
       const fw = Math.floor(Math.min(window.innerWidth, maxH * A, 560));
       return { fw, fh: Math.round(fw / A), A };
     }
@@ -261,17 +328,32 @@
       el.addEventListener(isVid ? 'loadedmetadata' : 'load', learn);
       if (isVid) el.addEventListener('loadeddata', learn);
       place();
-      /* drag to move the crop */
+      /* name of the look, shown in the middle for a moment when it changes (like Instagram) */
+      const fname = h('div.ugc-fname', { hidden: true }); let fnT = 0;
+      const lookIndex = () => Math.max(0, LOOKS.findIndex(x => x[0] === st.filter));
+      const setLook = i => {
+        i = (i + LOOKS.length) % LOOKS.length; st.filter = LOOKS[i][0]; place(); paintStrip();
+        fname.textContent = t(LOOKS[i][1]); fname.hidden = false; clearTimeout(fnT); fnT = setTimeout(() => { fname.hidden = true; }, 900);
+      };
+      /* drag moves the crop (only with the Crop tool or when zoomed); a quick sideways swipe changes the look */
       let drag = null;
-      el.addEventListener('pointerdown', ev => { drag = { x: ev.clientX, y: ev.clientY, px: st.px, py: st.py }; el.setPointerCapture(ev.pointerId); if (st.sel !== -1) { st.sel = -1; paintTexts(); paintTools(); } });
+      el.addEventListener('pointerdown', ev => { drag = { x: ev.clientX, y: ev.clientY, px: st.px, py: st.py, t: Date.now() }; el.setPointerCapture(ev.pointerId); if (st.sel !== -1) { st.sel = -1; paintTexts(); } });
       el.addEventListener('pointermove', ev => {
-        if (!drag || !nat.w) return;
+        if (!drag || !nat.w || !(st.panel === 'crop' || st.zoom > 1.01)) return;
         const s = Math.max(fw / nat.w, fh / nat.h) * st.zoom, ox = nat.w * s - fw, oy = nat.h * s - fh;
         if (ox > 0) st.px = clamp(drag.px - (ev.clientX - drag.x) / ox, 0, 1);
         if (oy > 0) st.py = clamp(drag.py - (ev.clientY - drag.y) / oy, 0, 1);
         place();
       });
-      ['pointerup', 'pointercancel'].forEach(n => el.addEventListener(n, () => { drag = null; }));
+      el.addEventListener('pointerup', ev => {
+        if (drag && !(st.panel === 'crop' || st.zoom > 1.01)) {
+          const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y;
+          if (Math.abs(dx) > 50 && Math.abs(dy) < 60) setLook(lookIndex() + (dx < 0 ? 1 : -1));
+          else if (Math.abs(dx) < 8 && Math.abs(dy) < 8 && st.panel) { st.panel = ''; paintTools(); }
+        }
+        drag = null;
+      });
+      el.addEventListener('pointercancel', () => { drag = null; });
       /* text layer */
       const layer = h('div.ugc-texts');
       const textColor = tx => tx.style === 'box' ? (tx.color === '#ffffff' ? '#111' : '#fff') : tx.color;
@@ -281,7 +363,7 @@
             style: `left:${tx.x * 100}%;top:${tx.y * 100}%;font-size:${tx.size * fw}px;color:${tx.style === 'outline' ? tx.color : textColor(tx)};` + (tx.style === 'box' ? `background:${tx.color};` : ''), tabindex: '0'
           }, tx.text);
           let g = null;
-          d.addEventListener('pointerdown', ev => { ev.stopPropagation(); g = { x: ev.clientX, y: ev.clientY, tx: tx.x, ty: tx.y }; d.setPointerCapture(ev.pointerId); if (st.sel !== i) { st.sel = i; st.tab = 'text'; paintTools(); layer.querySelectorAll('.sel').forEach(n => n.classList.remove('sel')); d.classList.add('sel'); } });
+          d.addEventListener('pointerdown', ev => { ev.stopPropagation(); g = { x: ev.clientX, y: ev.clientY, tx: tx.x, ty: tx.y }; d.setPointerCapture(ev.pointerId); if (st.sel !== i) { st.sel = i; st.panel = 'text'; paintTools(); layer.querySelectorAll('.sel').forEach(n => n.classList.remove('sel')); d.classList.add('sel'); } });
           d.addEventListener('pointermove', ev => {
             if (!g) return;
             tx.x = clamp(g.tx + (ev.clientX - g.x) / fw, .05, .95); tx.y = clamp(g.ty + (ev.clientY - g.y) / fh, .04, .96);
@@ -291,15 +373,8 @@
           return d;
         }));
       };
-      frame.append(vig, layer, h('img.ugc-wm', { src: '/static/app/ugc-watermark.png', alt: '', style: `width:24%;right:${36 / 1080 * fw}px;top:${(st.ratio === '9:16' ? 150 : 48) / 1080 * fw}px` }));
+      frame.append(vig, layer, h('img.ugc-wm', { src: '/static/app/ugc-watermark.png', alt: '', style: `width:24%;right:${36 / 1080 * fw}px;top:${(st.ratio === '9:16' ? 150 : 48) / 1080 * fw}px` }), fname);
       paintTexts();
-      if (isVid) {
-        const snd = h('button.ugc-snd', { type: 'button', 'aria-label': t('Sound'), onclick: e => { st.muted = !st.muted; el.muted = st.muted; e.currentTarget.textContent = st.muted ? '🔇' : '🔊'; } }, st.muted ? '🔇' : '🔊');
-        frame.append(snd);
-      }
-      /* tools: one tab at a time */
-      const tools = h('div.ugc-tools'), panel = h('div.ugc-panel');
-      const tabs = h('div.ugc-tabs');
       const slider = (label, min, max, value, on, fmt) => {
         const out = h('output', fmt ? fmt(value) : String(value));
         const inpt = h('input', { type: 'range', min: String(min), max: String(max), value: String(value), 'aria-label': t(label), oninput: ev => { const v = Number(ev.target.value); out.textContent = fmt ? fmt(v) : String(v); on(v); } });
@@ -314,21 +389,15 @@
       };
       textIn.addEventListener('keydown', ev => { if (ev.key === 'Enter') { ev.preventDefault(); addText(); } });
       const panels = {
-        looks: () => h('div.stack.s',
-          h('div.ugc-looks', LOOKS.map(([k, label, pre]) => {
-            const p = lookOf(Object.assign({}, st, { filter: k, strength: 1, adj: freshState().adj }));
-            return h('button.ugc-look', { type: 'button', 'aria-pressed': String(k === st.filter), onclick: () => { st.filter = k; place(); paintTools(); } },
-              h('span.ugc-look-img', st.snap ? h('img', { src: st.snap, alt: '', style: `filter:${cssFilter(p)}` }) : null), h('small', t(label)));
-          })),
-          st.filter !== 'none' ? slider('Strength', 0, 100, Math.round(st.strength * 100), v => { st.strength = v / 100; place(); }, v => v + '%') : null),
-        adjust: () => h('div.stack.s', ADJUST.map(([k, label, min, max, def]) => {
-          const cur = k === 'b' ? Math.round(st.adj.b * 100) : k === 'c' || k === 's' ? Math.round(st.adj[k] * 100) : k === 'w' ? Math.round(st.adj.w * 100) : Math.round(st.adj.v * 100);
-          return slider(label, min, max, cur, v => { st.adj[k] = (k === 'c' || k === 's') ? v / 100 : v / 100; place(); }, v => (v > 0 && min < 0 ? '+' : '') + (k === 'c' || k === 's' ? v - 100 : v));
-        }).concat([h('button.btn.ghost.sm', { type: 'button', onclick: () => { st.adj = freshState().adj; place(); paintTools(); } }, t('Reset'))])),
+        adjust: () => h('div.stack.s', ADJUST.map(([k, label, min, max]) => {
+          const cur = k === 'c' || k === 's' ? Math.round(st.adj[k] * 100) : Math.round(st.adj[k] * 100);
+          return slider(label, min, max, cur, v => { st.adj[k] = v / 100; place(); }, v => (v > 0 && min < 0 ? '+' : '') + (k === 'c' || k === 's' ? v - 100 : v));
+        }).concat([st.filter !== 'none' ? slider('Look strength', 0, 100, Math.round(st.strength * 100), v => { st.strength = v / 100; place(); }, v => v + '%') : null,
+          h('button.btn.ghost.sm', { type: 'button', onclick: () => { st.adj = freshState().adj; st.strength = 1; place(); paintTools(); } }, t('Reset'))].filter(Boolean))),
         text: () => {
           const sel = st.texts[st.sel];
-          return h('div.stack.s', h('div.ugc-row', textIn, h('button.btn.sm', { type: 'button', onclick: addText }, t('Add text'))),
-            sel ? h('div.stack.s', h('div.ugc-row.wrap', h('div.ugc-colors', COLORS.map(c => h('button', { type: 'button', style: `background:${c}`, 'aria-label': c, 'aria-pressed': String(sel.color === c), onclick: () => { sel.color = c; paintTexts(); paintTools(); } })))),
+          return h('div.stack.s', h('div.ugc-row', textIn, h('button.btn.sm', { type: 'button', onclick: addText }, t('Add'))),
+            sel ? h('div.stack.s', h('div.ugc-colors', COLORS.map(c => h('button', { type: 'button', style: `background:${c}`, 'aria-label': c, 'aria-pressed': String(sel.color === c), onclick: () => { sel.color = c; paintTexts(); paintTools(); } }))),
               h('div.ugc-chips', [['plain', 'Plain'], ['box', 'Box'], ['outline', 'Outline']].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(sel.style === k), onclick: () => { sel.style = k; paintTexts(); paintTools(); } }, t(l))).concat([
                 h('button', { type: 'button', onclick: () => { st.texts.splice(st.sel, 1); st.sel = -1; paintTexts(); paintTools(); } }, t('Remove'))])),
               slider('Size', 4, 14, Math.round(sel.size * 100), v => { sel.size = v / 100; paintTexts(); })) : h('p.small.muted', t('Add text, then drag it where you want.')));
@@ -337,18 +406,29 @@
           slider('Zoom', 100, 300, Math.round(st.zoom * 100), v => { st.zoom = v / 100; place(); }, v => (v / 100).toFixed(1) + '×'),
           h('p.small.muted', t('Drag the picture to move it.')))
       };
-      const paintTools = () => {
-        tabs.replaceChildren(...[['looks', 'Looks'], ['adjust', 'Adjust'], ['text', 'Text'], ['crop', 'Crop']].map(([k, l]) =>
-          h('button', { type: 'button', 'aria-pressed': String(st.tab === k), onclick: () => { st.tab = k; paintTools(); } }, t(l))));
-        panel.replaceChildren(panels[st.tab]());
-      };
+      /* bottom: the look strip (swipe the picture or tap a look) or the open tool's sheet */
+      const strip = h('div.ugc-strip'), sheet = h('div.ugc-sheet'), rail = h('div.ugc-rail.ed');
+      function paintStrip() {
+        strip.replaceChildren(...LOOKS.map(([k, label]) => {
+          const p = lookOf(Object.assign({}, st, { filter: k, strength: 1, adj: freshState().adj }));
+          return h('button.ugc-look', { type: 'button', 'aria-pressed': String(k === st.filter), 'aria-label': t(label), onclick: () => { st.filter = k; place(); paintStrip(); } },
+            h('span.ugc-look-img', st.snap ? h('img', { src: st.snap, alt: '', style: `filter:${cssFilter(p)}` }) : null), h('small', t(label)));
+        }));
+        const on = strip.querySelector('[aria-pressed=true]'); if (on) strip.scrollTo({ left: on.offsetLeft - strip.clientWidth / 2 + 30, behavior: 'smooth' });
+      }
+      function paintTools() {
+        const tools = [['looks', 'Looks', ico('wand')], ['text', 'Aa', null], ['adjust', 'Adjust', ico('sliders')], ['crop', 'Crop', ico('crop')]];
+        rail.replaceChildren(...[...tools.map(([k, l, ic]) => h('button.ugc-rail-btn', { type: 'button', 'aria-pressed': String((k === 'looks' && !st.panel) || st.panel === k), 'aria-label': t(l), onclick: () => { st.panel = k === 'looks' ? '' : (st.panel === k ? '' : k); paintTools(); } }, ic || h('b', 'Aa'), h('small', t(k === 'text' ? 'Text' : l)))),
+          isVid ? h('button.ugc-rail-btn', { type: 'button', 'aria-label': t('Sound'), 'aria-pressed': String(!st.muted), onclick: e => { st.muted = !st.muted; el.muted = st.muted; paintTools(); } }, h('b', st.muted ? '🔇' : '🔊'), h('small', t('Sound'))) : null].filter(Boolean));
+        sheet.hidden = !st.panel; strip.hidden = !!st.panel;
+        sheet.replaceChildren(...(st.panel ? [panels[st.panel](), h('button.ugc-done', { type: 'button', onclick: () => { st.panel = ''; paintTools(); } }, t('Done'))] : []));
+        if (!st.panel) paintStrip();
+      }
       paintTools();
-      tools.append(panel, tabs);
-      root.replaceChildren(h('div.ugc-edit',
-        h('div.ugc-top.solid', h('button.ugc-x', { type: 'button', 'aria-label': t('Back'), onclick: async () => { if (await confirmBox(t('Retake? This one will be discarded.'), t('Retake'), true)) { st.media = null; openCamera(); } } }, '←'),
-          h('b', t(isVid ? 'Edit reel' : 'Edit photo')),
-          h('button.btn.sm', { type: 'button', onclick: () => { st.frame = { fw, fh }; drawSend(frame, fw, fh); } }, t('Next'))),
-        h('div.ugc-stage', frame), tools));
+      root.replaceChildren(h('div.ugc-edit.ig', h('div.ugc-stage', frame),
+        h('div.ugc-top', h('button.ugc-x', { type: 'button', 'aria-label': t('Back'), onclick: async () => { if (await confirmBox(t('Retake? This one will be discarded.'), t('Retake'), true)) { st.media = null; openCamera(); } } }, '←'), h('span.ugc-top-sp'), h('span.ugc-top-sp')),
+        rail,
+        h('div.ugc-ebottom', strip, sheet, h('div.ugc-nextrow', h('span.ugc-kind', t(isVid ? 'Reel' : 'Photo')), h('button.ugc-next', { type: 'button', onclick: () => { st.frame = { fw, fh }; drawSend(frame, fw, fh); } }, t('Next'), ' ›')))));
     }
 
     /* the text layer as a transparent PNG at preview resolution; the server scales it to the final size */
@@ -390,7 +470,7 @@
         err.hidden = true; consentRow.classList.remove('bad');
         if (!consent.checked) { consentRow.classList.add('bad'); err.textContent = t('Tick the box above to agree, then send.'); err.hidden = false; consentRow.scrollIntoView({ block: 'center', behavior: 'smooth' }); return; }
         const fd = new FormData();
-        fd.append('media', m.blob, m.kind === 'reel' ? (m.blob.type.includes('mp4') ? 'reel.mp4' : 'reel.webm') : 'photo.jpg');
+        fd.append('media', m.blob, m.kind === 'reel' ? (/quicktime/.test(m.blob.type) ? 'reel.mov' : m.blob.type.includes('mp4') ? 'reel.mp4' : 'reel.webm') : 'photo.jpg');
         fd.append('kind', m.kind); fd.append('crop_ratio', st.ratio); fd.append('crop_x', st.px.toFixed(4)); fd.append('crop_y', st.py.toFixed(4));
         fd.append('zoom', st.zoom.toFixed(3)); fd.append('filter', st.filter); fd.append('strength', st.strength.toFixed(3));
         Object.keys(st.adj).forEach(a => fd.append('adj_' + a, String(st.adj[a])));

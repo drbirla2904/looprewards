@@ -30,6 +30,44 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.27.0 - Scanner and bill form
+- Customer Scan tab opens a full-screen scanner with a viewfinder frame and a shop-code box at the bottom. Browsers without a built-in QR reader (iPhone Safari, Firefox) are told to use the phone camera or type the code.
+- Bill form: amount placeholder, "Scan" button for the counter QR (fills the 6-digit counter code), bill photo picker with Take photo / Choose photo, preview, Change, Remove; clear messages when the amount or a required bill photo is missing.
+
+## v3.26.1 - Icon colour fix
+- Customer Scan tab icon was white on white after the colour change; now coloured.
+
+## v3.26.0 - Colourful icons
+- Same icons, now each in its own colour (stroke only) in tiles, tab bar, account rows and lists. Icons on solid buttons stay white.
+
+## v3.25.3 - Owner home
+- Counter code is now a quick tile (replaces Alerts, which is the bell in the header) instead of a button under the heading.
+
+## v3.25.2 - Partner home; owner home unchanged
+- Owner home kept as before (redesign reverted at the owner's request).
+- Partner home: earnings numbers and referral link first, then tier, shops, commissions, payouts; payout details moved down; compact buttons.
+- Hindi strings added.
+
+## v3.25.0 - Standard app sizing
+- Default text size is now Small (0.9) for new users; the text-size button still works.
+- Mobile: header 44px with a 22px logo, 36px icon buttons, headings 19/16/15px, buttons 36px, tighter cards, stories, tiles, KPI tiles, account rows and inputs, for all four user types.
+
+## v3.24.2 - Owner rating is the real rating
+- Owner home: the rating under the shop name was never shown because the insights API sent `rating_avg` while the page read `rating_average`. Both keys are now sent.
+- Insights counts only feedback from an approved visit or completed booking, the same rule as the public shop rating, so owner and customers see the same number.
+- Owner Account header reads the rating from the public shop data.
+
+## v3.24.1 - Owner More opens Account
+- Owner "More" tab goes straight to the Account tab, which now lists every shop section in groups (Overview, Customers, Grow, Shop) above Settings and Help.
+- The "More" pop-up sheet is no longer used. Shop count no longer shows "undefined".
+
+## v3.24.0 - Post / reel camera and editor, Instagram style
+- Camera: full-screen preview, POST / REEL tabs (no camera restart), hold the shutter to record and release to stop, tap for a photo, ring shows progress up to 90 s.
+- Pinch to zoom, tap to focus, double tap to flip, flash / timer on a right-hand rail, gallery button to post a photo or video already on the phone (reels up to 90 s / 150 MB, photos up to 12 MB).
+- Sound is requested in both modes; the level meter shows only while recording.
+- Editor: full-screen picture, swipe sideways to change the look (name shown), look strip with preview circles, Text / Adjust / Crop open as a bottom sheet, sound toggle for reels, Next button. Posted fields are unchanged.
+- New icons: flip, wand, crop. Hindi strings added.
+
 ## v3.0.0
 - New splash screen (story-gradient ring, wordmark, progress bar; reduced-motion and dark variants).
 - In-app update bar: the service worker checks hourly and on focus; when a new version activates, an "Update" bar offers a reload.

@@ -263,7 +263,8 @@ def insights(biz, days=30):
     grants = RewardGrant.objects.filter(profile__business=biz)
     issued = grants.count()
     used = grants.filter(status="used").count()
-    fb = Feedback.objects.filter(profile__business=biz)
+    # same rule as the public shop rating: only feedback from an approved visit or a completed booking
+    fb = Feedback.objects.filter(profile__business=biz).filter(Q(entry__status="approved") | Q(booking__status="completed"))
     fb_stats = fb.aggregate(total=Sum("rating"), n=Count("id"))
     dist = {k: fb.filter(rating=k).count() for k in range(1, 6)}
     active_30 = sum(1 for c in custs if c.last and (now - c.last).days <= 30)
@@ -280,6 +281,7 @@ def insights(biz, days=30):
             "rewards_issued": issued, "rewards_redeemed": used,
             "redeem_rate": round(100 * used / issued) if issued else 0,
             "rating_avg": round(fb_stats["total"] / fb_stats["n"], 1) if fb_stats["n"] else None,
+            "rating_average": round(fb_stats["total"] / fb_stats["n"], 1) if fb_stats["n"] else None,
             "rating_count": fb_stats["n"], "pending": PurchaseEntry.objects.filter(
                 profile__business=biz, status="pending").count(),
             "bookings_upcoming": Booking.objects.filter(

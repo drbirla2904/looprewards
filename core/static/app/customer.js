@@ -973,11 +973,43 @@
       list.length ? list : empty('No rewards running right now', 'Check back soon.'),
       biz.pay_link ? h('a.btn.ghost', { href: biz.pay_link }, t('Pay with UPI')) : null);
   }
+  /* bill photo: take it now or pick one, see it, change or remove it */
+  function billPicker(required) {
+    const cam = h('input', { type: 'file', accept: 'image/*', capture: 'environment', hidden: true });
+    const gal = h('input', { type: 'file', accept: 'image/*', hidden: true });
+    const box = h('div.bill-pick');
+    const api2 = { el: box, file: null, required };
+    let url = '';
+    const paint = () => {
+      if (url) { URL.revokeObjectURL(url); url = ''; }
+      if (!api2.file) {
+        box.className = 'bill-pick';
+        box.replaceChildren(
+          h('div.bill-empty', h('span.bill-ico', FX.ico('image')), h('div.grow', h('b', t(required ? 'Add your bill photo' : 'Add bill photo (optional)')), h('small', t('A clear photo of the whole bill')))),
+          h('div.bill-actions', h('button.btn.soft', { type: 'button', onclick: () => cam.click() }, t('Take photo')), h('button.btn.ghost', { type: 'button', onclick: () => gal.click() }, t('Choose photo'))));
+      } else {
+        url = URL.createObjectURL(api2.file); box.className = 'bill-pick has';
+        box.replaceChildren(h('img', { src: url, alt: t('Bill photo') }),
+          h('div.grow', h('b', t('Bill photo added')), h('small', Math.max(1, Math.round(api2.file.size / 1024)) + ' KB')),
+          h('button.btn.ghost.sm', { type: 'button', onclick: () => gal.click() }, t('Change')),
+          h('button.btn.ghost.sm', { type: 'button', 'aria-label': t('Remove'), onclick: () => { api2.file = null; paint(); } }, '✕'));
+      }
+    };
+    const take = e => { const f = e.target.files[0]; e.target.value = ''; if (f) { api2.file = f; paint(); } };
+    cam.addEventListener('change', take); gal.addEventListener('change', take);
+    box.append(cam, gal); paint();
+    return api2;
+  }
+  const counterCodeFrom = raw => {
+    const v = String(raw || '').trim();
+    if (/^\d{6}$/.test(v)) return v;
+    try { const c = new URL(v, location.origin).searchParams.get('c'); return /^\d{6}$/.test(c || '') ? c : null; } catch (e) { return null; }
+  };
   async function submitSheet(biz, me, tk, seen) {
     const q = new URLSearchParams(location.search), isVisit = tk.type === 'visit';
     const cc = inp({ inputmode: 'numeric', maxlength: 6, value: q.get('c') || '', ph: '6-digit counter code', autocomplete: 'one-time-code' });
     const billRequired = biz.require_bill_photo || !!(me.coins && me.coins.enabled);
-    const bill = h('input', { type: 'file', accept: 'image/*', required: billRequired });
+    const bill = billPicker(billRequired);
     const progress = billProgress();
     const err = h('div.err', { role: 'alert' });
     const note = h('div.instant');
@@ -993,11 +1025,13 @@
       if (!amt) {
         const step = d => () => { val.value = Math.max(1, (parseInt(val.value, 10) || 1) + d); paint(); FX.haptic(8); };
         val._wrap = h('div.qty', h('button', { type: 'button', 'aria-label': '−1', onclick: step(-1) }, '−'), val, h('button', { type: 'button', 'aria-label': '+1', onclick: step(1) }, '+'));
-      } else { val.style.cssText = 'height:56px;text-align:center;font-size:calc(26px * var(--font-scale, .8));font-family:var(--f-d);font-weight:700'; val._wrap = val; }
+      } else { val.placeholder = '₹ 0'; val.style.cssText = 'height:56px;text-align:center;font-size:calc(26px * var(--font-scale, .8));font-family:var(--f-d);font-weight:700'; val._wrap = val; }
     }
     const go = h('button.claim', { type: 'button', onclick: () => busy(go, async () => {
       err.textContent = '';
-      const photo = bill.files[0];
+      const photo = bill.file;
+      if (billRequired && !photo) { err.textContent = t('Add a photo of your bill first.'); FX.haptic([30, 40, 30]); return; }
+      if (val && !(Number(val.value) > 0)) { err.textContent = t(tk.type === 'amount' ? 'Enter the bill amount.' : 'Enter how many.'); val.focus(); return; }
       let result;
       try {
         const fd = new FormData();
@@ -1022,8 +1056,8 @@
     const m = modal(tk.title, h('div.stack', h('div.grab'),
       tk.rewards[0] ? h('div.row', h('span', { style: 'font-size:calc(22px * var(--font-scale, .8))' }, '🎁'), h('small.muted', t('Reward: {r}', { r: tk.rewards[0].title }))) : null,
       isVisit ? h('p.muted', t('Records one visit.')) : [h('div.field', h('span', t(TYPE_HINT[tk.type])), val._wrap), quick],
-      field('Counter code', cc, 'Optional. Scan the QR at the counter for instant approval.'),
-      field(billRequired ? 'Bill photo (required)' : 'Bill photo (optional)', bill, 'Use a clear photo, up to 20 MB. It will be optimized before upload.'),
+      h('div.field', h('span', t('Counter code (optional)')), h('div.cc-row', cc, window.BarcodeDetector && window.isSecureContext ? h('button.btn.soft', { type: 'button', onclick: () => FX.scanShopQR({ title: 'Scan counter QR', parse: counterCodeFrom, onCode: c => { cc.value = c; setNote(); toast(t('Counter code added.')); } }) }, FX.ico('scan'), t('Scan')) : null), h('small', t('Scan the QR at the counter for instant approval.'))),
+      bill.el,
       progress.el, note, err, go), { cls: 'sheet' });
     if (val) setTimeout(() => val.focus && val.focus(), 250);
   }
