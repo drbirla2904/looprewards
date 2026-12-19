@@ -96,7 +96,7 @@
       return h('div.card.stack.spin-campaign-card', h('div.hd', h('div', h('h3', wheel.name), h('p.small.muted', audienceLabel(wheel.audience))),
         h('span.pill' + (wheel.active ? '.ok' : ''), wheel.active ? t('Active') : t('Paused'))),
         wheelPreview(S.biz, wheel),
-        h('div.g4', kpi('Spins', stats.spins), kpi('Wins', stats.wins), kpi('Coupons redeemed', stats.redeemed), kpi('Coupons ready', stats.active_coupons)),
+        h('div.g4', kpi('Spins', stats.spins), kpi('Wins', stats.wins), kpi('Coupons claimed', stats.redeemed), kpi('Coupons ready', stats.active_coupons)),
         h('div.row.wrap', h('button.btn', { onclick: () => wheelEditor(wheel) }, t('Edit')),
           h('button.btn.ghost', { onclick: async () => { await api('spin-wheels/' + wheel.id + '/', 'PATCH', { active: !wheel.active }); FX.render(true); } }, wheel.active ? t('Pause') : t('Activate')),
           FX.iconButton('trash', 'Delete wheel', { onclick: async e => { if (await confirmBox(t('Delete this wheel permanently? Past spin records will be kept.'), t('Delete wheel'), true)) { await busy(e.target, async () => { await api('spin-wheels/' + wheel.id + '/', 'DELETE'); FX.render(true); }); } } }),

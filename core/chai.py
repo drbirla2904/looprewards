@@ -295,6 +295,24 @@ def _request_data(chai_request, include_match=False):
     return data
 
 
+def _public_profile(user):
+    """What an invited person may see before accepting: first name, age, short bio and photos.
+    Never the mobile number, date of birth, gender or match preference."""
+    today = timezone.localdate()
+    age = None
+    if user.dob:
+        age = today.year - user.dob.year - ((today.month, today.day) < (user.dob.month, user.dob.day))
+    meetups = ChaiMatch.objects.filter(status="completed").filter(Q(request__requester=user) | Q(accepter=user)).count()
+    photos = [user.profile_image.url] if user.profile_image else []
+    photos += [p.image.url for p in user.photos.all()[:2]]
+    return {
+        "name": user.first_name.split()[0] if user.first_name.strip() else "Chai friend",
+        "age": age, "bio": user.bio, "photos": photos,
+        "meetups": meetups, "trusted": meetups >= 3,
+        "member_since": user.date_joined.year,
+    }
+
+
 def _match_data(match, viewer_id):
     other = match.accepter if viewer_id == match.request.requester_id else match.request.requester
     friendship = _friendship(match.request.requester_id, match.accepter_id)
@@ -306,8 +324,9 @@ def _match_data(match, viewer_id):
     return {
         "id": match.id,
         "status": match.status,
-        "other_user": {"name": other.first_name.split()[0] if other.first_name.strip() else "Chai friend",
+        "other_user": dict({"name": other.first_name.split()[0] if other.first_name.strip() else "Chai friend",
                    "avatar": AVATARS[other.id % len(AVATARS)], "trusted": successful_meetups >= 3},
+                   profile=_public_profile(other)),
         "requester_scanned": match.requester_scanned_at is not None,
         "accepter_scanned": match.accepter_scanned_at is not None,
         "completed_at": match.completed_at,
@@ -600,11 +619,12 @@ def invites(request):
     rows = list(ChaiRequestInvite.objects.filter(
         invited_user=request.user, status__in=("sent", "seen"), request__status="open",
         request__expires_at__gt=now,
-    ).select_related("request__shop").order_by("request__time_slot_start")[:100])
+    ).select_related("request__shop", "request__requester").order_by("request__time_slot_start")[:100])
     ChaiRequestInvite.objects.filter(pk__in=[row.pk for row in rows], status="sent").update(
         status="seen", seen_at=now
     )
-    return Response([{"invite_id": row.id, "request": _request_data(row.request)} for row in rows])
+    return Response([{"invite_id": row.id, "request": _request_data(row.request),
+                      "from": _public_profile(row.request.requester)} for row in rows])
 
 
 @api_view(["GET"])
@@ -630,7 +650,8 @@ def request_detail(request, pk):
         raise NotFound()
     if chai_request.status != "open" or chai_request.expires_at <= timezone.now():
         return Response({"status": "already_taken"}, status=HTTP_409_CONFLICT)
-    return Response({"invite_id": invite.id, "request": _request_data(chai_request)})
+    return Response({"invite_id": invite.id, "request": _request_data(chai_request),
+                     "from": _public_profile(chai_request.requester)})
 
 
 @api_view(["POST"])

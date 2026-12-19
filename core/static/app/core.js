@@ -84,10 +84,10 @@
   FX.ico = ico;
   const donationUrl = window.OFFLET_DONATION_URL || '';
   const donationIcon = window.OFFLET_DONATION_ICON || '/static/app/donate-icon.png';
-  FX.donationLink = () => donationUrl ? h('a.iconbtn.donation-link', {
-    href: donationUrl, target: '_blank', rel: 'noopener noreferrer',
-    'aria-label': t('Donate'), title: t('Donate')
-  }, h('img.donation-icon', { src: donationIcon, alt: '' })) : null;
+  FX.donationLink = (inApp) => donationUrl ? h('a.iconbtn.donation-link', Object.assign({
+    href: inApp ? '#/donate' : donationUrl, 'aria-label': t('Donate'), title: t('Donate')
+  }, inApp ? {} : { target: '_blank', rel: 'noopener noreferrer' })
+  , h('img.donation-icon', { src: donationIcon, alt: '' })) : null;
   FX.iconButton = (icon, label, props) => h('button.iconbtn.iconbtn-danger',
     Object.assign({ type: 'button', 'aria-label': t(label), title: t(label) }, props), ico(icon));
 
@@ -193,6 +193,34 @@
   }
   api.clearCache = () => apiCache.clear();
   FX.api = api;
+  /* v3.30: one small picture picker for shop items and gifts. Returns { el, file(), removed() }.
+     The photo is shrunk in the browser, shown whole (never cropped) and can be changed or removed. */
+  FX.itemPhoto = function (url, label) {
+    let file = null, removed = false, shown = url || '';
+    const input = h('input', { type: 'file', accept: 'image/*', hidden: true });
+    const box = h('div.item-photo');
+    const draw = () => {
+      const has = Boolean(shown);
+      box.replaceChildren(...[
+        has ? h('img', { src: shown, alt: '' }) : h('span.item-photo-ph', FX.ico ? FX.ico('camera') : '📷'),
+        h('div.item-photo-side', h('b', t(label || 'Item photo')), h('small.muted', t(has ? 'Shown in full, not cropped.' : 'Optional. A clear photo helps customers choose.')),
+          h('div.row.s', h('button.btn.soft.sm', { type: 'button', onclick: () => input.click() }, t(has ? 'Change photo' : 'Add photo')),
+            has ? h('button.btn.ghost.sm', { type: 'button', onclick: () => { file = null; removed = true; shown = ''; draw(); } }, t('Remove')) : null))
+      ].filter(Boolean));
+    };
+    input.addEventListener('change', async () => {
+      const f = input.files && input.files[0]; if (!f) return;
+      try {
+        const bmp = await createImageBitmap(f), k = Math.min(1, 1200 / Math.max(bmp.width, bmp.height));
+        const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+        c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+        file = await new Promise(res => c.toBlob(b => res(b ? new File([b], 'item.jpg', { type: 'image/jpeg' }) : f), 'image/jpeg', 0.86));
+      } catch (e) { file = f; }
+      removed = false; shown = URL.createObjectURL(file); draw();
+    });
+    draw();
+    return { el: h('div', box, input), file: () => file, removed: () => removed };
+  };
   /* last known location: shows nearby shops instantly instead of waiting for GPS every time */
   FX.cachedLoc = () => { try { const o = JSON.parse(localStorage.fx_loc || 'null'); return o && Date.now() - o.t < 1800000 ? o : null; } catch (e) { return null; } };
   FX.fetchLoc = (timeout = 2500) => new Promise(resolve => {
@@ -464,29 +492,36 @@
     function stopCamera() {
       stopped = true;
       if (wakeLock) { wakeLock.release().catch(() => {}); wakeLock = null; }
-      if (frame) cancelAnimationFrame(frame);
+      if (frame) clearTimeout(frame);
       if (stream) stream.getTracks().forEach(track => track.stop());
       video.srcObject = null;
     }
     m.el.addEventListener('close', stopCamera, { once: true });
-    const Detector = window.BarcodeDetector;
     if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       camera.hidden = true;
       status.textContent = t('Camera scanning is unavailable here. Enter the shop code instead.');
       return;
     }
-    if (!Detector) {
-      camera.hidden = true;
-      status.textContent = t('This browser cannot scan inside the app. Open your phone camera, point it at the QR code and tap the link. Or enter the shop code.');
-      return;
-    }
-    let detector;
-    try { detector = new Detector({ formats: ['qr_code'] }); }
-    catch (e) {
-      camera.hidden = true;
-      status.textContent = t('QR scanning is not supported in this browser. Enter the shop code instead.');
-      return;
-    }
+    /* Chrome on Android reads QR codes natively. Every other browser uses the built-in reader in qrdecode.js. */
+    let detector = null, slowNative = 0;
+    try { if (window.BarcodeDetector) detector = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; }
+    const snap = document.createElement('canvas'), snapCtx = snap.getContext('2d', { willReadFrequently: true });
+    const detect = async () => {
+      if (detector) {
+        /* some browsers have the detector but it finds nothing (desktop Chrome), so an empty answer falls through to the built-in reader */
+        try {
+          const found = await Promise.race([detector.detect(video), new Promise(res => setTimeout(() => res(null), 400))]);
+          if (found === null) { if (++slowNative >= 2) detector = null; } else if (found.length) return found.map(r => r.rawValue);
+        } catch (e) { detector = null; }
+      }
+      const vw = video.videoWidth, vh = video.videoHeight;
+      if (!vw || !FX.qrDecode) return [];
+      const k = Math.min(1, 1280 / Math.max(vw, vh));   /* keep the detail: small codes have only a few pixels per square */
+      snap.width = Math.round(vw * k); snap.height = Math.round(vh * k);
+      snapCtx.drawImage(video, 0, 0, snap.width, snap.height);
+      const text = FX.qrDecode(snapCtx.getImageData(0, 0, snap.width, snap.height));
+      return text ? [text] : [];
+    };
     navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false })
       .then(async cameraStream => {
         if (stopped) { cameraStream.getTracks().forEach(track => track.stop()); return; }
@@ -498,9 +533,9 @@
           if (stopped || checking || !m.el.open) return;
           checking = true;
           try {
-            const results = await detector.detect(video);
-            for (const result of results) {
-              const target = resolveRaw(result.rawValue);
+            const results = await detect();
+            for (const raw of results) {
+              const target = resolveRaw(raw);
               if (!target) {
                 status.textContent = t(opts.parse ? 'That is not the counter QR code. Keep scanning.' : 'That QR code is not a shop QR code. Keep scanning or enter the shop code.');
                 continue;
@@ -518,9 +553,9 @@
           } finally {
             checking = false;
           }
-          if (!stopped && m.el.open) frame = requestAnimationFrame(scanFrame);
+          if (!stopped && m.el.open) frame = setTimeout(scanFrame, 130);
         };
-        frame = requestAnimationFrame(scanFrame);
+        frame = setTimeout(scanFrame, 300);
       })
       .catch(() => {
         stopCamera();
@@ -547,6 +582,15 @@
     }
   }
   Object.assign(FX, { toast, activityToast, modal, confirmBox, busy });
+  /* v3.30: one donate page for every role. The big button opens the admin's donation link in one tap. */
+  FX.routes.customer.donate = FX.routes.owner.donate = FX.routes.staff.donate = FX.routes.vendor.donate = async function () {
+    return h('div.stack.l.donate-page',
+      h('div.donate-hero', h('img', { src: donationIcon, alt: '' }), h('h1', t('Support OFFLet')),
+        h('p', t('OFFLet is built for local shops and the people who shop there. Your gift keeps it running and growing.'))),
+      donationUrl ? h('a.btn.lg.block.donate-main', { href: donationUrl, target: '_blank', rel: 'noopener noreferrer', id: 'donateNow' }, t('Donate')) : null,
+      h('p.small.muted.center', t('Donating is your choice. Nothing in OFFLet depends on it.')),
+      FX.donationButton('Prefer to pay by UPI or card here? Enter any amount.'));
+  };
   FX.donationButton = function (description) {
     return h('button.btn.soft.block', { type: 'button', onclick: () => {
       const amount = inp({ type: 'number', inputmode: 'decimal', min: '1', max: '100000', step: '0.01', required: true,
@@ -781,9 +825,9 @@
   const NAV = {
     customer: [['', 'Home', 'home'], ['offers', 'Local offers', 'mega'], ['scan', 'Scan', 'scan'], ['rewards', 'Rewards', 'gift'], ['account', 'Account', 'user']],
     staff: [['', 'Queue', 'check'], ['bookings', 'Bookings', 'cal'], ['counter', 'Counter code', 'scan'], ['account', 'Account', 'user']],
-    vendor: [['', 'Dashboard', 'home'], ['kit', 'Marketing kit', 'mega'], ['statements', 'Earnings', 'card'], ['account', 'Account', 'user']],
+    vendor: [['', 'Dashboard', 'home'], ['kit', 'Marketing kit', 'mega'], ['ads', 'Posters & banners', 'image'], ['statements', 'Earnings', 'card'], ['account', 'Account', 'user']],
     owner: [['', 'Today', 'home'], ['customers', 'Customers', 'users'], ['rewards', 'Rewards', 'gift'], ['campaigns', 'Offers', 'mega'], ['posts', 'Quick Sell', 'bolt'], ['ugc', 'Customer posts', 'image'],
-      ['bookings', 'Bookings', 'cal'], ['insights', 'Insights', 'chart'], ['qr', 'QR card', 'qr'], ['shop', 'Chai settings', 'sliders'], ['account', 'Account', 'user'],
+      ['bookings', 'Bookings', 'cal'], ['insights', 'Insights', 'chart'], ['qr', 'QR card', 'qr'], ['ads', 'Posters & banners', 'image'], ['shop', 'Chai settings', 'sliders'], ['account', 'Account', 'user'],
       ['spin', 'Spin & Win', 'pie'], ['chai', 'Chai Invites', 'chai'], ['refer', 'Refer & Earn', 'share'], ['billing', 'Billing', 'card']]
   };
   function navItems() {
@@ -805,7 +849,7 @@
   /* Sidebar sections (wide screens). Routes not listed fall into the last section, in their NAV order. */
   const NAV_GROUPS = {
     owner: [['Overview', ['', 'insights']], ['Customers', ['customers', 'bookings', 'chai']],
-      ['Grow', ['rewards', 'campaigns', 'posts', 'ugc', 'spin', 'refer']], ['Shop', ['qr', 'shop', 'billing', 'account']]]
+      ['Grow', ['rewards', 'campaigns', 'posts', 'ugc', 'spin', 'refer']], ['Shop', ['qr', 'ads', 'shop', 'billing', 'account']]]
   };
   function sideNav(items) {
     const groups = NAV_GROUPS[S.role];
@@ -887,7 +931,7 @@
           onclick: FX.cycleTextSize,
           style: 'font-weight:800;font-size:calc(13px * var(--font-scale, .8))'
         }, 'Aa'),
-        FX.donationLink(),
+        FX.donationLink(true),
         h('button.iconbtn#notificationToggle', { 'aria-label': t('Notifications'), onclick: FX.inbox }, ico('bell'), h('span.dot#bellDot', { hidden: true }))),
         h('main#view')),
       h('nav.tabs', { 'aria-label': 'Main' })));
@@ -1039,7 +1083,7 @@
       }
       if (newNotifications.length) FX.activityToast(newNotifications);
       if (grew) {
-        toast(t(newRedemption ? 'A customer requested to redeem a reward.' : 'A customer is waiting for approval.'));
+        toast(t(newRedemption ? 'A customer requested to claim a reward.' : 'A customer is waiting for approval.'));
         if (curPath() === '' && document.activeElement === document.body) FX.render(true);
       }
     } catch (e) { /* offline: try next tick */ }
@@ -1189,7 +1233,7 @@
         : { type: 'tel', inputmode: 'numeric', autocomplete: 'username', ph: '10-digit mobile number', maxlength: 15 }),
         pw = inp({ type: 'password', autocomplete: mode === 'login' ? 'current-password' : 'new-password', ph: 'Password (6+ characters)' });
       const name = inp({ autocomplete: 'name', ph: 'Your name' }), agree = h('input', { type: 'checkbox', id: 'agree' });
-      const roles = [['customer', '🛍️', 'I am a customer', 'Collect stamps and rewards'], ['owner', '🏪', 'I run a business', 'Bring customers back with rewards'], ['vendor', '🤝', 'I am a partner', 'Earn commission by onboarding shops']];
+      const roles = [['customer', '🛍️', 'I am a customer', 'Collect stamps and rewards'], ['owner', '🏪', 'I run a business', 'Bring customers back with rewards'], ['vendor', '🤝', 'I am a partner', 'Get 50% commission when you register other shops']];
       const go = h('button.btn.lg.block', { type: 'submit' }, t(mode === 'login' ? 'Log in' : 'Create account'));
       const form = h('form.stack', { onsubmit: async e => {
         e.preventDefault(); err.textContent = '';
@@ -1288,7 +1332,34 @@
       ) : h('div.stack.s', h('p.small.muted', t('Trust score: {score}', { score: me.chai_trust_score })),
         me.chai_successful_meetups >= 3 ? h('span.pill.ok', t('Trusted chai regular')) : null,
         me.chai_suspended ? h('p.banner.red', t('Chai Invite access is paused while reports are reviewed.')) : null)) : null;
+    /* up to 2 extra photos + a short bio: what people see before they accept a meet-up with you */
+    const photoList = h('div.photo-slots');
+    const bioIn = h('textarea', { maxlength: 100, rows: 2, placeholder: t('A line about you, e.g. Love filter coffee and cricket'), 'aria-label': t('Short bio') }, me.bio || '');
+    const picker = h('input', { type: 'file', accept: 'image/*', hidden: true });
+    const paintPhotos = () => {
+      const list = me.photos || [];
+      photoList.replaceChildren(...list.map(p => h('div.photo-slot.has', h('img', { src: p.url, alt: '' }),
+        h('button.photo-x', { type: 'button', 'aria-label': t('Remove photo'), onclick: e => busy(e.currentTarget, async () => { me.photos = await api('me/photos/' + p.id + '/', 'DELETE'); paintPhotos(); }) }, '✕'))),
+        ...(list.length < 2 ? [h('button.photo-slot.add', { type: 'button', onclick: () => picker.click() }, h('span', '+'), h('small', t(list.length ? 'Add one more' : 'Add photo')))] : []));
+    };
+    picker.addEventListener('change', async () => {
+      const f = picker.files[0]; picker.value = '';
+      if (!f) return;
+      try { const fd = new FormData(); fd.append('image', f); me.photos = await api('me/photos/', 'POST', fd); paintPhotos(); toast(t('Photo added.')); }
+      catch (e) { toast(e.message, true); }
+    });
+    paintPhotos();
+    const photosCard = S.role === 'customer' ? h('section.card.stack.account-section.account-section--photos', h('h3', t('Your photos')),
+      h('p.small.muted', t('Add 1 or 2 photos and a short bio. People you are invited to meet through Chai Invite see them before they accept.')),
+      photoList, picker, field('Short bio (optional)', bioIn),
+      h('button.btn.ghost', { onclick: e => busy(e.currentTarget, async () => {
+        const updated = await api('me/profile/', 'PATCH', { bio: bioIn.value.trim() });
+        me.bio = updated.bio; toast(t('Saved.'));
+      }) }, t('Save bio'))) : null;
     if (chaiProfileSection) {
+      chaiProfileSection.appendChild(h('div.row.wrap',
+        h('p.small.muted', t('Add photos so people know who they are meeting.')),
+        h('button.btn.ghost', { type: 'button', onclick: () => { view = 'profile'; draw(); } }, t('Add photos'))));
       chaiProfileSection.appendChild(h('div.row.wrap',
         h('a.btn.ghost', { href: '#/chai' }, t(me.chai_suspended ? 'Chai Invite status' : 'Open Chai Invites')),
         me.chai_suspended ? h('a.btn.ghost', { href: '/contact/' }, t('Contact support')) : null));
@@ -1356,6 +1427,7 @@
         } }, t('Delete my account'))),
       h('button.btn.ghost.account-signout', { onclick: FX.signOut }, t('Log out')));
     /* no Preferences tab any more: language is the header button, notifications and the design switch live on Profile */
+    if (photosCard) profilePanel.append(photosCard);
     if (designCard) profilePanel.append(designCard);
     const panels = { profile: profilePanel, security: securityPanel, privacy: privacyPanel };
     if (chaiProfileSection) panels.chai = chaiProfileSection;
@@ -1394,6 +1466,7 @@
       if (has('myposts')) activity.push(rowOf('image', 'My posts', '', null, { href: '#/myposts' }));
       if (has('saved')) activity.push(rowOf('mark', 'Saved offers', '', null, { href: '#/saved' }));
       if (has('rewards')) activity.push(rowOf('gift', 'My rewards', '', null, { href: '#/rewards' }));
+      if (has('ads')) activity.push(rowOf('share', 'Posters and banners', '', null, { href: '#/ads' }));
     } else if (S.role === 'owner') {
       /* the owner's "More" tab lands here: every shop section, grouped */
       const items = navItems().filter(i => i[0] !== 'account');
@@ -1404,6 +1477,7 @@
       });
     } else if (S.role === 'staff') {
       if (has('counter')) activity.push(rowOf('hash', 'Counter code', '', null, { href: '#/counter' }));
+      if (has('ads')) activity.push(rowOf('share', 'Posters and banners', '', null, { href: '#/ads' }));
     }
     const notif = pushToggleCard();
     const langRow = rowOf('globe', 'Language', '', () => { FX.setLang(FX.lang === 'hi' ? 'en' : 'hi'); FX.start(true); },

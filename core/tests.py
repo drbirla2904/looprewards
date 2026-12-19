@@ -260,23 +260,23 @@ class PurchaseUndoTest(APITestCase):
         self.entry = PurchaseEntry.objects.create(profile=self.profile, task=self.task, value=1)
         self.client.force_authenticate(user=self.owner)
 
-    def test_approved_purchase_can_be_undone_within_five_seconds(self):
+    def test_approved_purchase_can_be_undone_within_five_minutes(self):
         reviewed_at = timezone.now()
         with patch("core.services.timezone.now", return_value=reviewed_at):
             approved = self.client.post(f"/api/entries/{self.entry.pk}/review/", {"action": "approve"}, format="json")
         self.assertEqual(approved.data["status"], "approved")
         self.assertIsNotNone(approved.data["reviewed_at"])
 
-        with patch("core.services.timezone.now", return_value=reviewed_at + timedelta(seconds=5)):
+        with patch("core.services.timezone.now", return_value=reviewed_at + timedelta(minutes=5)):
             undone = self.client.post(f"/api/entries/{self.entry.pk}/reverse/", format="json")
         self.assertEqual((undone.status_code, undone.data["status"]), (200, "reversed"))
 
-    def test_approved_purchase_cannot_be_undone_after_five_seconds(self):
+    def test_approved_purchase_cannot_be_undone_after_five_minutes(self):
         reviewed_at = timezone.now()
         with patch("core.services.timezone.now", return_value=reviewed_at):
             self.client.post(f"/api/entries/{self.entry.pk}/review/", {"action": "approve"}, format="json")
 
-        with patch("core.services.timezone.now", return_value=reviewed_at + timedelta(seconds=5, microseconds=1)):
+        with patch("core.services.timezone.now", return_value=reviewed_at + timedelta(minutes=5, microseconds=1)):
             expired = self.client.post(f"/api/entries/{self.entry.pk}/reverse/", format="json")
         self.assertEqual(expired.status_code, 400)
         self.entry.refresh_from_db()
@@ -362,27 +362,27 @@ from .billing import mark_paid
 
 @override_settings(RAZORPAY_WEBHOOK_SECRET="whsec")
 class BillingTest(APITestCase):
-    def test_subscription_prices_are_99_monthly_and_999_yearly(self):
+    def test_only_the_500_yearly_plan_is_sold(self):
         owner = User.objects.create_user("9999999942", "secret1", role="owner")
         self.client.force_authenticate(user=owner)
         billing = self.client.get("/api/billing/").data
         public = self.client.get("/api/plans/").data
-        self.assertEqual(billing["plans"]["monthly"]["amount"], 9900)
-        self.assertEqual(billing["plans"]["yearly"]["amount"], 99900)
-        self.assertEqual(public["plans"]["monthly"]["amount"], 9900)
-        self.assertEqual(public["plans"]["yearly"]["amount"], 99900)
+        self.assertEqual(list(billing["plans"]), ["yearly"])
+        self.assertEqual(billing["plans"]["yearly"]["amount"], 50000)
+        self.assertEqual(list(public["plans"]), ["yearly"])
+        self.assertEqual(public["plans"]["yearly"]["amount"], 50000)
 
     def test_status_explains_expiry_window_and_available_payment_methods(self):
         owner = User.objects.create_user("9999999933", "secret1", role="owner")
         subscription = get_sub(owner)
         subscription.paid_until = timezone.now() - _td(days=1)
         subscription.save()
-        Payment.objects.create(owner=owner, plan="monthly", amount=9900, method="upi",
+        Payment.objects.create(owner=owner, plan="yearly", amount=50000, method="upi",
                                status="pending", utr="123456789012")
         self.client.force_authenticate(user=owner)
 
         with override_settings(RAZORPAY_KEY_ID="rzp_test_demo", RAZORPAY_KEY_SECRET="secret",
-                               RZP_PLAN_IDS={"monthly": "plan_monthly", "yearly": "plan_yearly"},
+                               RZP_PLAN_IDS={"monthly": "plan_yearly", "yearly": "plan_yearly"},
                                PLATFORM_UPI_ID="loop@upi", GRACE_DAYS=30, RETENTION_MONTHS=12):
             response = self.client.get("/api/billing/")
 
@@ -393,7 +393,7 @@ class BillingTest(APITestCase):
         self.assertTrue(response.data["autopay"])
         self.assertFalse(response.data["autorenew"])
         self.assertEqual(response.data["payment_mode"], "test")
-        self.assertEqual(response.data["pending_payment"]["plan"], "monthly")
+        self.assertEqual(response.data["pending_payment"]["plan"], "yearly")
         self.assertGreater(response.data["days_until_data_deletion"], 0)
 
     def test_status_disables_unconfigured_payment_methods(self):
@@ -403,7 +403,7 @@ class BillingTest(APITestCase):
             response = self.client.get("/api/billing/")
         self.assertEqual(response.data["payment_methods"], {"online": False, "upi": False})
         with override_settings(RAZORPAY_KEY_ID="rzp_test_demo", RAZORPAY_KEY_SECRET="secret",
-                               RZP_PLAN_IDS={"monthly": "plan_monthly", "yearly": ""}):
+                               RZP_PLAN_IDS={"monthly": "plan_yearly", "yearly": ""}):
             incomplete = self.client.get("/api/billing/")
         self.assertTrue(incomplete.data["autopay"])  # missing plan ids no longer hide AutoPay: plans are created on demand
         self.assertEqual(incomplete.data["payment_methods"]["online"], True)
@@ -433,14 +433,14 @@ class BillingTest(APITestCase):
         self.client.force_authenticate(user=owner)
         with override_settings(RAZORPAY_KEY_ID="rzp_test_demo", RAZORPAY_KEY_SECRET="test-secret"):
             with patch("core.billing._rzp_post", return_value={"id": "order_test_123"}) as gateway:
-                order = self.client.post("/api/billing/order/", {"plan": "monthly"}, format="json")
+                order = self.client.post("/api/billing/order/", {"plan": "yearly"}, format="json")
             self.assertEqual(order.status_code, 200)
             self.assertEqual(order.data, {
-                "order_id": "order_test_123", "amount": 9900, "currency": "INR", "key": "rzp_test_demo",
+                "order_id": "order_test_123", "amount": 50000, "currency": "INR", "key": "rzp_test_demo",
             })
             gateway.assert_called_once_with("orders", {
-                "amount": 9900, "currency": "INR", "receipt": gateway.call_args.args[1]["receipt"],
-                "notes": {"owner_id": str(owner.pk), "plan": "monthly"},
+                "amount": 50000, "currency": "INR", "receipt": gateway.call_args.args[1]["receipt"],
+                "notes": {"owner_id": str(owner.pk), "plan": "yearly"},
             })
             payment_id = "pay_test_123"
             signature = hmac.new(b"test-secret",
@@ -452,7 +452,7 @@ class BillingTest(APITestCase):
             self.assertEqual(invalid.status_code, 400)
             self.assertEqual(get_sub(owner).state, "trial")
             with patch("core.billing._rzp_get", return_value={
-                "status": "authorized", "order_id": "order_test_123", "amount": 9900, "currency": "INR",
+                "status": "authorized", "order_id": "order_test_123", "amount": 50000, "currency": "INR",
             }):
                 not_captured = self.client.post("/api/billing/verify/", {
                     "razorpay_order_id": "order_test_123", "razorpay_payment_id": payment_id,
@@ -461,7 +461,7 @@ class BillingTest(APITestCase):
             self.assertEqual(not_captured.status_code, 400)
             self.assertEqual(get_sub(owner).state, "trial")
             with patch("core.billing._rzp_get", return_value={
-                "status": "captured", "order_id": "order_test_123", "amount": 9900, "currency": "INR",
+                "status": "captured", "order_id": "order_test_123", "amount": 50000, "currency": "INR",
             }) as gateway_payment:
                 verified = self.client.post("/api/billing/verify/", {
                     "razorpay_order_id": "order_test_123", "razorpay_payment_id": payment_id,
@@ -598,9 +598,9 @@ class BillingTest(APITestCase):
         with override_settings(PLATFORM_UPI_ID="platform@upi"):
             status = self.client.get("/api/billing/")
             self.assertTrue(status.data["payment_methods"]["upi"])
-            self.assertIn("platform%40upi", status.data["upi_links"]["monthly"])
+            self.assertIn("platform%40upi", status.data["upi_links"]["yearly"])
             missing = self.client.post("/api/billing/upi/", {
-                "plan": "monthly", "utr": "UPI123456",
+                "plan": "yearly", "utr": "UPI123456",
             }, format="multipart")
             self.assertEqual(missing.status_code, 400)
 
@@ -609,7 +609,7 @@ class BillingTest(APITestCase):
             image.save(content, format="PNG")
             upload = SimpleUploadedFile("proof.png", content.getvalue(), content_type="image/png")
             submitted = self.client.post("/api/billing/upi/", {
-                "plan": "monthly", "utr": "UPI123456", "proof": upload,
+                "plan": "yearly", "utr": "UPI123456", "proof": upload,
             }, format="multipart")
             self.assertEqual(submitted.status_code, 201)
             payment = Payment.objects.get(pk=submitted.data["payment_id"])
@@ -635,10 +635,10 @@ class BillingTest(APITestCase):
 
     def test_payment_captured_webhook_activates_one_time_order_once(self):
         owner = User.objects.create_user("9999999929", "secret1", role="owner")
-        payment = Payment.objects.create(owner=owner, plan="monthly", amount=9900,
+        payment = Payment.objects.create(owner=owner, plan="yearly", amount=50000,
             method="gateway", status="created", order_id="order_webhook_1")
         body = json.dumps({"event": "payment.captured", "payload": {"payment": {"entity": {
-            "id": "pay_webhook_1", "order_id": payment.order_id, "amount": 9900, "currency": "INR",
+            "id": "pay_webhook_1", "order_id": payment.order_id, "amount": 50000, "currency": "INR",
         }}}}).encode()
         signature = hmac.new(b"whsec", body, hashlib.sha256).hexdigest()
         with override_settings(RAZORPAY_WEBHOOK_SECRET="whsec"):
@@ -654,9 +654,9 @@ class BillingTest(APITestCase):
         owner = User.objects.create_user("9999999935", "secret1", role="owner")
         self.client.force_authenticate(user=owner)
         with override_settings(RAZORPAY_KEY_ID="rzp_test_example", RAZORPAY_KEY_SECRET="test-secret",
-                               RZP_PLAN_IDS={"monthly": "plan_monthly", "yearly": "plan_yearly"}):
+                               RZP_PLAN_IDS={"monthly": "plan_yearly", "yearly": "plan_yearly"}):
             with patch("core.billing._rzp_post", return_value={"id": "sub_test_123"}) as gateway:
-                setup = self.client.post("/api/billing/autopay/", {"plan": "monthly"}, format="json")
+                setup = self.client.post("/api/billing/autopay/", {"plan": "yearly"}, format="json")
 
             self.assertEqual(setup.status_code, 200)
             self.assertEqual(setup.data, {
@@ -666,7 +666,7 @@ class BillingTest(APITestCase):
             gateway.assert_called_once()
             self.assertEqual(gateway.call_args.args[0], "subscriptions")
             body = gateway.call_args.args[1]
-            self.assertEqual((body["plan_id"], body["total_count"]), ("plan_monthly", 120))
+            self.assertEqual((body["plan_id"], body["total_count"]), ("plan_yearly", 10))
             self.assertEqual(body["customer_notify"], 1)
             self.assertEqual(body["start_at"], int(get_sub(owner).trial_ends.timestamp()))
 
@@ -695,9 +695,9 @@ class BillingTest(APITestCase):
 
         self.assertEqual(verified.status_code, 200)
         self.assertTrue(get_sub(owner).rzp_autorenew_active)
-        self.assertEqual(self.client.post("/api/billing/order/", {"plan": "monthly"}).status_code, 400)
+        self.assertEqual(self.client.post("/api/billing/order/", {"plan": "yearly"}).status_code, 400)
         self.assertEqual(self.client.post("/api/billing/upi/", {
-            "plan": "monthly", "utr": "123456789012",
+            "plan": "yearly", "utr": "123456789012",
         }).status_code, 400)
 
     def test_webhook_activates_once(self):
@@ -707,11 +707,11 @@ class BillingTest(APITestCase):
         subscription.rzp_autorenew_active = True
         subscription.save()
         body = json.dumps({"event": "subscription.charged", "payload": {
-            "subscription": {"entity": {"id": "sub_1", "plan_id": "plan_monthly"}},
-            "payment": {"entity": {"id": "pay_1", "order_id": "order_1", "amount": 9900}},
+            "subscription": {"entity": {"id": "sub_1", "plan_id": "plan_yearly"}},
+            "payment": {"entity": {"id": "pay_1", "order_id": "order_1", "amount": 50000}},
         }}).encode()
         sig = hmac.new(b"whsec", body, hashlib.sha256).hexdigest()
-        with override_settings(RZP_PLAN_IDS={"monthly": "plan_monthly", "yearly": "plan_yearly"}):
+        with override_settings(RZP_PLAN_IDS={"monthly": "plan_yearly", "yearly": "plan_yearly"}):
             for _ in range(2):  # replayed webhook must not extend twice
                 r = self.client.generic("POST", "/api/billing/webhook/", body, HTTP_X_RAZORPAY_SIGNATURE=sig)
                 self.assertEqual(r.status_code, 200)

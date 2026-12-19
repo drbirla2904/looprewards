@@ -32,6 +32,7 @@ urlpatterns = [
     path("rewards/<int:grant_id>/request/", ev.reward_redemption_request),
     path("me/shops/<str:code>/history/", v.customer_history),
     path("me/profile-image/", ex.profile_image),
+    path("me/photos/", ex.my_photos), path("me/photos/<int:pk>/", ex.my_photo),
     path("b/<str:code>/report/", rp.report),
     path("b/<str:code>/reward-activity/", rp.reward_activity),
     path("notifications/", rp.notifications), path("notifications/read/", rp.notifications_read),

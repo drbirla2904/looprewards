@@ -50,7 +50,7 @@ DESIGN_BRANDING = {
     "organic": {"brand": "#47785b", "background": "#f5f7ef", "icon_start": "#79a985",
                 "icon_end": "#345a43", "icon_accent": "#d8a84e"},
 }
-ASSET_VERSION = "3.27.0"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
+ASSET_VERSION = "3.31.0"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
 SEO_TITLE = "OFFLet | Digital Loyalty Rewards for Local Shops"
 SEO_DESCRIPTION = ("OFFLet helps local shops bring customers back with digital loyalty cards, QR-code rewards, "
                   "bookings and offers. Start a free trial with no app to install.")
@@ -198,6 +198,21 @@ def domain_qr_download(request):
     return response
 
 
+def offlet_qr_png(request):
+    """PNG QR of OFFLet itself, used by the in-app Posters and banners page. With ?ref=CODE (an approved
+    partner code) it points at that partner's referral link instead. Public: it only encodes public URLs."""
+    import io
+    ref = re.sub(r"[^A-Za-z0-9]", "", request.GET.get("ref", ""))[:10].upper()
+    url = f"{settings.BASE_URL}/"
+    if ref and Vendor.objects.filter(code=ref, status="approved").exists():
+        url = f"{settings.BASE_URL}/app/?ref={ref}"
+    buf = io.BytesIO()
+    segno.make(url, error="h" if not ref else "m").save(buf, kind="png", scale=10, border=4)
+    response = HttpResponse(buf.getvalue(), content_type="image/png")
+    response["Cache-Control"] = "public, max-age=3600"
+    return response
+
+
 def classic(request):
     """The previous single-file UI, kept one release as a fallback (/app/classic/)."""
     html = (WEB / "app_classic.html").read_text(encoding="utf-8")
@@ -341,10 +356,10 @@ def icon(request):
 _FLYER = {
     "en": {"h": "Make customers come back.", "sub": "Stamp cards, rewards and bookings for your shop. Customers scan a QR code. No app to install.",
            "b": ["Set up in one minute with a ready-made program for your business type", "Approve purchases from your phone, see who is slipping away, send win-back offers",
-                 "Free {t}-day trial, then from \u20b9{m} a month (GST included)"], "scan": "Scan to start your free trial", "by": "Your OFFLet partner"},
+                 "Free {t}-day trial, then \u20b9{m} a year (GST included)"], "scan": "Scan to start your free trial", "by": "Your OFFLet partner"},
     "hi": {"h": "ग्राहकों को वापस लाइए।", "sub": "आपकी दुकान के लिए स्टैम्प कार्ड, रिवॉर्ड और बुकिंग। ग्राहक QR कोड स्कैन करते हैं। कोई ऐप इंस्टॉल नहीं।",
            "b": ["अपने बिज़नेस के हिसाब से तैयार प्रोग्राम के साथ एक मिनट में सेटअप", "फ़ोन से खरीदारी अप्रूव करें, देखें कौन दूर हो रहा है, वापसी ऑफ़र भेजें",
-                 "{t} दिन फ़्री ट्रायल, फिर \u20b9{m} महीने से (GST सहित)"], "scan": "फ़्री ट्रायल शुरू करने के लिए स्कैन करें", "by": "आपका OFFLet पार्टनर"},
+                 "{t} दिन फ़्री ट्रायल, फिर \u20b9{m} सालाना (GST सहित)"], "scan": "फ़्री ट्रायल शुरू करने के लिए स्कैन करें", "by": "आपका OFFLet पार्टनर"},
 }
 
 
@@ -353,9 +368,9 @@ def partner_flyer(request, code):
     v = get_object_or_404(Vendor.objects.select_related("user"), code=code.upper(), status="approved")
     lang = "hi" if request.GET.get("lang") == "hi" else "en"
     t = _FLYER[lang]
-    monthly = settings.PLANS.get("monthly", {}).get("amount", 0) // 100
+    yearly = settings.PLANS["yearly"]["amount"] // 100
     qr = segno.make(f"{settings.BASE_URL}/app/?ref={v.code}", error="m").svg_inline(scale=6, border=2, dark="#000", light="#fff")
-    bullets = "".join(f"<li>{escape(x.format(t=settings.TRIAL_DAYS, m=monthly))}</li>" for x in t["b"])
+    bullets = "".join(f"<li>{escape(x.format(t=settings.TRIAL_DAYS, m=yearly))}</li>" for x in t["b"])
     html = f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8"><title>OFFLet</title>
 <meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap"><style>
 @page{{size:A4;margin:0}}body{{margin:0;font-family:Hind,"Noto Sans Devanagari",system-ui,sans-serif;color:#15192b}}

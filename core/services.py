@@ -302,6 +302,9 @@ def _dist_m(lat1, lng1, lat2, lng2):
     return 6371000 * 2 * asin(sqrt(a))
 
 
+UNDO_MINUTES = 5   # v3.30: owners can undo an approval for 5 minutes
+
+
 @transaction.atomic
 def reverse_entry(entry, actor):
     entry = PurchaseEntry.objects.select_for_update(of=("self",)).select_related(
@@ -312,8 +315,8 @@ def reverse_entry(entry, actor):
         raise PermissionDenied()
     if entry.status != "approved":
         raise ValidationError("Only approved entries can be undone.")
-    if not entry.reviewed_at or timezone.now() > entry.reviewed_at + timedelta(seconds=5):
-        raise ValidationError("The 5-second undo window has expired.")
+    if not entry.reviewed_at or timezone.now() > entry.reviewed_at + timedelta(minutes=UNDO_MINUTES):
+        raise ValidationError("The 5-minute undo window has expired.")
     if entry.task_id:
         if PurchaseEntry.objects.filter(
             profile=entry.profile, task=entry.task, status="approved", reviewed_at__gt=entry.reviewed_at,

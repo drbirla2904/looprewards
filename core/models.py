@@ -64,6 +64,17 @@ class User(AbstractUser):  # username == mobile number
     match_pref = models.CharField(max_length=12, choices=MATCH_PREFERENCES, default="anyone")
     chai_trust_score = models.PositiveSmallIntegerField(default=100)
     chai_suspended = models.BooleanField(default=False)
+    bio = models.CharField(max_length=100, blank=True)  # shown to people you meet through Chai Invite
+
+
+class UserPhoto(models.Model):
+    """Up to two extra profile photos. They are shown only to people a Chai Invite connects you with."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="photos")
+    image = models.ImageField(upload_to=_profile_image_path)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ("created_at", "id")
 
 
 class Business(models.Model):
@@ -108,6 +119,7 @@ class Business(models.Model):
     ugc_enabled = models.BooleanField(default=False)
     ugc_reward_coins = models.PositiveIntegerField(default=20)
     ugc_reward_item = models.CharField(max_length=60, blank=True, default="")   # optional free item, e.g. "Free chai"
+    ugc_reward_image = models.ImageField(upload_to=_offer_image_path, blank=True)   # v3.30: picture of that free item
 
     def __str__(self):
         return self.name
@@ -313,6 +325,7 @@ class CoinReward(models.Model):
     title = models.CharField(max_length=120)
     description = models.CharField(max_length=240, blank=True)
     cost = models.PositiveIntegerField()
+    image = models.ImageField(upload_to=_offer_image_path, blank=True)   # v3.30: picture of the shop item
     active = models.BooleanField(default=True)
     created_at = models.DateTimeField(auto_now_add=True)
 

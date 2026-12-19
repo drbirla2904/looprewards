@@ -15,7 +15,7 @@
       [ICONS + 'offlet-discount-tag.svg', 'Win-back offers', 'Message customers who opted in.'],
       [ICONS + 'offlet-rewards-card.svg', 'Double-stamp boosts', 'Reward visits during quiet hours. Undo changes safely.'],
       ['📅', 'Bookings', 'Take appointment requests and credit completed visits.'],
-      ['📊', 'Honest insights', 'See return visits, busy hours, redemptions and ratings.'],
+      ['📊', 'Honest insights', 'See return visits, busy hours, claims and ratings.'],
       ['🖨️', 'Print kit', 'Print branded counter cards and posters.'],
       ['🔒', 'Private by design', 'Each shop sees only its own customers.']],
     customers: [[ICONS + 'offlet-rewards-card.svg', 'Digital stamp cards', 'Track rewards at every shop in one place.'],
@@ -59,7 +59,7 @@
         const p = plans.plans[k], best = k === 'yearly', save = plans.plans.monthly ? plans.plans.monthly.amount * 12 - p.amount : 0;
         return h('div.plan' + (best ? '.best' : ''), best && save > 0 ? h('span.ribbon', t('Save {a}', { a: FX.rupee(save / 100) })) : null,
           h('h3', t(p.label)), h('div.price', FX.rupee(p.amount / 100), h('small', ' / ' + t(best ? 'year' : 'month'))), h('small.muted', t('Includes GST')),
-          h('ul', ['Unlimited customers and rewards', 'Counter code and instant approvals', 'Offers, boosts and bookings', 'Hindi and English for your customers'].map(f => h('li', t(f)))),
+          h('ul', ['Unlimited customers and rewards', 'Counter code and instant approvals', 'Offers and bookings', 'Hindi and English for your customers'].map(f => h('li', t(f)))),
           h('button.btn.lg' + (best ? '.gold' : ''), { onclick: toStart }, t('Start free trial')));
       })))) : null;
     return h('div.land',

@@ -245,10 +245,20 @@ def owner_settings(request, code):
         if "reward_item" in request.data:
             biz.ugc_reward_item = _item(request.data["reward_item"])
             fields.append("ugc_reward_item")
+        item_image = request.FILES.get("reward_image")
+        if item_image:
+            from .security import check_image_upload
+            check_image_upload(item_image, label="gift picture")
+            biz.ugc_reward_image = item_image
+            fields.append("ugc_reward_image")
+        elif str(request.data.get("remove_reward_image", "")).lower() in ("1", "true") or (
+                "reward_item" in request.data and not biz.ugc_reward_item):
+            biz.ugc_reward_image = ""
+            fields.append("ugc_reward_image")
         if fields:
-            biz.save(update_fields=fields)
+            biz.save(update_fields=list(dict.fromkeys(fields)))
     week = biz.ugc_posts.filter(created_at__gte=timezone.now() - timedelta(days=7)).exclude(status__in=("withdrawn", "failed")).count()
-    return Response({"enabled": biz.ugc_enabled, "reward_coins": biz.ugc_reward_coins, "reward_item": biz.ugc_reward_item, "instagram": _ig_status(biz), "week": week,
+    return Response({"enabled": biz.ugc_enabled, "reward_coins": biz.ugc_reward_coins, "reward_item": biz.ugc_reward_item, "reward_image_url": _url(biz.ugc_reward_image), "instagram": _ig_status(biz), "week": week,
                      "reels_available": ugc_render.ffmpeg_ready()})
 
 

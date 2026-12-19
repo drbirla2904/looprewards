@@ -148,6 +148,14 @@ for key, (label, hi, emoji) in ADDITIONAL_CATEGORIES.items():
     BLUEPRINTS[key] = blueprint
 
 
+# v3.30: no starter "boosts" and no "visit N times" starter rewards. Owners can still add their own.
+for _bp in BLUEPRINTS.values():
+    _bp["boosts"] = []
+    _keep = [t for t in _bp["tasks"] if t["type"] != "visit"]
+    if _keep:
+        _bp["tasks"] = _keep
+
+
 def catalog():
     """Return picker summaries and editable starter data for business registration."""
     return [{"key": k, "label": b["label"], "hi": b["hi"], "emoji": b["emoji"], "bookings": b["bookings"],

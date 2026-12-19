@@ -18,7 +18,7 @@ def page(request, page):
     P = settings.PLANS
     ctx = {"c": settings.COMPANY, "trial": settings.TRIAL_DAYS, "grace": settings.GRACE_DAYS,
            "retention": settings.RETENTION_MONTHS, "gst": settings.GST_RATE,
-           "monthly": P["monthly"]["amount"] // 100, "yearly": P["yearly"]["amount"] // 100,
+           "yearly": P["yearly"]["amount"] // 100,
            "seo_title": SEO[page][0], "seo_description": SEO[page][1],
            "seo_canonical": settings.BASE_URL.rstrip("/") + f"/{page}/",
            "seo_image": settings.BASE_URL.rstrip("/") + "/static/app/offlet-icon-512.png"}

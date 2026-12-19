@@ -620,7 +620,7 @@ class WalletBlueprintBrandingTests(GrowthBase):
         self.assertEqual(b.perk_rewards.count(), 2)
         self.client.post(f"/api/b/{self.code}/blueprint/", {"key": "salon"}, format="json")
         b.refresh_from_db()
-        self.assertEqual((b.services.count(), b.perk_rewards.count(), b.boosts.count()), (4, 2, 1))
+        self.assertEqual((b.services.count(), b.perk_rewards.count(), b.boosts.count()), (4, 2, 0))
         self.assertEqual(self.client.post(f"/api/b/{self.code}/blueprint/", {"key": "nope"}, format="json").status_code, 400)
         catalog = self.client.get("/api/blueprints/").data
         self.assertEqual(len(catalog), 16)

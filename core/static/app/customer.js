@@ -511,8 +511,7 @@
               ? h('div.local-offer-list', ...visibleOffers.slice(1).map(item => h('span', item.title || (item.offer_type === 'percent_off' ? Number(item.value) + '% off' : t('Special offer')))))
               : null,
             offer && offer.ends_on ? h('small', t('Valid till {d}', { d: FX.fmtDate(offer.ends_on) })) : null,
-            h('div.row.s', offer ? h('button.btn.sm.offer-cta', { type: 'button', onclick: () => { location.hash = '#' + offerHash; } }, t('View offer')) : null,
-              shop.lat != null && shop.lng != null ? h('button.btn.ghost.sm.offer-cta', { type: 'button', onclick: () => window.open('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(shop.lat + ',' + shop.lng), '_blank', 'noopener') }, '📍 ' + t('Directions')) : null))
+            h('div.row.s', shop.lat != null && shop.lng != null ? h('button.btn.ghost.sm.offer-cta', { type: 'button', onclick: () => window.open('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(shop.lat + ',' + shop.lng), '_blank', 'noopener') }, '📍 ' + t('Directions')) : null))
           : null;
         const card = h('article.local-offer-card', { role: 'link', tabindex: '0', 'aria-label': t('View offers from {shop}', { shop: shop.name }), onclick: e => {
           if (e.target.closest('button')) return;
@@ -1056,7 +1055,7 @@
     const m = modal(tk.title, h('div.stack', h('div.grab'),
       tk.rewards[0] ? h('div.row', h('span', { style: 'font-size:calc(22px * var(--font-scale, .8))' }, '🎁'), h('small.muted', t('Reward: {r}', { r: tk.rewards[0].title }))) : null,
       isVisit ? h('p.muted', t('Records one visit.')) : [h('div.field', h('span', t(TYPE_HINT[tk.type])), val._wrap), quick],
-      h('div.field', h('span', t('Counter code (optional)')), h('div.cc-row', cc, window.BarcodeDetector && window.isSecureContext ? h('button.btn.soft', { type: 'button', onclick: () => FX.scanShopQR({ title: 'Scan counter QR', parse: counterCodeFrom, onCode: c => { cc.value = c; setNote(); toast(t('Counter code added.')); } }) }, FX.ico('scan'), t('Scan')) : null), h('small', t('Scan the QR at the counter for instant approval.'))),
+      h('div.field', h('span', t('Counter code (optional)')), h('div.cc-row', cc, window.isSecureContext ? h('button.btn.soft', { type: 'button', onclick: () => FX.scanShopQR({ title: 'Scan counter QR', parse: counterCodeFrom, onCode: c => { cc.value = c; setNote(); toast(t('Counter code added.')); } }) }, FX.ico('scan'), t('Scan')) : null), h('small', t('Scan the QR at the counter for instant approval.'))),
       bill.el,
       progress.el, note, err, go), { cls: 'sheet' });
     if (val) setTimeout(() => val.focus && val.focus(), 250);
@@ -1078,14 +1077,14 @@
     const requestStatus = g.redemption_request_status;
     const requestButton = () => h('button.btn.gold.sm', { onclick: e => busy(e.target, async () => {
       await api('rewards/' + g.id + '/request/', 'POST');
-      toast(t('Redemption request sent. The shop will approve it.'));
+      toast(t('Claim request sent. The shop will approve it.'));
       FX.render(true);
-    }) }, t('Request redemption'));
+    }) }, t('Claim reward'));
     const requestActions = g.status === 'active' ? requestStatus === 'pending'
       ? h('div.ticket-actions', h('span.pill.warn', t('Waiting for shop approval')),
         h('button.btn.ghost.sm', { onclick: e => busy(e.target, async () => {
           await api('rewards/' + g.id + '/request/', 'DELETE');
-          toast(t('Redemption request cancelled.'));
+          toast(t('Claim request cancelled.'));
           FX.render(true);
         }) }, t('Cancel request')))
       : h('div.ticket-actions',
@@ -1111,7 +1110,7 @@
     if (g.status === 'active') {
       /* redemption at a glance: ask the shop, they approve, show the pass */
       const at = requestStatus === 'pending' ? 1 : 0;
-      content.push(h('ol.rd-steps', { 'aria-label': t('Redemption steps') },
+      content.push(h('ol.rd-steps', { 'aria-label': t('How to claim') },
         [['Ask', 'Request'], ['Approve', 'Shop approves'], ['Enjoy', 'Show at counter']].map(([k, label], i) =>
           h('li' + (i < at ? '.done' : i === at ? '.now' : ''), h('i', i < at ? '✓' : String(i + 1)), h('span', t(label))))));
       content.push(h('div.ticket-controls', requestActions,
@@ -1205,6 +1204,7 @@
       coins.enabled && coins.rewards.length ? coins.rewards.map(reward => {
         const can = coins.balance >= reward.cost;
         return h('div.li.coin-reward-row',
+          reward.image_url ? h('img.coin-thumb', { src: reward.image_url, alt: reward.title, loading: 'lazy' }) : null,
           h('div.grow.stack.s', h('div.row.wrap', h('b', reward.title), pill(t('{n} coins', { n: reward.cost }), can ? 'ok' : 'info')),
             reward.description ? h('small.muted', reward.description) : null,
             can ? null : h('div.bar.thin', h('i', { style: { width: Math.min(100, Math.floor(100 * coins.balance / reward.cost)) + '%' } }))),
@@ -1212,17 +1212,17 @@
             if (!await FX.confirmBox(t('Request {item} for {n} coins? The shop must approve it.', { item: reward.title, n: reward.cost }), t('Request item'))) return;
             await busy(e.target, async () => {
               await api('coin-rewards/' + reward.id + '/request/', 'POST', {});
-              toast(t('Coin redemption requested. The shop will review it.'));
+              toast(t('Coin claim requested. The shop will review it.'));
               await onChange();
             });
           } }, can ? t('Get it') : t('{n} to go', { n: reward.cost - coins.balance })));
       }) : coins.enabled ? empty('No coin rewards available', 'The shop has not added any coin rewards yet.') :
-        h('p.small.muted', t('Coin redemption is paused by the shop.')),
+        h('p.small.muted', t('Coin claims are paused by the shop.')),
       history.length ? h('details', h('summary.muted', t('Coin history')),
         h('div.stack.s', { style: 'margin-top:10px' }, history.map(it => h('div.li',
           h('div.grow', h('b', coinWhy(it)), h('small.muted', FX.fmtDT(it.at))),
           h('b.num.coin-delta' + (it.delta > 0 ? '.up' : '.down'), (it.delta > 0 ? '+' : '') + it.delta))))) : null,
-      coins.redemptions.filter(r => r.status !== 'pending').length ? h('details', h('summary.muted', t('Coin redemption history')),
+      coins.redemptions.filter(r => r.status !== 'pending').length ? h('details', h('summary.muted', t('Coin claim history')),
         h('div.stack.s', { style: 'margin-top:10px' }, coins.redemptions.filter(r => r.status !== 'pending').map(item => h('div.li',
           h('div.grow', h('b', item.title), h('small.muted', t('{n} coins', { n: item.coins }) + ' · ' + item.code)),
           pill(t(item.status), item.status === 'approved' ? 'ok' : ''))))) : null);
@@ -1624,6 +1624,39 @@
       st.first_invite_free ? h('p.small.chai-reward-note', t('Your first invite is free. After that, each invite costs the shop\'s coin fee, paid from your coins at that shop.')) : null,
       h('div.row.wrap', invite));
   }
+  /* a small person row; tap to see their profile before you decide */
+  function chaiPerson(p, onOpen) {
+    const photo = p.photos && p.photos[0];
+    const av = photo ? h('img.cp-av', { src: photo, alt: '' }) : h('span.cp-av.ph', (p.name || '?').slice(0, 1).toUpperCase());
+    return h('button.cp-row', { type: 'button', onclick: onOpen, 'aria-label': t('View profile') }, av,
+      h('span.grow', h('b', p.name + (p.age ? ', ' + p.age : '')),
+        h('small', p.trusted ? '⭐ ' + t('Trusted chai regular') : p.meetups ? t('{n} meet-ups done', { n: p.meetups }) : t('New to Chai Invite'))),
+      h('span.cp-go', t('View profile'), ' ›'));
+  }
+  /* the profile sheet: photos, age, bio, track record, and the decision buttons */
+  function chaiProfileSheet(p, request, actions) {
+    const photos = (p.photos || []);
+    const gallery = photos.length
+      ? h('div.cp-gallery', { tabindex: '0', 'aria-label': t('Photos') }, photos.map(u => h('img', { src: u, alt: t('Photo of {name}', { name: p.name }) })))
+      : h('div.cp-gallery.none', h('span.cp-av.ph.big', (p.name || '?').slice(0, 1).toUpperCase()), h('small', t('No photo added yet')));
+    const dots = photos.length > 1 ? h('div.cp-dots', photos.map((_, i) => h('i' + (i === 0 ? '.on' : '')))) : null;
+    if (dots) gallery.addEventListener('scroll', () => {
+      const i = Math.round(gallery.scrollLeft / gallery.clientWidth);
+      [...dots.children].forEach((d, k) => d.classList.toggle('on', k === i));
+    }, { passive: true });
+    const m = modal(t('Before you accept'), h('div.stack.cp-sheet', gallery, dots,
+      h('div.stack.s', h('h2', p.name + (p.age ? ', ' + p.age : '')),
+        p.bio ? h('p', p.bio) : h('p.muted', t('No bio yet')),
+        h('div.row.wrap.s', p.trusted ? pill(t('Trusted chai regular'), 'ok') : null,
+          pill(p.meetups ? t('{n} meet-ups done', { n: p.meetups }) : t('First meet-up'), p.meetups ? 'info' : ''),
+          pill(t('Member since {y}', { y: p.member_since }), ''))),
+      request ? h('div.cp-plan', h('b', request.shop), h('div.small.muted', FX.fmtDT(request.time_slot_start)),
+        h('div.small', [t(request.item), t(request.topic), t(request.pay_type === 'treat' ? 'I will treat' : 'Split')].join(' · ')),
+        request.note ? h('p.small.muted', '“' + request.note + '”') : null) : null,
+      h('p.small.muted.cp-safe', '🔒 ' + t('Their phone number and exact location stay private. You meet at a partner shop.')),
+      actions ? actions(() => m.close()) : null), { cls: 'sheet' });
+    return m;
+  }
   R.chai = async function (args) {
     if (!S.user || !S.user.chai_enabled) return empty('Chai Invite is unavailable', 'This feature is turned off right now.');
     if (S.user.chai_suspended) return h('div.stack.l', h('h1', t('Chai Invites')),
@@ -1645,22 +1678,27 @@
       api('chai/invites/'), api('chai/requests/'), api('chai/matches/'), api('chai/stats/').catch(() => null)
     ]);
     const inviteCards = incoming.map(entry => {
-      const request = entry.request;
+      const request = entry.request, who = entry.from;
+      const accept = e => busy(e.currentTarget, async () => {
+        const result = await api('chai/requests/' + request.id + '/accept/', 'POST', {});
+        FX.go('chai/' + result.id);
+      });
+      const decline = e => busy(e.currentTarget, async () => {
+        await api('chai/requests/' + request.id + '/decline/', 'POST', {});
+        await FX.render(true);
+      });
+      const openProfile = () => chaiProfileSheet(who, request, () => h('div.row.wrap',
+        h('button.btn.grow', { onclick: accept }, t('Accept')), h('button.btn.ghost', { onclick: decline }, t('Decline'))));
       return h('div.card.stack.chai-invite-card',
         h('div.row.between', h('div.grow', h('b', request.shop), h('div.small.muted', FX.fmtDT(request.time_slot_start))),
           pill(t('New invite'), 'info')),
+        who ? chaiPerson(who, openProfile) : null,
         h('div.small', [t(request.item), t(request.topic), t(request.pay_type === 'treat' ? 'I will treat' : 'Split')].join(' · ')),
         h('p.small.chai-reward-note', t('Free to join. Scan the shop counter code together when you meet.')),
         request.note ? h('p.small.muted', request.note) : null,
         h('div.row.wrap',
-          h('button.btn', { onclick: async e => busy(e.currentTarget, async () => {
-            const result = await api('chai/requests/' + request.id + '/accept/', 'POST', {});
-            FX.go('chai/' + result.id);
-          }) }, t('Accept')),
-          h('button.btn.ghost', { onclick: async e => busy(e.currentTarget, async () => {
-            await api('chai/requests/' + request.id + '/decline/', 'POST', {});
-            await FX.render(true);
-          }) }, t('Decline'))));
+          h('button.btn', { onclick: who ? openProfile : accept }, t(who ? 'View profile and accept' : 'Accept')),
+          h('button.btn.ghost', { onclick: decline }, t('Decline'))));
     });
     const waiting = ownRequests.filter(row => row.status === 'open').map(row => {
       const canWiden = Date.now() >= new Date(row.created_at).getTime() + 5 * 60000;
@@ -1735,8 +1773,9 @@
     return h('div.stack.l', h('a.btn.ghost', { href: '#/chai' }, t('Back to Chai Invites')),
       h('div.card.stack.chai-status', h('div.row.between', h('div.grow', h('h1', t('Meet-up status')), h('div.muted', request.shop)),
         pill(chaiStatusLabel(match.status), match.status === 'completed' ? 'ok' : match.status === 'active' ? 'warn' : '')),
-        match.other_user ? h('div.row.chai-person', h('span.chai-avatar', match.other_user.avatar), h('b', match.other_user.name),
-          match.other_user.trusted ? pill(t('Trusted chai regular'), 'ok') : null) : null,
+        match.other_user ? (match.other_user.profile ? chaiPerson(match.other_user.profile, () => chaiProfileSheet(match.other_user.profile, null, null))
+          : h('div.row.chai-person', h('span.chai-avatar', match.other_user.avatar), h('b', match.other_user.name),
+          match.other_user.trusted ? pill(t('Trusted chai regular'), 'ok') : null)) : null,
         h('div.small', [t(request.item), t(request.topic), t(request.pay_type === 'treat' ? 'I will treat' : 'Split')].join(' · ')),
         match.status === 'active' ? h('div.stack', h('p.muted', t('Meet at the shop during your agreed time slot. Each person scans the shop counter QR to confirm.')),
           h('div.row.wrap', pill(match.requester_scanned ? t('Requester scanned') : t('Requester has not scanned'), match.requester_scanned ? 'ok' : 'warn'),

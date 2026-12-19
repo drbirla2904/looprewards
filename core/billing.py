@@ -37,7 +37,7 @@ def mark_paid(pk, gateway_payment_id=""):
     old_end = sub.paid_until or sub.trial_ends
     lapse = max(timedelta(0), now - old_end)  # how long the shop was paused
     base = max(now, old_end)  # no back-charge for the gap, no overlap with trial
-    sub.paid_until = base + timedelta(days=settings.PLANS[p.plan]["days"])
+    sub.paid_until = base + timedelta(days={**settings.LEGACY_PLANS, **settings.PLANS}[p.plan]["days"])
     sub.save()
     if lapse > timedelta(0):  # returning shop: keep customers whole, extend their reward dates by the paused time
         RewardGrant.objects.filter(profile__business__owner=p.owner, status="active", expires_at__gt=old_end).update(
@@ -71,7 +71,7 @@ def revoke_period(pk):
     p.save()
     sub = get_sub(p.owner)
     if sub.paid_until:
-        new_end = sub.paid_until - timedelta(days=settings.PLANS.get(p.plan, {}).get("days", 0))
+        new_end = sub.paid_until - timedelta(days={**settings.LEGACY_PLANS, **settings.PLANS}.get(p.plan, {}).get("days", 0))
         still_paid = Payment.objects.filter(owner=p.owner, status="paid").exists()
         sub.paid_until = new_end if (still_paid or new_end > sub.trial_ends) else None
         sub.save(update_fields=["paid_until"])
@@ -95,8 +95,7 @@ def _active_plan(sub):
 
 
 def _check_plan_change(sub, plan):
-    if plan == "monthly" and _active_plan(sub) == "yearly":
-        raise ValidationError("Your yearly plan is active. You can choose a monthly plan after it ends.")
+    return None
 
 
 def upi_link(plan, owner_id):
@@ -303,7 +302,7 @@ def webhook(request):
             sub = Subscription.objects.select_for_update().filter(rzp_sub_id=se.get("id", "x")).select_related("owner").first()
             if sub and plan and pay.get("id") and not Payment.objects.filter(payment_id=pay["id"]).exists():
                 p = Payment.objects.create(owner=sub.owner, plan=plan, method="gateway", status="pending",
-                    amount=pay.get("amount") or settings.PLANS[plan]["amount"], order_id=pay.get("order_id") or "")
+                    amount=pay.get("amount") or {**settings.LEGACY_PLANS, **settings.PLANS}[plan]["amount"], order_id=pay.get("order_id") or "")
                 mark_paid(p.pk, pay["id"])
     if ev.get("event") == "payment.failed":  # tell the owner right away instead of leaving them guessing
         order_id = pay.get("order_id")

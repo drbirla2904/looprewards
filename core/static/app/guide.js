@@ -9,7 +9,7 @@
   const GUIDE = {
     customer: {
       title: 'How OFFLet works', sub: 'Collect rewards at the shops you love.', icon: 'gift',
-      flow: [['qr', 'Scan', 'Scan a shop QR to join. No forms.'], ['card', 'Visit', 'Pay at the shop. They confirm your visit.'], ['star', 'Earn', 'Stamps, spend progress and coins grow.'], ['gift', 'Redeem', 'Show your reward code at the counter.']],
+      flow: [['qr', 'Scan', 'Scan a shop QR to join. No forms.'], ['card', 'Visit', 'Pay at the shop. They confirm your visit.'], ['star', 'Earn', 'Stamps, spend progress and coins grow.'], ['gift', 'Claim', 'Show your reward code at the counter.']],
       features: [
         ['home', 'Your shops', 'Every shop card in one place.', ['Each shop shows stamps, spend progress and your next gift.', 'Tap a shop to see its offers, rating and rewards.'], ''],
         ['gift', 'Rewards', 'See what is ready to use.', ['Ready rewards appear when you reach the goal.', 'Open one and show the code at the counter.', 'Coins can be spent on rewards too.'], 'rewards'],
@@ -23,9 +23,9 @@
       title: 'How OFFLet works', sub: 'Bring customers back, one visit at a time.', icon: 'home',
       flow: [['home', 'Set up', 'Add your shop name, logo and details.'], ['gift', 'Add a reward', 'Pick a starter reward in one tap.'], ['qr', 'Print your QR', 'Put the QR card at the counter.'], ['check', 'Approve visits', 'Customers scan. You approve the purchase.'], ['chart', 'Grow', 'Offers, Quick Sell, spin and customer posts.']],
       features: [
-        ['home', 'Today', 'Your daily home.', ['Approve or decline purchases.', 'See bookings, redemptions and customer posts waiting.'], ''],
+        ['home', 'Today', 'Your daily home.', ['Approve or decline purchases.', 'See bookings, claims and customer posts waiting.'], ''],
         ['users', 'Customers', 'Who visits and how often.', ['See each customer, their stamps and visits.'], 'customers'],
-        ['gift', 'Rewards', 'What customers earn.', ['Stamp cards, spend goals and coin rewards.', 'Quick add a starter reward in one tap.', 'Redeem a customer code when they claim.'], 'rewards'],
+        ['gift', 'Rewards', 'What customers earn.', ['Stamp cards, spend goals and coin rewards.', 'Quick add a starter reward in one tap.', 'Check a customer code when they claim.'], 'rewards'],
         ['mega', 'Offers', 'Promote a deal.', ['Create an offer. Customers nearby see it in Local offers.'], 'campaigns'],
         ['image', 'Quick Sell', 'Clear stock fast.', ['Post a discounted item with a photo.', 'It shows to customers as a short, timed deal.'], 'posts'],
         ['image', 'Customer posts', 'Free content from customers.', ['Customers send photos and reels from your shop.', 'You approve, edit the caption and give coins.', 'Connect Instagram to post approved ones with one tap.'], 'ugc'],
@@ -34,11 +34,11 @@
         ['chart', 'Insights', 'See what works.', ['Visits, rewards and offers over time.'], 'insights'],
         ['share', 'Refer and earn', 'Invite other shops.', ['Share your link. Earn when they subscribe.'], 'refer'],
         ['card', 'Billing', 'Your plan.', ['Start with a free trial, then pick a plan.'], 'billing']],
-      faq: [['What does it cost?', 'A free trial first. Then a simple monthly or yearly plan.'], ['Do customers need to pay?', 'No. Customers use OFFLet free.']]
+      faq: [['What does it cost?', 'A free trial first. Then one simple yearly plan.'], ['Do customers need to pay?', 'No. Customers use OFFLet free.']]
     },
     staff: {
       title: 'How OFFLet works', sub: 'Help customers at the counter.', icon: 'check',
-      flow: [['check', 'Open the queue', 'New purchases show up here.'], ['users', 'Check', 'Match the customer and the bill.'], ['gift', 'Approve or redeem', 'Approve the visit, or redeem a reward code.']],
+      flow: [['check', 'Open the queue', 'New purchases show up here.'], ['users', 'Check', 'Match the customer and the bill.'], ['gift', 'Approve or claim', 'Approve the visit, or claim a reward code.']],
       features: [
         ['check', 'Queue', 'Purchases waiting for you.', ['Approve or decline each one.'], ''],
         ['cal', 'Bookings', 'Customer bookings.', ['See today and upcoming bookings.'], 'bookings'],

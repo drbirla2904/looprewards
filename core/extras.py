@@ -474,3 +474,34 @@ def admin_stats(request):
         "customers": User.objects.filter(role="customer").count(),
         "entries_today": PurchaseEntry.objects.filter(created_at__date=timezone.localdate()).count(),
         "vendors_pending": Vendor.objects.filter(status="pending").count()})
+
+
+MAX_EXTRA_PHOTOS = 2
+
+
+@api_view(["GET", "POST"])
+def my_photos(request):
+    """Up to two extra photos (besides the main profile picture) for Chai Invite."""
+    from .models import UserPhoto
+    from .security import check_image_upload
+    user = request.user
+    if request.method == "POST":
+        upload = request.FILES.get("image")
+        if not upload:
+            raise ValidationError({"image": "Choose a photo."})
+        check_image_upload(upload, max_bytes=5 * 1024 * 1024, label="photo")
+        with transaction.atomic():
+            user = type(user).objects.select_for_update().get(pk=user.pk)
+            if user.photos.count() >= MAX_EXTRA_PHOTOS:
+                raise ValidationError({"image": "You can add up to 2 photos. Remove one first."})
+            UserPhoto.objects.create(user=user, image=upload)
+    return Response([{"id": p.id, "url": p.image.url} for p in user.photos.all()])
+
+
+@api_view(["DELETE"])
+def my_photo(request, pk):
+    from .models import UserPhoto
+    photo = get_object_or_404(UserPhoto, pk=pk, user=request.user)
+    photo.image.delete(save=False)
+    photo.delete()
+    return Response([{"id": p.id, "url": p.image.url} for p in request.user.photos.all()])

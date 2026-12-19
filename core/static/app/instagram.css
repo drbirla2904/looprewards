@@ -1628,3 +1628,90 @@ html body dialog.scan-modal .scan-manual input::placeholder{color:#8b8b95;font-s
 html body dialog.scan-modal .scan-manual{margin:0!important;width:100%}
 html body dialog svg[data-i][data-i][data-i]{stroke:var(--ic,currentColor)}
 html body dialog.scan-modal svg[data-i][data-i][data-i]{stroke:#fff}
+
+/* ===== v3.28 profile photos and Chai profile sheet ===== */
+html body .app .photo-slots{display:flex;gap:10px}
+html body .app .photo-slot{position:relative;width:96px;height:120px;border-radius:14px;overflow:hidden;border:1.5px dashed var(--ig-line,#dbdbdb);background:var(--ig-sub,#fafafa);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ig-blue,#5e35b1);cursor:pointer;padding:0}
+html body .app .photo-slot.has{border-style:solid;cursor:default}
+html body .app .photo-slot img{width:100%;height:100%;object-fit:cover;display:block}
+html body .app .photo-slot.add span{font-size:28px;line-height:1}
+html body .app .photo-slot.add small{font-size:12px;font-weight:600}
+html body .app .photo-x{position:absolute;top:6px;right:6px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:13px;cursor:pointer;display:grid;place-items:center;padding:0}
+html body .app .cp-row,html body dialog .cp-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px;border:1px solid var(--ig-line,#dbdbdb);border-radius:14px;background:var(--ig-sub,#fafafa);color:inherit;cursor:pointer}
+html body .cp-row .grow{display:flex;flex-direction:column;min-width:0}
+html body .cp-row small{color:var(--ig-mute,#737373);font-size:12px}
+html body .cp-go{font-size:12px;font-weight:600;color:var(--ig-blue,#5e35b1);white-space:nowrap}
+html body .cp-av{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;background:#ede7f6}
+html body .cp-av.ph{display:grid;place-items:center;font-weight:700;color:#5e35b1;font-size:18px}
+html body .cp-av.big{width:96px;height:96px;font-size:38px}
+html body dialog .cp-gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px;scrollbar-width:none;aspect-ratio:4/5;max-height:46vh;background:#f0eef6}
+html body dialog .cp-gallery::-webkit-scrollbar{display:none}
+html body dialog .cp-gallery img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center}
+html body dialog .cp-gallery.none{flex-direction:column;align-items:center;justify-content:center;gap:8px;aspect-ratio:auto;height:150px}
+html body dialog .cp-dots{display:flex;gap:6px;justify-content:center;margin-top:-4px}
+html body dialog .cp-dots i{width:7px;height:7px;border-radius:50%;background:#cfcfd6}
+html body dialog .cp-dots i.on{background:#5e35b1}
+html body dialog .cp-sheet h2{margin:0;font-size:20px!important}
+html body dialog .cp-plan{padding:10px 12px;border-radius:12px;background:#f5f3fb}
+html body dialog .cp-safe{margin:0}
+html body dialog.sheet{overflow-y:auto}
+html body dialog .cp-gallery{aspect-ratio:auto;height:min(34vh,300px);max-height:none}
+html body dialog .cp-sheet>.row:last-child{position:sticky;bottom:0;background:#fff;padding:10px 0 4px;margin-top:4px;border-top:1px solid var(--ig-line,#eee)}
+html body dialog .cp-sheet>.row:last-child .btn{flex:1}
+html body .app .account-section--photos{border:0!important;box-shadow:none!important;padding:14px 0 0!important;border-top:1px solid var(--ig-line,#eee)!important;border-radius:0!important}
+
+/* ---- posters and banners ---- */
+html body .app .ads-preview{display:grid;place-items:center;width:100%;min-height:240px;padding:14px;border:1px solid var(--line);border-radius:8px;background:#f1eef7;overflow:hidden}
+html body .app .ads-canvas{display:block;width:100%;height:auto;border-radius:8px;box-shadow:0 10px 26px -12px #17171c66}
+html body .app .ads-canvas.ads-pamphlet,html body .app .ads-canvas.ads-poster{max-width:380px}
+html body .app .ads-canvas.ads-story{max-width:280px}
+html body .app .ads-canvas.ads-banner{max-width:640px}
+html body .app .ads-tools .seg{width:100%}
+
+html body .ugc-root .ugc-mic{justify-content:center}
+/* v3.30 local offers: tighter header, no gap, compact directions */
+html body .app #view:has(.local-offers-template){padding-top:4px!important}
+html body .app .local-offers-heading{margin:0 0 6px;padding-top:2px}
+html body .app .local-offers-heading h1{font-size:20px;line-height:1.15}
+html body .app .local-offers-heading p{font-size:12.5px;margin:1px 0 0}
+html body .app .local-offer-copy .row.s{margin-top:6px;gap:8px}
+html body .app .local-offer-copy .offer-cta{align-self:flex-start;width:auto;min-height:34px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(6px);font-weight:700}
+/* v3.30 item photos: shown whole, never cropped */
+html body .app .item-photo{display:flex;gap:12px;align-items:center;border:1px dashed var(--line);border-radius:14px;padding:10px;background:var(--card)}
+html body .app .item-photo img,html body .app .item-photo-ph{width:84px;height:84px;flex:none;border-radius:12px;object-fit:contain;background:var(--ig-fill,#f1f2f4);display:grid;place-items:center;font-size:26px}
+html body .app .item-photo-side{display:flex;flex-direction:column;gap:4px;min-width:0}
+html body .app .coin-thumb{width:72px;height:72px;flex:none;border-radius:14px;object-fit:contain;background:var(--ig-fill,#f1f2f4);display:block;border:1px solid var(--line)}
+html body .app .coin-reward-row{align-items:center;gap:12px}
+html body .app .ofr-card-top{height:200px;background:var(--ig-fill,#f1f2f4)}
+html body .app .ofr-card-top img{object-fit:contain}
+html body .app .offer-detail-hero{object-fit:contain}
+html body .app .ugc-gift{display:flex;gap:10px;align-items:center}
+html body .app .ugc-gift img{width:44px;height:44px;border-radius:10px;object-fit:contain;background:var(--ig-fill,#f1f2f4);flex:none}
+html body .app .book-card{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+html body .app .book-card .book-ico{width:44px;height:44px;border-radius:12px;background:#e8f1ff;display:grid;place-items:center;flex:none}
+html body .app .book-card small{display:block}
+/* v3.30 customer filter chips */
+html body .app .seg-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;margin:0 -2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html body .app .seg-chips::-webkit-scrollbar{display:none}
+html body .app .seg-chips button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 8px 0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer}
+html body .app .seg-chips button b{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--ig-fill,#f1f2f4);display:inline-grid;place-items:center;font-size:12px;font-weight:700;margin:0;opacity:1}
+html body .app .seg-chips button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+html body .app .seg-chips button[aria-selected=true] b{background:rgba(255,255,255,.25);color:#fff}
+/* v3.30 refer and earn */
+html body .app .refer-hero{border-radius:20px;padding:22px 20px;color:#fff;background:linear-gradient(135deg,#5e35b1,#9c27b0);display:flex;flex-direction:column;gap:6px}
+html body .app .refer-hero p{margin:0;font-size:15px;opacity:.95}
+html body .app .refer-big{display:flex;align-items:baseline;gap:10px}
+html body .app .refer-big b{font-size:52px;line-height:1;font-weight:800}
+html body .app .refer-big span{font-size:17px;font-weight:600}
+html body .app .refer-steps{display:flex;flex-direction:column;gap:10px}
+html body .app .refer-step{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+html body .app .refer-step>span{width:30px;height:30px;border-radius:50%;background:#ede7f6;color:#5e35b1;display:grid;place-items:center;font-weight:800;flex:none}
+html body .app .refer-step small{display:block}
+html body .app .refer-note{background:#fff8e1;border-radius:12px;padding:10px 12px;font-size:13.5px}
+html body .app .partner-pitch{font-size:12.5px;color:var(--mute);margin-top:2px;display:block}
+html body .app .donate-hero{text-align:center;padding:18px 8px 4px}
+html body .app .donate-hero img{width:72px;height:72px;margin:0 auto 8px;display:block}
+html body .app .donate-hero h1{margin:0 0 6px}
+html body .app .donate-hero p{margin:0 auto;max-width:420px;color:var(--mute)}
+html body .app .donate-main{background:linear-gradient(135deg,#e91e63,#ff7043);color:#fff;font-size:18px;min-height:56px;text-align:center}
+html body .app .donate-page .center{text-align:center}

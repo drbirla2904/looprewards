@@ -1,3 +1,4 @@
+from django.utils.html import strip_tags
 import io
 import math
 from datetime import timedelta
@@ -264,6 +265,7 @@ def discover_shops(request):
             "ugc_enabled": bool(biz.ugc_enabled),
             "ugc_reward_coins": biz.ugc_reward_coins,
             "ugc_reward_item": biz.ugc_reward_item,
+            "ugc_reward_image_url": biz.ugc_reward_image.url if biz.ugc_reward_image else "",
             "chai_meetups_30d": meetup_counts.get(biz.id, 0),
             "chai_bonus_coins": shop_chai_bonus,
             "chai_invite_cost_coins": shop_chai.invite_cost_coins if shop_chai else 10,
@@ -395,6 +397,7 @@ def public_business(request, code):
     data["ugc_enabled"] = bool(biz.ugc_enabled and biz.is_live)
     data["ugc_reward_coins"] = biz.ugc_reward_coins
     data["ugc_reward_item"] = biz.ugc_reward_item
+    data["ugc_reward_image_url"] = biz.ugc_reward_image.url if biz.ugc_reward_image else ""
     if data["ugc_enabled"]:
         from . import ugc as _ugc, ugc_render as _ur
         data["ugc_reels"] = _ur.ffmpeg_ready()
@@ -665,9 +668,16 @@ def profile(request):
                 raise ValidationError({"match_pref": "Choose a valid match preference."})
             user.match_pref = preference
             fields.append("match_pref")
+        if "bio" in request.data:
+            bio = request.data.get("bio")
+            if not isinstance(bio, str) or len(bio.strip()) > 100:
+                raise ValidationError({"bio": "Keep your bio to 100 characters."})
+            user.bio = strip_tags(bio).strip()
+            fields.append("bio")
         if fields:
             user.save(update_fields=fields)
     return Response({
+        "bio": user.bio, "photos": [{"id": p.id, "url": p.image.url} for p in user.photos.all()],
         "name": user.first_name, "mobile": user.username, "role": user.role,
         "email": user.email, "email_verified": user.email_verified,
         "phone_verified": user.phone_verified, "dob": user.dob, "gender": user.gender,

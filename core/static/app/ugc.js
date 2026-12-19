@@ -17,10 +17,12 @@
   const COLORS = ['#ffffff', '#111111', '#ffd54f', '#ff6b81', '#7ee0a4', '#9ec9ff', '#b79cff'];
   const FONT = "'Baloo 2', 'Poppins', system-ui, sans-serif";
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-  /* h264 first only where it is real High profile; webm (vp9/opus) is the best on Chrome and Firefox, mp4 on Safari */
+  /* Pick the encoder the phone can run in hardware. VP9 is software-only on most phones and at 1080p it makes the camera
+     lag and the recording stutter, so it is the last choice. H.264 (mp4) first, then VP8, then VP9. */
   const mimeFor = () => {
     if (!window.MediaRecorder) return '';
-    return ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,mp4a.40.2', 'video/mp4', 'video/webm']
+    return ['video/mp4;codecs=avc1.640028,mp4a.40.2', 'video/mp4;codecs=avc1.4d0028,mp4a.40.2', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4',
+      'video/webm;codecs=vp8,opus', 'video/webm;codecs=vp9,opus', 'video/webm']
       .find(m => { try { return MediaRecorder.isTypeSupported(m); } catch (e) { return false; } }) || '';
   };
   /* final look numbers = preset eased by strength + the person's own adjustments (same maths as the server) */
@@ -53,7 +55,7 @@
     document.documentElement.classList.add('ugc-open');
     const st = Object.assign(freshState(), { facing: 'environment', mode: 'photo', stream: null, media: null, ratio: '9:16', px: .5, py: .5, zoom: 1, texts: [], sel: -1, url: '', timer: 0, tab: 'looks', snap: '', muted: false });
     const stopStream = () => {
-      cancelAnimationFrame(st.meter); if (st.ac) { try { st.ac.close(); } catch (e) { /* closed */ } st.ac = null; }
+      cancelAnimationFrame(st.meter);
       if (st.stream) { st.stream.getTracks().forEach(x => x.stop()); st.stream = null; }
     };
     const close = () => {
@@ -89,7 +91,7 @@
     /* ---------- step 1: camera ---------- */
     async function openCamera() {
       stopStream();
-      const video = { facingMode: { ideal: st.facing }, width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30, max: 60 } };
+      const video = { facingMode: { ideal: st.facing }, width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 30, max: 30 } };
       const audio = mimeFor() ? { echoCancellation: true, noiseSuppression: true, autoGainControl: true } : false;
       const gum = c => navigator.mediaDevices.getUserMedia(c);
       st.noMic = false;
@@ -157,22 +159,9 @@
       };
       const hint = h('p.ugc-hint');
       /* microphone level, shown only while recording so the person can see sound is being captured */
-      const mic = h('div.ugc-mic', { hidden: true }, h('span', hasMic ? '🎙' : '🔇'), h('div.bar', h('i')), h('small', hasMic ? t('Sound on') : t('No sound')));
+      const mic = h('div.ugc-mic', { hidden: true }, h('span', hasMic ? '🎙' : '🔇'), h('small', hasMic ? t('Sound on') : t('No sound')));
       if (canRec && !hasMic) toast(t('Microphone is off. Allow it in your browser settings to record sound.'), true);
-      if (hasMic) {
-        try {
-          const AC = window.AudioContext || window.webkitAudioContext; st.ac = new AC();
-          const src = st.ac.createMediaStreamSource(new MediaStream(st.stream.getAudioTracks())), an = st.ac.createAnalyser(); an.fftSize = 512; src.connect(an);
-          const buf = new Uint8Array(an.fftSize), bar = mic.querySelector('i'); let quiet = 0;
-          const tick = () => {
-            an.getByteTimeDomainData(buf); let peak = 0; for (let i = 0; i < buf.length; i++) peak = Math.max(peak, Math.abs(buf[i] - 128));
-            bar.style.width = Math.min(100, peak / 128 * 260) + '%';
-            if (st.recording) { quiet = peak < 2 ? quiet + 1 : 0; mic.classList.toggle('warn', quiet > 180); mic.querySelector('small').textContent = quiet > 180 ? t('No sound heard') : t('Sound on'); }
-            st.meter = requestAnimationFrame(tick);
-          };
-          tick();
-        } catch (e) { /* meter is optional */ }
-      }
+      /* no AudioContext here on purpose: tapping the microphone with one while recording makes some phones record slow, deep audio */
       const snapNow = () => { try { const c = document.createElement('canvas'), k = 240 / Math.max(video.videoWidth, video.videoHeight); c.width = Math.round(video.videoWidth * k); c.height = Math.round(video.videoHeight * k); c.getContext('2d').drawImage(video, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .8); } catch (e) { return ''; } };
       const finish = (blob, kind, w, hgt, secs, snap) => {
         stopStream();
@@ -210,19 +199,31 @@
       const takePhoto = () => {
         const vw = video.videoWidth, vh = video.videoHeight;
         if (!vw) return;
-        const k = Math.min(1, 2560 / Math.max(vw, vh));
-        const c = document.createElement('canvas'); c.width = Math.round(vw * k); c.height = Math.round(vh * k);
-        const g = c.getContext('2d');
-        if (st.facing === 'user') { g.translate(c.width, 0); g.scale(-1, 1); }   /* the front camera is saved the way it was shown */
-        g.drawImage(video, 0, 0, c.width, c.height);
         const snap = snapNow();
         shutter.classList.add('flash'); setTimeout(() => shutter.classList.remove('flash'), 150);
-        c.toBlob(blob => { if (blob) finish(blob, 'photo', c.width, c.height, 0, snap); }, 'image/jpeg', .95);
+        const fromFrame = () => {
+          const k = Math.min(1, 2560 / Math.max(vw, vh));
+          const c = document.createElement('canvas'); c.width = Math.round(vw * k); c.height = Math.round(vh * k);
+          const g = c.getContext('2d');
+          if (st.facing === 'user') { g.translate(c.width, 0); g.scale(-1, 1); }   /* the front camera is saved the way it was shown */
+          g.drawImage(video, 0, 0, c.width, c.height);
+          c.toBlob(blob => { if (blob) finish(blob, 'photo', c.width, c.height, 0, snap); }, 'image/jpeg', .95);
+        };
+        /* the live picture is 720p to keep recording smooth, so a still uses the camera's own full-size photo where it can */
+        const tr = st.stream && st.stream.getVideoTracks()[0];
+        if (st.facing !== 'user' && window.ImageCapture && tr) {
+          new ImageCapture(tr).takePhoto().then(async blob => {
+            const bmp = await createImageBitmap(blob), k = Math.min(1, 2560 / Math.max(bmp.width, bmp.height));
+            const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+            c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+            c.toBlob(b2 => { if (b2) finish(b2, 'photo', c.width, c.height, 0, snap); else fromFrame(); }, 'image/jpeg', .95);
+          }).catch(fromFrame);
+        } else fromFrame();
       };
       const startReel = () => {
         const mime = mimeFor(), chunks = [], vw = video.videoWidth, vh = video.videoHeight;
         let snap = '';
-        try { st.rec = new MediaRecorder(st.stream, Object.assign(mime ? { mimeType: mime } : {}, { videoBitsPerSecond: 5000000, audioBitsPerSecond: 128000 })); }
+        try { st.rec = new MediaRecorder(st.stream, Object.assign(mime ? { mimeType: mime } : {}, { videoBitsPerSecond: 4000000, audioBitsPerSecond: 128000 })); }
         catch (e) { toast(t('This browser cannot record video.'), true); return false; }
         st.rec.ondataavailable = ev => { if (ev.data && ev.data.size) chunks.push(ev.data); };
         st.rec.onstop = () => {
@@ -618,6 +619,7 @@
       const on = h('input', { type: 'checkbox', checked: cfg.enabled });
       const coins = h('input', { type: 'number', min: '0', max: '500', value: String(cfg.reward_coins) });
       const itemSet = h('input', { type: 'text', maxlength: 60, value: cfg.reward_item || '', placeholder: t('e.g. Free coffee, 10% off next visit') });
+      const giftPhoto = FX.itemPhoto(cfg.reward_image_url, 'Free item photo');
       const igCard = !ig.configured
         ? h('div.card.stack.s', h('h3', t('Instagram')), h('p.small.muted', t('Posting to Instagram is not set up on this server yet. You can still approve posts and download them to post by hand.')))
         : ig.connected
@@ -630,9 +632,12 @@
         h('div.card.stack.s', h('h3', t('Customer posts')),
           h('label.row.s', on, h('span', t('Let customers post photos and reels for my shop'))),
           h('div.g2', h('label.stack.xs', h('span.small', t('Reward coins')), coins), h('label.stack.xs', h('span.small', t('Free item (optional)')), itemSet)),
+          giftPhoto.el,
           h('p.small.muted', t('Approved customers get the coins, the free item, or both. You can change it for each post.')),
           cfg.reels_available ? null : h('p.small.muted', t('Reels need ffmpeg on the server. Photos work now.')),
-          h('button.btn', { type: 'button', onclick: e => busy(e.target, async () => { await api('b/' + code() + '/ugc/settings/', 'PATCH', { enabled: on.checked, reward_coins: Number(coins.value) || 0, reward_item: itemSet.value.trim() }); toast(t('Saved')); FX.render(true); }) }, t('Save'))),
+          h('button.btn', { type: 'button', onclick: e => busy(e.target, async () => { const f = new FormData(); f.append('enabled', on.checked ? 'true' : 'false'); f.append('reward_coins', Number(coins.value) || 0); f.append('reward_item', itemSet.value.trim());
+            if (giftPhoto.file()) f.append('reward_image', giftPhoto.file()); else if (giftPhoto.removed()) f.append('remove_reward_image', '1');
+            await api('b/' + code() + '/ugc/settings/', 'PATCH', f); toast(t('Saved')); FX.render(true); }) }, t('Save'))),
         igCard);
     } else {
       const posts = data.posts;

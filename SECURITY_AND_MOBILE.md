@@ -30,6 +30,31 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.31.0 - one yearly plan, Rs 500
+
+- Monthly plan is hidden everywhere (owner Plan page, public pricing, legal pages, partner kit, partner flyer). Only **Yearly, Rs 500 incl. GST** is sold (`PLANS` in settings).
+- Old monthly payments and existing monthly AutoPay renewals still work: `LEGACY_PLANS` is only used to compute dates and amounts.
+- Run `python manage.py sync_razorpay_plans` (or set `RAZORPAY_PLAN_YEARLY`) so the Rs 500 Razorpay plan exists; the old Rs 999 plan id would charge the old amount.
+
+## v3.29.1 - Smoother reel recording
+- Recording encoder order is now H.264 (hardware) -> VP8 -> VP9. VP9 was first and is software-only on most phones, which made the camera lag and the recording stutter.
+- Live camera asks for 1280x720 at up to 30 fps (was 1920x1080 up to 60) and records at 4 Mbps. Photos still use the camera's full-size still (ImageCapture) on the rear camera, so photo quality does not drop.
+- Removed the AudioContext microphone meter while recording: tapping the mic with an AudioContext can make some phones (iPhone especially) record slow, deep audio. The "No sound heard" warning went with it.
+- Server re-encode now resyncs audio to video timestamps (`aresample=async=1`).
+
+## v3.29.0 - Posters and banners (downloadable ads)
+- New page `#/ads` ("Posters & banners") in the owner (Shop group), partner and customer menus: pamphlet, counter poster, banner (1200x628) and story (1080x1920), in English or Hindi, as PNG (download, print, share).
+- Owners get "My shop ads": shop name, logo, brand colour, shop QR (`/api/b/<code>/qr.png`), phone and address, editable before download.
+- Everyone gets "OFFLet ads" (for shop owners or for customers) with OFFLet's own QR. Partners' ads carry their referral QR and code.
+- New public endpoint `GET /qr/offlet.png[?ref=CODE]` (ref only honoured for approved partners). `vendor/kit/` now returns the partner `code`.
+- Drawn on a canvas in `static/app/ads.js`; nothing is uploaded. New test file `core/tests_ads.py`.
+
+## v3.28.0 - Profile photos and Chai profile preview
+- Customers can add up to 2 extra photos (5 MB each, decoded and shrunk like other uploads) and a 100-character bio in Account > Edit profile. New model `UserPhoto`, field `User.bio`, migration 0049; endpoints `me/photos/` (GET, POST) and `me/photos/<id>/` (DELETE).
+- Chai Invite: an invited person taps "View profile" and sees a "Before you accept" sheet (photos, first name, age, bio, trusted badge, meet-ups done, member since, plan) with Accept / Decline. Only these fields are exposed; never mobile number, date of birth, gender or preferences. After a match the same profile is shown on the meet-up page.
+- API: `chai/invites/` and `chai/requests/<id>/` now include `from` (public profile); `me/profile/` returns `bio` and `photos`.
+- Tests added in `tests_profile_photos.py` and `tests_chai.py`. Run `python manage.py migrate` (adds 0049).
+
 ## v3.27.0 - Scanner and bill form
 - Customer Scan tab opens a full-screen scanner with a viewfinder frame and a shop-code box at the bottom. Browsers without a built-in QR reader (iPhone Safari, Firefox) are told to use the phone camera or type the code.
 - Bill form: amount placeholder, "Scan" button for the counter QR (fills the 6-digit counter code), bill photo picker with Take photo / Choose photo, preview, Change, Remove; clear messages when the amount or a required bill photo is missing.

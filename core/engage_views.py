@@ -138,7 +138,8 @@ def customer_shop(request, code):
     coin_config = getattr(biz, "coin_program", None)
     coins_enabled = bool(coin_config and coin_config.enabled)
     balance = account.balance if account else 0
-    coin_rewards = [{"id": r.id, "title": r.title, "description": r.description, "cost": r.cost}
+    coin_rewards = [{"id": r.id, "title": r.title, "description": r.description, "cost": r.cost,
+                     "image_url": r.image.url if r.image else ""}
                     for r in biz.coin_rewards.filter(active=True)] if coins_enabled else []
     next_reward = next((r for r in coin_rewards if r["cost"] > balance), None)
     history = list(account.transactions.select_related("redemption__reward")[:25]) if account else []
@@ -815,7 +816,8 @@ def coin_program(request, code):
         "welcome_bonus": config.welcome_bonus, "visit_coins": config.visit_coins,
         "referrer_bonus": config.referrer_bonus, "friend_bonus": config.friend_bonus, "stats": stats,
         "rewards": [{"id": r.id, "title": r.title, "description": r.description, "cost": r.cost,
-                     "active": r.active, "redemptions_count": r.redemptions_count} for r in rewards],
+                     "active": r.active, "redemptions_count": r.redemptions_count,
+                     "image_url": r.image.url if r.image else ""} for r in rewards],
     })
 
 
@@ -830,9 +832,12 @@ def coin_reward_create(request, code):
         raise ValidationError("Enter a whole-number coin cost.")
     if not title or not 1 <= cost <= 10000000:
         raise ValidationError("Give the reward a title and a cost between 1 and 10000000 coins.")
-    reward = CoinReward.objects.create(business=biz, title=title, description=description, cost=cost)
+    image = request.FILES.get("image")
+    if image:
+        check_image_upload(image, label="item picture")
+    reward = CoinReward.objects.create(business=biz, title=title, description=description, cost=cost, image=image or "")
     return Response({"id": reward.id, "title": reward.title, "description": reward.description, "cost": reward.cost,
-                     "active": reward.active}, status=201)
+                     "active": reward.active, "image_url": reward.image.url if reward.image else ""}, status=201)
 
 
 @api_view(["PATCH", "DELETE"])
@@ -862,9 +867,15 @@ def coin_reward_detail(request, code, pk):
         if not isinstance(request.data["active"], bool):
             raise ValidationError("Choose whether this reward is active.")
         reward.active = request.data["active"]
+    image = request.FILES.get("image")
+    if image:
+        check_image_upload(image, label="item picture")
+        reward.image = image
+    elif str(request.data.get("remove_image", "")).lower() in ("1", "true"):
+        reward.image = ""
     reward.save()
     return Response({"id": reward.id, "title": reward.title, "description": reward.description,
-                     "cost": reward.cost, "active": reward.active})
+                     "cost": reward.cost, "active": reward.active, "image_url": reward.image.url if reward.image else ""})
 
 
 @api_view(["GET"])

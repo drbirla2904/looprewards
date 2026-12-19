@@ -792,7 +792,7 @@
   }
   function teamCard() {
     const box = h('div.stack.s');
-    const load = async () => { const l = await api('b/' + code() + '/staff/'); box.replaceChildren(...(l.length ? l.map(s => h('div.li', h('span.grow', s.name || s.mobile, h('small.muted', ' ' + s.mobile)), FX.iconButton('trash', 'Remove', { onclick: async () => { if (await confirmBox(t('Remove this team member?'), t('Remove'), true)) { await api('b/' + code() + '/staff/', 'DELETE', { mobile: s.mobile }); load(); } } }))) : [h('p.muted', t('Add a cashier so they can approve purchases and redeem rewards.'))])); };
+    const load = async () => { const l = await api('b/' + code() + '/staff/'); box.replaceChildren(...(l.length ? l.map(s => h('div.li', h('span.grow', s.name || s.mobile, h('small.muted', ' ' + s.mobile)), FX.iconButton('trash', 'Remove', { onclick: async () => { if (await confirmBox(t('Remove this team member?'), t('Remove'), true)) { await api('b/' + code() + '/staff/', 'DELETE', { mobile: s.mobile }); load(); } } }))) : [h('p.muted', t('Add a cashier so they can approve purchases and give rewards.'))])); };
     load();
     const add = () => { const n = inp({ maxlength: 60 }), mo = inp({ type: 'tel' }), pw = inp({ type: 'password', autocomplete: 'new-password' });
       const m = modal(t('Add team member'), h('div.stack', field('Name', n), field('Mobile number', mo), field('Password', pw, 'They log in with their mobile number and this password.'), h('button.btn', { onclick: e => busy(e.target, async () => { await api('b/' + code() + '/staff/', 'POST', { name: n.value, mobile: mo.value.trim(), password: pw.value }); m.close(); load(); }) }, t('Add')))); };
@@ -920,7 +920,7 @@
       : s.state === 'trial' ? t('Pick a plan before it ends to keep your shop live.') : t('Renew before it ends to avoid a pause.');
     const pendingBox = s.pending_payment ? h('div.banner.blue', h('div.grow', h('b', '⏳ ' + t('UPI payment verification pending')), h('div.small', t('Transaction reference: {utr}. Your plan activates after an admin verifies the payment.', { utr: s.pending_payment.utr || '—' })))) : null;
     const rejectedBox = s.last_rejected ? h('div.banner.red', h('div.grow', h('b', t('We could not verify your last UPI payment')), h('div.small', t('Reference {utr}. Check the amount and reference, then submit it again below.', { utr: s.last_rejected.utr || '—' })))) : null;
-    const FEATURES = ['Unlimited customers and rewards', 'Counter code and instant approvals', 'Offers, boosts and bookings', 'Insights, CSV export and print kit', 'Hindi and English for your customers'];
+    const FEATURES = ['Unlimited customers and rewards', 'Counter code and instant approvals', 'Offers and bookings', 'Insights, CSV export and print kit', 'Hindi and English for your customers'];
     const planCard = k => {
       const p = plan(k), best = k === 'yearly', per = best ? p.amount / 100 / 12 : null;
       const lowerPlanBlocked = k === 'monthly' && s.active_plan === 'yearly';

@@ -424,3 +424,20 @@ class ChaiInviteTests(APITestCase):
         self.client.force_authenticate(self.owner)
         stats = self.client.get(f"/api/b/{self.shop.shop_code}/chai/stats/").data
         self.assertEqual(stats["coins_received_30d"], 10)
+
+    def test_invitee_sees_limited_profile_before_accepting(self):
+        requester, _ = self.make_customer("9100000030", name="Aarav Shah")
+        invitee, _ = self.make_customer("9100000031")
+        requester.bio = "Filter coffee fan"
+        requester.save(update_fields=["bio"])
+        self.create_request(requester)
+        self.client.force_authenticate(invitee)
+        rows = self.client.get("/api/chai/invites/").data
+        who = rows[0]["from"]
+        self.assertEqual(who["name"], "Aarav")
+        self.assertEqual(who["bio"], "Filter coffee fan")
+        self.assertEqual(who["age"], 25)
+        for secret in ("mobile", "username", "dob", "gender", "match_pref", "phone"):
+            self.assertNotIn(secret, who)
+        detail = self.client.get(f"/api/chai/requests/{rows[0]['request']['id']}/").data
+        self.assertEqual(detail["from"]["name"], "Aarav")

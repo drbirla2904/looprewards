@@ -7,9 +7,18 @@
 
   function applyForm(me, asOwner) {
     const pan = inp({ maxlength: 10, autocapitalize: 'characters', ph: 'ABCDE1234F' }), upi = inp({ ph: 'yourname@upi' }), err = h('div.err');
-    return h('div.stack.l', { style: 'max-width:560px' }, h('div', h('h1', t(asOwner ? 'Refer and earn' : 'Become a partner')), h('p.muted', t(asOwner ? 'Refer other businesses to OFFLet and earn commissions while you have an active yearly plan.' : 'Earn a commission every time a shop you bring pays for OFFLet.'))),
-      h('div.card.stack', field('PAN', pan, 'Needed for TDS and payouts.'), field('UPI ID for payouts', upi), err,
-        h('button.btn.lg', { onclick: e => busy(e.target, async () => { try { const r = await api('vendor/apply/', 'POST', { pan: pan.value, upi_id: upi.value }); toast(t(r.detail)); FX.render(); } catch (x) { err.textContent = x.message; } }) }, t('Apply'))));
+    const form = h('div.card.stack', field('PAN', pan, 'Needed for TDS and payouts.'), field('UPI ID for payouts', upi), err,
+      h('button.btn.lg', { onclick: e => busy(e.target, async () => { try { const r = await api('vendor/apply/', 'POST', { pan: pan.value, upi_id: upi.value }); toast(t(r.detail)); FX.render(); } catch (x) { err.textContent = x.message; } }) }, t(asOwner ? 'Start earning' : 'Apply')));
+    const hero = h('div.refer-hero', h('div.refer-big', h('b', '50%'), h('span', t('commission for you'))),
+      h('p', t('Every shop you refer pays for a yearly plan. You get half of it, paid to your UPI.')));
+    const steps = h('div.refer-steps', ...[
+      ['1', 'Add your PAN and UPI', 'Takes one minute. Needed for payouts.'],
+      ['2', 'Share your link with other shops', 'Send it on WhatsApp to shop owners you know.'],
+      ['3', 'They join and buy a plan', 'You earn 50% of the plan amount (without GST).']
+    ].map(([n, a, b]) => h('div.refer-step', h('span', n), h('div', h('b', t(a)), h('small.muted', t(b))))));
+    if (!asOwner) return h('div.stack.l', { style: 'max-width:560px' }, h('div', h('h1', t('Become a partner')), h('p.muted', t('Earn a commission by bringing shops to OFFLet.'))), form);
+    return h('div.stack.l', { style: 'max-width:560px' }, h('h1', t('Refer and earn')), hero, steps,
+      h('div.refer-note', '💡 ' + t('Your friends get OFFLet for their shop. You earn while your own yearly plan is active.')), form);
   }
 
   async function assistModal(onDone) {
@@ -117,17 +126,18 @@
   /* ---------- marketing kit ---------- */
   R.kit = async function () {
     const k = await api('vendor/kit/');
-    const m = k.plans.monthly ? k.plans.monthly.price : 0;
+    const m = k.plans.yearly ? k.plans.yearly.price : 0;
     const en = 'Hi! I help local shops get repeat customers with OFFLet. Customers scan a QR code and collect stamps and rewards, and you can see who stopped coming and bring them back with an offer. Free ' + k.trial_days + '-day trial, then from ₹' + m + '/month. Try it here: ' + k.referral_url;
     const hi = 'नमस्ते! मैं OFFLet से दुकानों को दोबारा आने वाले ग्राहक दिलाने में मदद करता/करती हूँ। ग्राहक QR स्कैन करके स्टैम्प और रिवॉर्ड जमा करते हैं, और जो ग्राहक आना बंद कर दें उन्हें ऑफ़र भेजकर वापस ला सकते हैं। ' + k.trial_days + ' दिन फ़्री ट्रायल, फिर ₹' + m + '/महीने से। यहाँ आज़माएँ: ' + k.referral_url;
     const msg = (title, text) => h('div.card.stack', h('b', title), h('p.small', { style: 'white-space:pre-wrap' }, text), h('div.row.wrap', h('button.btn.sm', { onclick: () => FX.share(text, '') }, t('Share on WhatsApp')), h('button.btn.ghost.sm', { onclick: () => FX.copy(text) }, t('Copy'))));
     const faq = [['"I already have a punch card book."', 'Paper cards get lost and you cannot see who stopped coming. Here every customer is on your phone and you can message the ones who drift away.'],
       ['"Customers will not install an app."', 'They do not need to. They scan the QR code and join with their mobile number in 10 seconds.'],
-      ['"Is it expensive?"', 'It is free for ' + k.trial_days + ' days, then from ₹' + m + ' a month. One returning customer a day usually pays for it.'],
+      ['"Is it expensive?"', 'It is free for ' + k.trial_days + ' days, then ₹' + m + ' a year. One returning customer a day usually pays for it.'],
       ['"I am not good with phones."', 'Pick your business type and a ready program is created for you. I will help you set it up.']];
     return h('div.stack.l', h('div', h('h1', t('Marketing kit')), h('p.muted', t('Everything you need to explain OFFLet and sign up shops'))),
       h('div.card.stack', h('h3', t('Printable flyer with your QR code')), h('p.muted.small', t('Shop owners scan it to start a free trial. It is linked to you, so you earn on their payments.')),
         h('div.row.wrap', h('a.btn', { href: k.flyer_url, target: '_blank', rel: 'noopener' }, t('Flyer in English')), h('a.btn.ghost', { href: k.flyer_url_hi, target: '_blank', rel: 'noopener' }, t('Flyer in Hindi')))),
+      h('div.card.stack', h('h3', t('Posters and banners')), h('p.muted.small', t('Pamphlets, posters, banners and stories with your referral QR code. Download in English or Hindi.')), h('a.btn', { href: '#/ads' }, t('Open posters and banners'))),
       h('div.g2', msg(t('WhatsApp message (English)'), en), msg(t('WhatsApp message (Hindi)'), hi)),
       h('div.card.stack', h('h3', t('30-second pitch')), h('ol', { style: 'margin:0;padding-left:20px;display:grid;gap:6px' },
         ['Ask: "How do you make sure customers come back?"', 'Show: a customer scanning the QR code and getting a stamp.', 'Say: "You approve from your phone and see who stopped coming."', 'Offer: "Start free for ' + k.trial_days + ' days. I will set it up with you now."'].map(x => h('li', t(x))))),

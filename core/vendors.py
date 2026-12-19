@@ -288,7 +288,7 @@ def kit(request):
     plans = {k: {"label": p["label"], "price": p["amount"] // 100, "days": p["days"]} for k, p in settings.PLANS.items()}
     return Response({"referral_url": request.build_absolute_uri(f"/app/?ref={v.code}"),
                      "flyer_url": f"/kit/{v.code}/", "flyer_url_hi": f"/kit/{v.code}/?lang=hi",
-                     "plans": plans, "trial_days": settings.TRIAL_DAYS, "name": request.user.first_name})
+                     "plans": plans, "trial_days": settings.TRIAL_DAYS, "name": request.user.first_name, "code": v.code})
 
 
 # ---------------------------------------------------------------- payouts, TDS, statements

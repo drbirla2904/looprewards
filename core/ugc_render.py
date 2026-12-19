@@ -175,7 +175,8 @@ def render(src, kind, ratio="9:16", px=0.5, py=0.5, zoom=1.0, filt="none", overl
     _run(base + ["-f", demuxer, "-i", str(src)] + inputs + [
         "-filter_complex", graph, "-map", "[out]", "-map", "0:a:0?", "-t", str(MAX_SECONDS),
         "-c:v", "libx264", "-preset", "faster", "-crf", "20", "-r", "30", "-pix_fmt", "yuv420p", "-profile:v", "high",
-        "-movflags", "+faststart", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2", str(out)])
+        "-movflags", "+faststart", "-c:a", "aac", "-b:a", "160k", "-ar", "44100", "-ac", "2",
+        "-af", "aresample=async=1:first_pts=0", str(out)])
     duration = probe_duration(out)
     if duration < 1:
         raise RenderError("That reel is too short. Record at least 1 second.")
