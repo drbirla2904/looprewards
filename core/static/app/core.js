@@ -327,7 +327,7 @@
   };
   function toast(msg, bad, action, kind) {
     FX.haptic(bad ? [28, 40, 28] : 12);
-    playSound(kind ? 'notification' : bad ? 'error' : 'action');
+    playSound(bad ? 'error' : kind === 'reward' || kind === 'scratch' ? 'reward' : kind === 'coin' ? 'coin' : kind ? 'notification' : 'action');
     const marks = { coin: '🪙', scratch: '🎟️', reward: '🎁', booking: '📅', notification: '🔔' };
     const el = h('div.toast' + (bad ? '.bad' : ''), { role: bad ? 'alert' : 'status' },
       h('span.toast-mark' + (kind ? '.' + kind : ''), { 'aria-hidden': 'true' }, bad ? '!' : marks[kind] || '✓'),
@@ -337,7 +337,7 @@
     setTimeout(() => el.remove(), action ? 6500 : 4200);
     return el;
   }
-  let notificationSoundEnabled = localStorage.fx_notification_sound === '1';
+  let notificationSoundEnabled = localStorage.fx_notification_sound !== '0';   // v3.31: on unless the person turned it off
   let notificationAudio = null;
   function playSound(type) {
     if (!notificationSoundEnabled) return;
@@ -349,6 +349,9 @@
         if (!notificationSoundEnabled || notificationAudio.state !== 'running') return;
         const tones = type === 'click' ? [[920, 0, 0.045, 0.025]]
           : type === 'error' ? [[310, 0, 0.11, 0.045]]
+            : type === 'scan' ? [[1568, 0, 0.09, 0.05]]
+              : type === 'reward' ? [[523, 0, 0.1, 0.05], [659, 0.1, 0.1, 0.05], [784, 0.2, 0.1, 0.05], [1047, 0.3, 0.2, 0.05]]
+                : type === 'coin' ? [[784, 0, 0.08, 0.05], [1175, 0.08, 0.16, 0.05]]
             : [[660, 0, 0.14, 0.055], [880, 0.12, 0.16, 0.055]];
         const start = notificationAudio.currentTime;
         tones.forEach(([frequency, offset, duration, volume]) => {
@@ -375,6 +378,7 @@
     const target = e.target instanceof Element ? e.target.closest('button, a, [role="button"], input[type="checkbox"], input[type="radio"], summary') : null;
     if (target && !target.disabled) playSound('click');
   }, true);
+  FX.sound = playSound;
   async function setNotificationSound(enabled) {
     if (!enabled) {
       notificationSoundEnabled = false;
@@ -567,6 +571,7 @@
                 status.textContent = t(opts.parse ? 'That is not the counter QR code. Keep scanning.' : 'That QR code is not a shop QR code. Keep scanning or enter the shop code.');
                 continue;
               }
+              FX.sound('scan'); FX.haptic(30);
               FX.haptic(18);
               stopCamera();
               m.close();

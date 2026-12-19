@@ -30,6 +30,17 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.31.2 - share icon opens the share window
+
+- Share icon on offer cards and on home shop cards opens the phone share window (WhatsApp, Instagram, SMS...) with the shop link; copies the link if the browser has none (`FX.shareShop`). Other card buttons still open the shop profile.
+
+## v3.31.1 - sounds, icon-first offer cards, services on the Bookings page
+
+- Built-in sounds extended (`FX.sound`, Web Audio, no files): added scan, reward and coin tones to the existing sound system; sound is now on by default (switch in Account turns it off).
+- Local offer card redesigned: shop avatar + rating + distance, one-line item, big price, round icon buttons (like, save, open shop, directions), short Follow pill. Labels removed.
+- Share icon on offer cards and the home punch cards now opens the shop profile (no share window). All home-card buttons open the shop profile.
+- Owners can add, edit, hide and re-price booking services right on the Bookings page (before: only under My shop). Service form gained Details and "Customers can book this".
+
 ## v3.31.0 - one yearly plan, Rs 500
 
 - Monthly plan is hidden everywhere (owner Plan page, public pricing, legal pages, partner kit, partner flyer). Only **Yearly, Rs 500 incl. GST** is sold (`PLANS` in settings).

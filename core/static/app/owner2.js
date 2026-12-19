@@ -11,7 +11,7 @@
     const q = tab === 'today' ? '?when=today' : tab === 'history' ? '?status=completed' : '?status=open';
     const list = await api('b/' + code() + '/bookings/' + q);
     const done = () => FX.render(true);
-    return h('div.stack.l', h('h1', t('Bookings')),
+    return h('div.stack.l', h('h1', t('Bookings')), S.role === 'owner' && S.biz ? servicesCard(S.biz) : null,
       h('div.seg', [['open', 'Upcoming'], ['today', 'Today'], ['history', 'Completed']].map(([k, l]) => h('button', { 'aria-selected': String(k === tab), onclick: () => FX.go('bookings/' + k) }, t(l)))),
       h('div.card', list.length ? (tab === 'history' ? list.map(b => h('div.li', h('div.grow', h('b', b.customer + ' · ' + b.service_name), h('div.small.muted', FX.fmtDT(b.starts_at))), b.rated ? pill('★', 'ok') : null)) : FX.bookingQueue(list, done)) : empty('Nothing here', 'Booking requests from customers appear here.')));
   }
@@ -779,9 +779,12 @@
     const box = h('div.stack.s');
     const edit = (s) => {
       const name = inp({ value: s ? s.name : '', maxlength: 80 }), price = inp({ type: 'number', min: '0', value: s ? s.price : 0 }), dur = inp({ type: 'number', min: '5', max: '600', value: s ? s.duration_min : 30 });
-      const m = modal(t(s ? 'Edit service' : 'New service'), h('div.stack', field('Name', name), h('div.g2', field('Price (₹)', price), field('Minutes', dur)), h('div.row',
+      const info = inp({ value: s ? s.description || '' : '', maxlength: 200, ph: 'Short detail (optional)' });
+      const shown = h('input', { type: 'checkbox', checked: s ? s.active : true });
+      const m = modal(t(s ? 'Edit service' : 'New service'), h('div.stack', field('Name', name), h('div.g2', field('Price (₹)', price), field('Minutes', dur)), field('Details', info),
+        h('label.check', shown, h('span', t('Customers can book this'))), h('div.row',
         s ? FX.iconButton('trash', 'Delete', { onclick: e => busy(e.target, async () => { await api('services/' + s.id + '/', 'DELETE'); m.close(); load(); }) }) : null,
-        h('button.btn.grow', { onclick: e => busy(e.target, async () => { const b = { name: name.value, price: price.value, duration_min: dur.value }; await api(s ? 'services/' + s.id + '/' : 'b/' + code() + '/services/', s ? 'PATCH' : 'POST', b); m.close(); load(); }) }, t('Save')))));
+        h('button.btn.grow', { onclick: e => busy(e.target, async () => { const b = { name: name.value, price: price.value, duration_min: dur.value, description: info.value, active: shown.checked }; await api(s ? 'services/' + s.id + '/' : 'b/' + code() + '/services/', s ? 'PATCH' : 'POST', b); m.close(); load(); }) }, t('Save')))));
     };
     const load = async () => { const l = await api('b/' + code() + '/services/'); box.replaceChildren(...(l.length ? l.map(s => h('div.li.click', { onclick: () => edit(s) }, h('span.grow', s.name + (s.active ? '' : ' (' + t('hidden') + ')')), h('small.muted', s.duration_min + ' min'), h('b.num', FX.rupee(s.price)))) : [h('p.muted', t('Add the services customers can book.'))])); };
     load();

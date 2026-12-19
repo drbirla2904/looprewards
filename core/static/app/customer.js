@@ -135,7 +135,7 @@
       btn.classList.toggle('liked', liked);
       btn.setAttribute('aria-pressed', String(liked));
       btn.setAttribute('aria-label', t(liked ? 'Unlike this offer' : 'Like this offer') + (count ? ' (' + count + ')' : ''));
-      btn.replaceChildren(heartIcon(liked), h('span', count ? String(count) : t('Like')));
+      btn.replaceChildren(heartIcon(liked), h('span', count ? String(count) : ''));
     };
     btn.addEventListener('click', async e => {
       e.stopPropagation();
@@ -162,7 +162,7 @@
       path.setAttribute('d', 'M6 3h12v18l-6-4.5L6 21z'); path.setAttribute('fill', on ? 'currentColor' : 'none'); path.setAttribute('stroke', 'currentColor');
       path.setAttribute('stroke-width', '1.9'); path.setAttribute('stroke-linejoin', 'round'); svg.appendChild(path); return svg;
     };
-    const paint = () => { btn.classList.toggle('liked', saved); btn.setAttribute('aria-pressed', String(saved)); btn.setAttribute('aria-label', t(saved ? 'Remove from saved' : 'Save this offer')); btn.replaceChildren(icon(saved), h('span', t(saved ? 'Saved' : 'Save'))); };
+    const paint = () => { btn.classList.toggle('liked', saved); btn.setAttribute('aria-pressed', String(saved)); btn.setAttribute('aria-label', t(saved ? 'Remove from saved' : 'Save this offer')); btn.replaceChildren(icon(saved), h('span', '')); };
     btn.addEventListener('click', async e => {
       e.stopPropagation();
       const was = saved; saved = !saved; paint(); FX.haptic(saved ? 14 : 8);
@@ -172,22 +172,24 @@
     paint();
     return btn;
   }
+  /* opens the phone's share window (WhatsApp, Instagram, SMS...) with the shop link; copies the link when the browser has no share window */
+  FX.shareShop = async (shop, offer) => {
+    const url = location.origin + '/app/#/shop/' + encodeURIComponent(shop.shop_code) + (offer ? '?tab=offers' : '');
+    const text = (offer && offer.title ? offer.title + ' - ' : '') + (shop.name || shop.shop);
+    try {
+      if (navigator.share) await navigator.share({ title: shop.name || shop.shop, text, url });
+      else { await navigator.clipboard.writeText(text + ' ' + url); toast(t('Link copied')); }
+    } catch (err) { /* cancelled */ }
+  };
   function shareButton(shop, offer) {
     const btn = h('button.ig-like.on-media', { type: 'button', 'aria-label': t('Share this offer') });
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true');
     path.setAttribute('d', 'M22 3 9.5 10.5M22 3l-7 18-4.2-7.8L3 9z'); path.setAttribute('fill', 'none'); path.setAttribute('stroke', 'currentColor');
     path.setAttribute('stroke-width', '1.9'); path.setAttribute('stroke-linejoin', 'round'); svg.appendChild(path);
-    btn.append(svg, h('span', t('Share')));
-    btn.addEventListener('click', async e => {
-      e.stopPropagation();
-      const url = location.origin + '/app/#/shop/' + encodeURIComponent(shop.shop_code) + '?tab=offers';
-      const text = (offer && offer.title ? offer.title + ' - ' : '') + shop.name;
-      try {
-        if (navigator.share) await navigator.share({ title: shop.name, text, url });
-        else { await navigator.clipboard.writeText(url); toast(t('Link copied')); }
-      } catch (err) { /* cancelled */ }
-    });
+    btn.append(svg);
+    btn.setAttribute('aria-label', t('Share this offer')); btn.title = t('Share');
+    btn.addEventListener('click', e => { e.stopPropagation(); FX.shareShop(shop, offer); });
     return btn;
   }
   /* one background colour for every shop, so the home feed looks calm and consistent */
@@ -228,8 +230,8 @@
             s.next_booking ? h('span.pill', '📅 ' + FX.fmtDT(s.next_booking.starts_at)) : null),
           tier.next ? h('small.ig-tier-hint', t('{n} more visits to {tier}', { n: tier.to_next, tier: t(tier.next === 'gold' ? 'Gold' : 'Silver') })) : null)),
       h('div.ig-actions', h('a.ig-act', { href: '#/shop/' + s.shop_code, 'aria-label': t('Earn') }, FX.ico('check')),
-        h('a.ig-act', { href: '#/shop/' + s.shop_code + '?tab=rewards', 'aria-label': t('Rewards') }, FX.ico('gift')),
-        h('a.ig-act', { href: '#/shop/' + s.shop_code + '?tab=invite', 'aria-label': t('Invite') }, FX.ico('share'))));
+        h('a.ig-act', { href: '#/shop/' + s.shop_code, 'aria-label': t('Rewards') }, FX.ico('gift')),
+        h('button.ig-act', { type: 'button', 'aria-label': t('Share'), onclick: () => FX.shareShop({ shop_code: s.shop_code, name: s.shop }) }, FX.ico('share'))));
   }
   /* Quick Sell / Stock release labels on a feed post */
   function leftText(iso) {
@@ -483,15 +485,13 @@
           ? offer.offer_type === 'percent_off' ? Number(offer.value) + '% off'
             : offer.offer_type === 'fixed_price' ? t('Fixed price') : offer.offer_type === 'bogo' ? t('Buy 1 get 1') : t('Special offer')
           : null;
-        const follow = h('button.btn.sm', { type: 'button', 'aria-pressed': String(Boolean(shop.followed)), onclick: async e => {
-          const method = shop.followed ? 'DELETE' : 'POST';
-          const data = await api('shops/' + encodeURIComponent(shop.shop_code) + '/follow/', method, {});
-          shop.followed = data.followed;
-          follow.textContent = t(shop.followed ? 'Following' : 'Follow');
-          follow.classList.toggle('ghost', shop.followed);
-          follow.setAttribute('aria-pressed', String(shop.followed));
-        } }, t(shop.followed ? 'Following' : 'Follow'));
-        if (shop.followed) follow.classList.add('ghost');
+        const follow = h('button.offer-follow', { type: 'button', 'aria-pressed': String(Boolean(shop.followed)), onclick: async () => {
+          const data = await api('shops/' + encodeURIComponent(shop.shop_code) + '/follow/', shop.followed ? 'DELETE' : 'POST', {});
+          shop.followed = data.followed; paintFollow();
+        } });
+        const paintFollow = () => { follow.textContent = shop.followed ? '✓ ' + t('Following') : '+ ' + t('Follow'); follow.classList.toggle('on', Boolean(shop.followed));
+          follow.setAttribute('aria-pressed', String(Boolean(shop.followed))); };
+        paintFollow();
         const firstItem = offer?.items?.[0];
         const galleryImage = firstItem?.media?.find(media => media.kind === 'image')?.url;
         const itemImage = galleryImage || firstItem?.image_url;
@@ -502,30 +502,28 @@
         const visibleOffers = (shop.active_offers || []).slice(0, 5);
         const deal = dealOf(offer, offer && offer.items && offer.items[0]), left = daysLeft(offer);
         const offerHash = '/shop/' + shop.shop_code + '?tab=offers&item=' + encodeURIComponent(offer?.items?.[0]?.name || '');
-        const spinChip = null;  /* Spin & Win lives on the shop page, not on offer cards */
-        const offerCopy = (offer || spinChip)
-          ? h('div.local-offer-copy', h('div.row.s.wrap', offer ? h('span.local-offer-badge', offerLabel) : null, left != null && left >= 0 && left <= 7 ? h('span.local-offer-badge.urgent', '⏳ ' + endsText(left)) : null, spinChip), offer && offer.title ? h('h2', offer.title) : null,
-            offer && offer.items[0] ? h('p', offer.items[0].name) : null,
-            deal ? h('div.sale-price', h('b', FX.rupee(Math.round(deal.now))), deal.was ? h('s', FX.rupee(deal.was)) : null, deal.was ? h('span.save-chip', t('Save {a}', { a: FX.rupee(Math.round(deal.was - deal.now)) })) : null) : null,
-            offer && visibleOffers.length > 1
-              ? h('div.local-offer-list', ...visibleOffers.slice(1).map(item => h('span', item.title || (item.offer_type === 'percent_off' ? Number(item.value) + '% off' : t('Special offer')))))
-              : null,
-            offer && offer.ends_on ? h('small', t('Valid till {d}', { d: FX.fmtDate(offer.ends_on) })) : null,
-            h('div.row.s', shop.lat != null && shop.lng != null ? h('button.btn.ghost.sm.offer-cta', { type: 'button', onclick: () => window.open('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(shop.lat + ',' + shop.lng), '_blank', 'noopener') }, '📍 ' + t('Directions')) : null))
-          : null;
+        const goShop = () => { location.hash = '/shop/' + shop.shop_code; };
+        const goOffer = () => { location.hash = '/shop/' + shop.shop_code + '?tab=offers&item=' + encodeURIComponent(offer?.items?.[0]?.name || ''); };
+        const itemName = offer ? (offer.items && offer.items[0] ? offer.items[0].name : offer.title) : '';
+        const urgent = left != null && left >= 0 && left <= 7;
+        /* icon-first card: badge + item + price on the left, round action icons on the right */
+        const offerCopy = offer ? h('div.local-offer-copy',
+          h('div.row.s.wrap', h('span.local-offer-badge', offerLabel), urgent ? h('span.local-offer-badge.urgent', { title: endsText(left) }, '⏳ ' + (left === 0 ? t('Today') : left + t('d'))) : null),
+          itemName ? h('h2.offer-item', itemName) : null,
+          deal ? h('div.sale-price', h('b', FX.rupee(Math.round(deal.now))), deal.was ? h('s', FX.rupee(deal.was)) : null, deal.was ? h('span.save-chip', '−' + FX.rupee(Math.round(deal.was - deal.now))) : null) : null) : null;
+        const dirBtn = shop.lat != null && shop.lng != null ? h('button.ig-like.on-media.dir', { type: 'button', 'aria-label': t('Directions'), title: t('Directions'),
+          onclick: e => { e.stopPropagation(); window.open('https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(shop.lat + ',' + shop.lng), '_blank', 'noopener'); } }, FX.ico('pin')) : null;
+        const shopRow = h('div.offer-shop-row', h('span.offer-avatar', shop.logo_url ? h('img', { src: shop.logo_url, alt: '' }) : h('span', FX.initial(shop.name))),
+          h('div.offer-shop-name', h('b', shop.name), h('div.local-offer-meta', ratingSummary(shop), distance)), follow);
         const card = h('article.local-offer-card', { role: 'link', tabindex: '0', 'aria-label': t('View offers from {shop}', { shop: shop.name }), onclick: e => {
           if (e.target.closest('button')) return;
-          location.hash = '/shop/' + shop.shop_code + '?tab=offers&item=' + encodeURIComponent(offer?.items?.[0]?.name || '');
+          goOffer();
         }, onkeydown: e => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            location.hash = '/shop/' + shop.shop_code + '?tab=offers&item=' + encodeURIComponent(offer?.items?.[0]?.name || '');
-          }
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goOffer(); }
         }}, media,
           h('div.local-offer-overlay'),
-          offer ? h('div.local-offer-side', likeButton(offer, '.on-media'), saveButton(offer), shareButton(shop, offer)) : null,
-          h('div.local-offer-content', h('div.row.between', h('div.local-offer-shop', h('b', shop.name), h('div.local-offer-meta', ratingSummary(shop), distance)), follow),
-            offerCopy));
+          h('div.local-offer-side', offer ? likeButton(offer, '.on-media') : null, offer ? saveButton(offer) : null, shareButton(shop, offer), dirBtn),
+          h('div.local-offer-content', shopRow, offerCopy));
         card._m = { shop, offer, left };
         return card;
       });
