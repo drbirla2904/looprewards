@@ -8,6 +8,7 @@ Object.assign(window.FX_HI = window.FX_HI || {}, {
 "Extra large": "बहुत बड़ा",
 "Sound": "ध्वनि",
 "Play a sound for new notifications": "नई सूचनाओं के लिए ध्वनि चलाएँ",
+"Sound effects for clicks, actions and notifications": "क्लिक, कार्रवाई और सूचनाओं के लिए ध्वनि",
 "New": "नई",
 "Modern minimal": "आधुनिक और सरल",
 "Aurora glass": "ऑरोरा ग्लास",

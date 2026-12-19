@@ -309,12 +309,25 @@
     });
     return box;
   }
+  function soundToggleCard() {
+    const box = h('label.check'), input = h('input', {
+      type: 'checkbox',
+      id: 'notificationSound',
+      checked: notificationSoundEnabled,
+      'aria-label': t('Sound effects for clicks, actions and notifications')
+    });
+    box.append(h('span', h('b', t('Sound')), h('br'),
+      h('small.muted', t('Sound effects for clicks, actions and notifications'))), input);
+    input.addEventListener('change', () => setNotificationSound(input.checked));
+    return box;
+  }
   /* tiny vibration on supported phones (Android Chrome); skipped when the person asked for reduced motion */
   FX.haptic = pattern => {
     try { if (navigator.vibrate && !matchMedia('(prefers-reduced-motion: reduce)').matches) navigator.vibrate(pattern); } catch (e) { /* optional */ }
   };
   function toast(msg, bad, action, kind) {
     FX.haptic(bad ? [28, 40, 28] : 12);
+    playSound(kind ? 'notification' : bad ? 'error' : 'action');
     const marks = { coin: '🪙', scratch: '🎟️', reward: '🎁', booking: '📅', notification: '🔔' };
     const el = h('div.toast' + (bad ? '.bad' : ''), { role: bad ? 'alert' : 'status' },
       h('span.toast-mark' + (kind ? '.' + kind : ''), { 'aria-hidden': 'true' }, bad ? '!' : marks[kind] || '✓'),
@@ -326,27 +339,42 @@
   }
   let notificationSoundEnabled = localStorage.fx_notification_sound === '1';
   let notificationAudio = null;
-  function playNotificationSound() {
-    if (!notificationSoundEnabled || !notificationAudio || notificationAudio.state !== 'running') return;
+  function playSound(type) {
+    if (!notificationSoundEnabled) return;
     try {
-      const start = notificationAudio.currentTime;
-      [660, 880].forEach((frequency, index) => {
-        const at = start + index * 0.12;
-        const oscillator = notificationAudio.createOscillator(), gain = notificationAudio.createGain();
-        oscillator.type = 'sine';
-        oscillator.frequency.value = frequency;
-        gain.gain.setValueAtTime(0.0001, at);
-        gain.gain.exponentialRampToValueAtTime(0.07, at + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.0001, at + 0.17);
-        oscillator.connect(gain);
-        gain.connect(notificationAudio.destination);
-        oscillator.start(at);
-        oscillator.stop(at + 0.18);
-      });
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      notificationAudio = notificationAudio || new AudioContext();
+      const play = () => {
+        if (!notificationSoundEnabled || notificationAudio.state !== 'running') return;
+        const tones = type === 'click' ? [[920, 0, 0.045, 0.025]]
+          : type === 'error' ? [[310, 0, 0.11, 0.045]]
+            : [[660, 0, 0.14, 0.055], [880, 0.12, 0.16, 0.055]];
+        const start = notificationAudio.currentTime;
+        tones.forEach(([frequency, offset, duration, volume]) => {
+          const at = start + offset;
+          const oscillator = notificationAudio.createOscillator(), gain = notificationAudio.createGain();
+          oscillator.type = 'sine';
+          oscillator.frequency.value = frequency;
+          gain.gain.setValueAtTime(0.0001, at);
+          gain.gain.exponentialRampToValueAtTime(volume, at + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+          oscillator.connect(gain);
+          gain.connect(notificationAudio.destination);
+          oscillator.start(at);
+          oscillator.stop(at + duration);
+        });
+      };
+      if (notificationAudio.state === 'running') play();
+      else notificationAudio.resume().then(play).catch(e => console.error('Notification sound failed:', e));
     } catch (e) {
       console.error('Notification sound failed:', e);
     }
   }
+  document.addEventListener('click', e => {
+    const target = e.target instanceof Element ? e.target.closest('button, a, [role="button"], input[type="checkbox"], input[type="radio"], summary') : null;
+    if (target && !target.disabled) playSound('click');
+  }, true);
   async function setNotificationSound(enabled) {
     if (!enabled) {
       notificationSoundEnabled = false;
@@ -360,7 +388,7 @@
       await notificationAudio.resume();
       notificationSoundEnabled = true;
       localStorage.fx_notification_sound = '1';
-      playNotificationSound();
+      playSound('notification');
     } catch (e) {
       notificationSoundEnabled = false;
       localStorage.fx_notification_sound = '0';
@@ -374,7 +402,6 @@
     const highlights = list.filter(item => /coin|scratch|reward|won/i.test(item.text || ''));
     const visible = highlights.length ? highlights.slice(0, 3) : list.slice(0, 1);
     if (!visible.length) return;
-    playNotificationSound();
     const category = text => /scratch/i.test(text) ? 'scratch' : /coin/i.test(text) ? 'coin' :
       /reward|won|gift/i.test(text) ? 'reward' : /booking|appointment/i.test(text) ? 'booking' : 'notification';
     const format = item => {
@@ -1479,13 +1506,13 @@
       if (has('counter')) activity.push(rowOf('hash', 'Counter code', '', null, { href: '#/counter' }));
       if (has('ads')) activity.push(rowOf('share', 'Posters and banners', '', null, { href: '#/ads' }));
     }
-    const notif = pushToggleCard();
+    const notif = pushToggleCard(), sound = soundToggleCard();
     const langRow = rowOf('globe', 'Language', '', () => { FX.setLang(FX.lang === 'hi' ? 'en' : 'hi'); FX.start(true); },
       { right: h('span.acct-pill', FX.lang === 'hi' ? 'हिन्दी' : 'English') });
     const hub = h('div.stack.l.acct-hub', header,
       ...ownerGroups.map(([label, rows]) => group(label, ...rows)),
       group('Activity', ...activity),
-      group('Settings', h('div.acct-notif', notif), langRow,
+      group('Settings', h('div.acct-notif', notif), h('div.acct-notif', sound), langRow,
         rowOf('lock', 'Security', '', () => { view = 'security'; draw(); }),
         rowOf('shield', 'Privacy', '', () => { view = 'privacy'; draw(); }),
         designCard ? rowOf('sliders', 'Design', '', () => { view = 'profile'; draw(); }) : null),
