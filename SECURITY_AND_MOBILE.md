@@ -30,13 +30,23 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.32.0 - UI polish layer (web and mobile)
+
+- New `polish.css` (loaded last): shared radius/shadow tokens, 46px buttons with press feedback, 48px inputs with brand focus ring, soft card shadows, white quick-action tiles, nicer empty states, blurred header, frosted sheets and toasts, skeleton shimmer, short page-in motion (off for reduced-motion).
+- Phone: active tab pill in the bottom bar.
+- Web: wider sidebar with active highlight and hover, centred 1040px content column, offer feed grid on wide screens, hover lift on cards and tiles, slim scrollbars.
+
 ## v3.31.2 - share icon opens the share window
 
 - Share icon on offer cards and on home shop cards opens the phone share window (WhatsApp, Instagram, SMS...) with the shop link; copies the link if the browser has none (`FX.shareShop`). Other card buttons still open the shop profile.
 
 ## v3.31.1 - sounds, icon-first offer cards, services on the Bookings page
 
+<<<<<<< HEAD
 - Built-in sounds extended (`FX.sound`, Web Audio, no files): added scan, reward and coin tones to the existing sound system; sound is now on by default (switch in Account turns it off).
+=======
+- Built-in sounds (`FX.sound`, Web Audio, no files): success, coin, reward, error, new notification, scan. "Sounds on/off" switch in Account.
+>>>>>>> 33bd9ed (v3.32.0: UI polish layer for web and mobile)
 - Local offer card redesigned: shop avatar + rating + distance, one-line item, big price, round icon buttons (like, save, open shop, directions), short Follow pill. Labels removed.
 - Share icon on offer cards and the home punch cards now opens the shop profile (no share window). All home-card buttons open the shop profile.
 - Owners can add, edit, hide and re-price booking services right on the Bookings page (before: only under My shop). Service form gained Details and "Customers can book this".
