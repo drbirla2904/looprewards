@@ -42,11 +42,7 @@ Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
 ## v3.31.1 - sounds, icon-first offer cards, services on the Bookings page
 
-<<<<<<< HEAD
 - Built-in sounds extended (`FX.sound`, Web Audio, no files): added scan, reward and coin tones to the existing sound system; sound is now on by default (switch in Account turns it off).
-=======
-- Built-in sounds (`FX.sound`, Web Audio, no files): success, coin, reward, error, new notification, scan. "Sounds on/off" switch in Account.
->>>>>>> 33bd9ed (v3.32.0: UI polish layer for web and mobile)
 - Local offer card redesigned: shop avatar + rating + distance, one-line item, big price, round icon buttons (like, save, open shop, directions), short Follow pill. Labels removed.
 - Share icon on offer cards and the home punch cards now opens the shop profile (no share window). All home-card buttons open the shop profile.
 - Owners can add, edit, hide and re-price booking services right on the Bookings page (before: only under My shop). Service form gained Details and "Customers can book this".
