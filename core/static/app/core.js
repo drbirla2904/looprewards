@@ -1514,10 +1514,17 @@
     const notif = pushToggleCard(), sound = soundToggleCard();
     const langRow = rowOf('globe', 'Language', '', () => { FX.setLang(FX.lang === 'hi' ? 'en' : 'hi'); FX.start(true); },
       { right: h('span.acct-pill', FX.lang === 'hi' ? 'हिन्दी' : 'English') });
+    const themeNow = () => { try { return localStorage.fx_theme || 'light'; } catch (e) { return 'light'; } };
+    const themeRow = rowOf('palette', 'Appearance', '', () => {
+      const next = { light: 'dark', dark: 'auto', auto: 'light' }[themeNow()] || 'dark';
+      try { localStorage.fx_theme = next; } catch (e) { /* private mode */ }
+      if (window.fxApplyTheme) window.fxApplyTheme();
+      draw();
+    }, { right: h('span.acct-pill', t({ light: 'Light', dark: 'Dark', auto: 'Auto' }[themeNow()] || 'Light')) });
     const hub = h('div.stack.l.acct-hub', header,
       ...ownerGroups.map(([label, rows]) => group(label, ...rows)),
       group('Activity', ...activity),
-      group('Settings', h('div.acct-notif', notif), h('div.acct-notif', sound), langRow,
+      group('Settings', h('div.acct-notif', notif), h('div.acct-notif', sound), themeRow, langRow,
         rowOf('lock', 'Security', '', () => { view = 'security'; draw(); }),
         rowOf('shield', 'Privacy', '', () => { view = 'privacy'; draw(); }),
         designCard ? rowOf('sliders', 'Design', '', () => { view = 'profile'; draw(); }) : null),

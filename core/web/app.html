@@ -5,7 +5,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title><!--SEO_TITLE--></title>
 <!--SEO-->
-<meta name="theme-color" content="#0d0c13">
+<meta name="theme-color" content="{{BRAND}}">
+<script>
+/* theme: light (default) | dark | auto. Set before first paint so there is no flash. */
+(function(){var d=document.documentElement,m=document.querySelector('meta[name=theme-color]'),b=m&&m.content;
+function apply(){var c='light';try{c=localStorage.fx_theme||'light'}catch(e){}
+var dark=c==='dark'||(c==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+d.dataset.theme=dark?'dark':'light';if(m)m.content=dark?'#0d0c13':b}
+window.fxApplyTheme=apply;apply();
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',apply)}catch(e){}})();
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="apple-touch-icon" href="/static/app/offlet-icon-180.png">
@@ -16,6 +25,7 @@
 <link rel="stylesheet" href="/static/app/app.css?v={{V}}">
 <link rel="stylesheet" href="/static/app/brand.css?v={{V}}">
 <link rel="stylesheet" href="/static/app/instagram.css?v={{V}}">
+<link rel="stylesheet" href="/static/app/polish.css?v={{V}}">
 <link rel="stylesheet" href="/static/app/theme.css?v={{V}}">
 </head>
 <body>

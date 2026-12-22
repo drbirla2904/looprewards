@@ -30,6 +30,11 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.34.0 – Light / Dark / Auto
+- Default is Light (the v3.32 look). Account → Appearance cycles Light, Dark, Auto (follows the phone). Saved on the device.
+- `theme.css` (Midnight) now applies only under `<html data-theme="dark">`; `polish.css` is back for light. Theme is set before first paint, and the browser bar colour follows.
+- Frontend only.
+
 ## v3.33.0 – "Midnight" dark premium redesign
 - New `theme.css` replaces `polish.css`: deep-violet dark surfaces, gold primary buttons and active states, lifted icon colours.
 - Phone: floating rounded dock with a gold active pill and a gold scan button; blurred header.
