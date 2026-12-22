@@ -70,3 +70,28 @@ html body .skeleton,html body .skel{background:linear-gradient(90deg,#f1eff7 25%
 html body #view>*{animation:plIn .22s var(--pl-ease) both}
 @keyframes plIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){html body #view>*,html body .skeleton{animation:none!important}html body .app *{transition:none!important}}
+
+/* ===== v3.35 header + footer polish (both themes) ===== */
+:root:root:root body .app .top{display:flex;align-items:center;gap:8px;height:calc(56px + env(safe-area-inset-top))!important;min-height:56px!important;padding:env(safe-area-inset-top) 14px 0!important;background:color-mix(in srgb,var(--surf,#fff) 86%,transparent)!important;backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid var(--line)!important;box-shadow:none!important}
+:root:root:root body .app .top .logo{display:flex!important;align-items:center;gap:9px;text-decoration:none}
+:root:root:root body .app .top .logo img{display:block!important;width:30px;height:30px;border-radius:9px;box-shadow:0 3px 10px -3px color-mix(in srgb,var(--brand) 55%,transparent)}
+:root:root:root body .app .top .logo span{font-size:21px!important;letter-spacing:-.4px}
+:root:root:root body .app .top .btn.ghost.sm{min-height:36px!important;height:36px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;background:var(--surf2,#f3f1fa)!important;border:0!important;color:var(--ink)!important}
+:root:root:root body .app .top .iconbtn{width:40px!important;height:40px!important;border-radius:50%!important;background:var(--surf2,#f3f1fa)!important;border:0!important;box-shadow:none!important;display:grid;place-items:center;position:relative}
+:root:root:root body .app .top .iconbtn:active,:root:root:root body .app .top .btn.ghost.sm:active{transform:scale(.94)}
+:root:root:root body .app .top .iconbtn .dot{position:absolute;top:6px;right:6px;min-width:10px;height:10px;border-radius:99px;border:2px solid var(--surf,#fff);background:#ff4d5e}
+@media(max-width:860px){
+  :root:root:root body .app #view{padding-bottom:calc(var(--tabs) + 36px + env(safe-area-inset-bottom))!important}
+  :root:root:root body .app .tabs{left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;height:64px!important;padding:0 6px!important;border:1px solid var(--line)!important;border-radius:26px!important;background:color-mix(in srgb,var(--surf,#fff) 94%,transparent)!important;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 14px 34px -12px rgba(30,20,70,.32)!important}
+  :root:root:root body .app .tabs .nav{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px!important;height:calc(100% - 12px)!important;min-height:0!important;margin:6px 2px!important;padding:0!important;border-radius:18px!important;font-size:10.5px!important;line-height:1.1!important;font-weight:600;letter-spacing:.01em;color:var(--mute)!important;transition:background .2s,color .2s}
+  :root:root:root body .app .tabs .nav svg{width:23px!important;height:23px!important;stroke:currentColor!important;stroke-width:1.9;transition:transform .2s}
+  :root:root:root body .app .tabs .nav[aria-current=page]{color:var(--brand)!important;background:var(--brand-s)!important;box-shadow:none!important;transform:none}
+  :root:root:root body .app .tabs .nav[aria-current=page] svg{stroke-width:2.3;transform:translateY(-1px)}
+  :root:root:root body .app .tabs .scan-action{overflow:visible;background:none!important;color:var(--mute)!important}
+  :root:root:root body .app .tabs .scan-bubble{display:grid!important;place-items:center;width:46px!important;height:46px!important;margin:-26px 0 0!important;border-radius:50%!important;border:4px solid var(--surf,#fff)!important;background:linear-gradient(145deg,var(--brand),var(--brand-d,var(--brand)))!important;color:#fff!important;box-shadow:0 8px 18px -6px color-mix(in srgb,var(--brand) 60%,transparent)!important}
+  :root:root:root body .app .tabs .scan-bubble svg{width:22px!important;height:22px!important;stroke:#fff!important}
+  :root:root:root body .app .tabs .scan-label{display:block!important}
+  :root:root:root body .app .tabs .nav .dot{top:4px!important;left:calc(50% + 8px)!important;font-size:9px!important}
+  :root:root:root body .app .toasts{bottom:calc(64px + 22px + env(safe-area-inset-bottom))!important}
+}
+@media(min-width:861px){:root:root:root body .app .top .logo{display:none!important}}

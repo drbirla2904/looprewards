@@ -30,6 +30,11 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.35.0 – Header and footer polish
+- Header: logo mark back, rounded pill/circle buttons, blurred bar with hairline; logo hidden on desktop (sidebar has it).
+- Phone footer: floating dock with labels under icons, tinted (light) or gold (dark) active pill, raised scan button, correct bottom spacing.
+- Frontend only.
+
 ## v3.34.0 – Light / Dark / Auto
 - Default is Light (the v3.32 look). Account → Appearance cycles Light, Dark, Auto (follows the phone). Saved on the device.
 - `theme.css` (Midnight) now applies only under `<html data-theme="dark">`; `polish.css` is back for light. Theme is set before first paint, and the browser bar colour follows.

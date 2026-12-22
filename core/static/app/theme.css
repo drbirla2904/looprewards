@@ -1303,3 +1303,30 @@ stroke:var(--brand-ink)!important
 }
 
 }
+@media(max-width:860px){
+:root[data-theme=dark]:root:root:root:root body .app .tabs .nav[aria-current=page]{
+height:calc(100% - 12px)!important;margin:6px 2px!important
+}
+:root[data-theme=dark]:root:root:root:root body .app .tabs .scan-bubble{
+border-color:#1b1828!important
+}
+:root[data-theme=dark]:root:root:root:root body .app .tabs{
+background:rgba(24,21,36,.95)!important;border-color:rgba(255,255,255,.08)!important
+}
+
+}
+:root[data-theme=dark]:root:root:root:root body .app .top{
+background:rgba(13,12,19,.8)!important
+}
+:root[data-theme=dark]:root:root:root:root body .app .top .iconbtn .dot{
+border-color:var(--bg)
+}
+:root[data-theme=dark]:root:root:root:root body .app .top .btn.ghost.sm{
+background:var(--surf2)!important;border:0!important
+}
+@media(max-width:860px){
+:root[data-theme=dark]:root:root:root:root body .app .tabs .nav[aria-current=page]{
+margin:6px 5px!important
+}
+
+}
