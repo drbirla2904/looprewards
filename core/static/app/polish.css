@@ -95,3 +95,36 @@ html body #view>*{animation:plIn .22s var(--pl-ease) both}
   :root:root:root body .app .toasts{bottom:calc(64px + 22px + env(safe-area-inset-bottom))!important}
 }
 @media(min-width:861px){:root:root:root body .app .top .logo{display:none!important}}
+
+/* ===== v3.36 page-level polish: titles, empty states, forms, tables, lists (both themes) ===== */
+:root:root:root body .app .hd h2,:root:root:root body .app .hd h1,:root:root:root body .app .page-title{font-size:24px;line-height:1.2;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+:root:root:root body .app .hd p.muted,:root:root:root body .app .hd .muted{font-size:14px;line-height:1.45;color:var(--mute);margin-top:4px}
+:root:root:root body .app .section-t,:root:root:root body .app .stack>h3{font-size:17px;font-weight:800;letter-spacing:-.01em;margin:6px 0 2px}
+:root:root:root body .app .empty{border-radius:22px!important;padding:30px 20px;border:1px dashed var(--line)!important;background:var(--surf2,#faf9fe)!important}
+:root:root:root body .app .empty h3,:root:root:root body .app .empty b{font-size:17px}
+:root:root:root body .app label{font-size:13px;font-weight:700;color:var(--ink2,var(--ink));letter-spacing:.005em}
+:root:root:root body .app .field,:root:root:root body .app form .stack{gap:6px}
+:root:root:root body .app .field small,:root:root:root body .app label small{font-weight:500;color:var(--mute)}
+:root:root:root body .app textarea{min-height:96px;padding:12px 14px;line-height:1.45}
+:root:root:root body .app .seg{padding:4px;border-radius:16px;gap:4px}
+:root:root:root body .app .seg button{border-radius:12px;min-height:40px;font-weight:700;font-size:14px}
+:root:root:root body .app table{width:100%;border-collapse:separate;border-spacing:0}
+:root:root:root body .app th{font-size:12px;font-weight:700;color:var(--mute);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+:root:root:root body .app td{padding:12px;border-bottom:1px solid var(--line);font-size:14px}
+:root:root:root body .app tr:last-child td{border-bottom:0}
+:root:root:root body .app .li{padding:14px 16px;border-radius:18px}
+:root:root:root body .app .pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px}
+:root:root:root body .app .btn.sm{padding:0 14px}
+:root:root:root body .app .stack{gap:14px}
+:root:root:root body .app .stack.l{gap:20px}
+:root:root:root body .app a:not(.btn):not(.nav):not(.logo):not([class]){text-underline-offset:3px}
+:root:root:root body dialog{border-radius:26px;padding:0;max-width:min(560px,calc(100vw - 20px))}
+:root:root:root body dialog .in{padding:20px}
+:root:root:root body dialog h2,:root:root:root body dialog h3{font-size:20px;font-weight:800;letter-spacing:-.01em}
+@media(max-width:860px){
+  :root:root:root body dialog{margin:auto auto calc(10px + env(safe-area-inset-bottom));border-radius:26px}
+}
+@media(prefers-reduced-motion:no-preference){
+  :root:root:root body .app .card,:root:root:root body .app .li.click,:root:root:root body .app .btn{transition:transform .15s,box-shadow .2s,border-color .2s,background .2s}
+  :root:root:root body .app .li.click:active,:root:root:root body .app .card.click:active{transform:scale(.985)}
+}

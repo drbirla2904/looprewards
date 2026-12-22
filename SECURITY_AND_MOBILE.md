@@ -30,6 +30,10 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.36.0 – Page-level polish
+- Consistent page titles, section headings, empty states, form labels and fields, segmented tabs, tables, list rows and dialogs, in Light and Dark.
+- Frontend only.
+
 ## v3.35.0 – Header and footer polish
 - Header: logo mark back, rounded pill/circle buttons, blurred bar with hairline; logo hidden on desktop (sidebar has it).
 - Phone footer: floating dock with labels under icons, tinted (light) or gold (dark) active pill, raised scan button, correct bottom spacing.
