@@ -30,6 +30,12 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.37.0 – "Wallet" design
+- New `wallet.css`: borderless shadowed cards, filled inputs, solid accent buttons, squircle quick actions, flat bottom bar with top indicator, in Light and Dark.
+- Customer home: Instagram-style story rings and feed replaced by a balance hero card (rewards ready, coins, Scan to earn) and swipeable shop pass cards in each shop's colour.
+- Owner Today: hero card with purchases waiting for approval, visits and come-back rate, Counter code and QR card shortcuts.
+- Frontend only: no migrations.
+
 ## v3.36.0 – Page-level polish
 - Consistent page titles, section headings, empty states, form labels and fields, segmented tabs, tables, list rows and dialogs, in Light and Dark.
 - Frontend only.

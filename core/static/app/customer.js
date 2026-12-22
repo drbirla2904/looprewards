@@ -266,6 +266,49 @@
       ...(w.shops || []).map(s => bubble(s.shop, '#/shop/' + s.shop_code,
         s.logo_url ? h('img', { src: s.logo_url, alt: '' }) : h('span.ig-initial', FX.initial(s.shop)), s.active_rewards)));
   }
+  /* ---------- Wallet home (v3.37): hero balance card + swipeable shop pass cards ---------- */
+  function walletHero(w, name, hello, onAdd) {
+    const rewards = Number(w.total_rewards || 0);
+    const coins = (w.shops || []).reduce((n, x) => n + Number(x.coins || 0), 0);
+    const shops = (w.shops || []).length;
+    return h('section.wl-hero',
+      h('div.wl-hero-top', h('small', t(hello) + (name ? ', ' + name : '')), h('span.wl-chip', FX.ico('gift'), t('{n} shops', { n: shops }))),
+      h('div.wl-big', h('b', String(rewards)), h('span', t(rewards === 1 ? 'reward ready' : 'rewards ready'))),
+      h('div.wl-sub', h('span', h('img', { src: '/static/app/offlet-rupee-coin.svg', alt: '', width: 18, height: 18 }), t('{n} coins', { n: coins })),
+        shops ? null : h('span', t('Scan a shop QR code to get your first stamp.'))),
+      h('div.wl-hero-actions',
+        h('a.wl-btn.solid', { href: '#/scan' }, FX.ico('scan'), t('Scan to earn')),
+        h('a.wl-btn.glass', { href: '#/rewards' }, FX.ico('gift'), t('My rewards'))));
+  }
+  function passCard(s) {
+    const b = s.best, tier = s.tier || {};
+    const col = /^#[0-9a-f]{6}$/i.test(s.brand_color || '') ? s.brand_color : CARD_COLOR;
+    const isSpend = b && b.type === 'amount';
+    const total = b ? Math.max(1, Math.round(Number(b.target))) : 0;
+    const cur = b ? Math.min(total, Math.floor(Number(b.current))) : 0;
+    const dots = !b ? null : (isSpend || total > 12)
+      ? h('div.wl-bar', h('i', { style: { width: Math.min(100, b.pct) + '%' } }))
+      : h('div.wl-dots', Array.from({ length: total }, (_, i) => h('i' + (i < cur ? '.on' : ''))));
+    const left = b ? Math.max(0, Number(b.target) - Number(b.current)) : 0;
+    const gift = b && b.rewards && b.rewards[0] ? b.rewards[0].title : '';
+    const line = !b ? t('Make your first purchase to start collecting.')
+      : left > 0 ? (isSpend ? t('Spend {n} more to unlock', { n: FX.fmtVal('amount', left) }) : t('{n} more to unlock', { n: FX.fmtVal(b.type, left) }))
+      : t('Unlocked! Show it at the shop');
+    return h('article.wl-pass' + (s.active_rewards ? '.ready' : ''), { style: '--pc:' + col },
+      h('a.wl-pass-main', { href: '#/shop/' + s.shop_code, 'aria-label': s.shop },
+        h('div.wl-pass-head',
+          h('span.wl-logo', s.logo_url ? h('img', { src: s.logo_url, alt: '' }) : FX.initial(s.shop)),
+          h('span.wl-pass-name', h('b', s.shop), h('small', (FX.lang === 'hi' ? s.category_label_hi : s.category_label) || '')),
+          tier.tier && tier.tier !== 'member' ? h('span.wl-tier', t(String(tier.tier).charAt(0).toUpperCase() + String(tier.tier).slice(1))) : null),
+        dots,
+        h('div.wl-pass-foot', h('span', b ? h('b', cur + ' / ' + total) : null), h('small', gift ? gift + ' · ' + line : line))),
+      h('button.wl-share', { type: 'button', 'aria-label': t('Share'), onclick: () => FX.shareShop({ shop_code: s.shop_code, name: s.shop }) }, FX.ico('share')));
+  }
+  function passRail(w, onAdd) {
+    return h('div.wl-rail', { role: 'list' },
+      ...(w.shops || []).map(passCard),
+      h('button.wl-pass.add', { type: 'button', onclick: onAdd }, h('span.wl-plus', FX.ico('plus')), h('b', t('Add shop'))));
+  }
   function shopAdBanner() {
     const collapsed = localStorage.getItem('fx_shop_ads_collapsed') === '1';
     const link = h('a.local-ad-link', { href: '#', hidden: true });
@@ -409,9 +452,10 @@
     FX.prefetchOffers();   // warm the Local offers feed in the background so that tab opens instantly
     const ugcShops = (w.shops || []).filter(s => s.ugc_enabled);
     const ugcHome = ugcShops.length && FX.ugcHomeCard ? FX.ugcHomeCard(ugcShops) : null;
-    return h('div.stack.l.customer-home', stories, hero, FX.guideNudge ? FX.guideNudge() : null, ugcHome,
-      w.shops.length ? h('div.section-t', t('My shops')) : null,
-      w.shops.length ? h('div.ig-feed', w.shops.map(shopCard)) : how,
+    const onAdd = () => { code.focus(); code.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+    return h('div.stack.l.customer-home.wallet-home', walletHero(w, name, hello, onAdd), tiles, FX.guideNudge ? FX.guideNudge() : null, ugcHome,
+      h('div.wl-sec', h('h3', t('My shops')), h('a', { href: '#/rewards' }, t('My rewards'))),
+      w.shops.length ? passRail(w, onAdd) : how,
       h('section.ig-explore', h('div.row.between', h('h3', t('Discover shops')), nearbyBtn),
         h('div.ig-search', FX.ico('pin'), search, categoryFilter), discoverBox),
       h('div.card.stack', h('h3', t('Add a shop by code')), h('div.row', code, h('button.btn', { onclick: () => { const c = code.value.trim(); if (c) FX.go('shop/' + encodeURIComponent(c)); } }, t('Open')))),

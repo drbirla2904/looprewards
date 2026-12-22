@@ -1,0 +1,99 @@
+/* ===== OFFLet "Wallet" design (v3.37) — self-contained, light + dark ===== */
+:root[data-theme=light]{--w-bg:#f3f2f8;--w-card:#fff;--w-card2:#f6f5fb;--w-line:#e9e7f1;--w-ink:#16132b;--w-mute:#6f6a86;--w-acc:#5b3fd0;--w-acc2:#7d5cff;--w-accs:#eee9ff;--w-sh:0 1px 2px rgba(30,20,70,.05),0 10px 28px -14px rgba(30,20,70,.18)}
+:root[data-theme=dark]{--w-bg:#0d0c13;--w-card:#17152a;--w-card2:#201d36;--w-line:#2a2745;--w-ink:#f4f1fb;--w-mute:#9d97b6;--w-acc:#e9b949;--w-acc2:#f2c75a;--w-accs:rgba(233,185,73,.14);--w-sh:0 1px 0 rgba(255,255,255,.03) inset,0 14px 30px -16px #000}
+:root[data-theme]{--w-r:24px}
+/* canvas */
+:root:root:root:root:root:root:root:root[data-theme] body,:root:root:root:root:root:root:root:root[data-theme] body .app{background:var(--w-bg)!important;color:var(--w-ink)}
+/* cards: borderless, shadowed */
+:root:root:root:root:root:root:root:root[data-theme] body .app .card,:root:root:root:root:root:root:root:root[data-theme] body .app .li,:root:root:root:root:root:root:root:root[data-theme] body .app section.card{background:var(--w-card)!important;border:0!important;border-radius:var(--w-r)!important;box-shadow:var(--w-sh)!important}
+:root:root:root:root:root:root:root:root[data-theme] body .app .muted,:root:root:root:root:root:root:root:root[data-theme] body .app small{color:var(--w-mute)}
+/* buttons: solid accent, big, calm */
+:root:root:root:root:root:root:root:root[data-theme] body .app .btn:not(.ghost):not(.soft):not(.danger){background:var(--w-acc)!important;color:#fff!important;border:0!important;border-radius:18px!important;min-height:52px;font-weight:700;box-shadow:0 10px 22px -12px var(--w-acc)!important;background-image:none!important}
+:root:root:root:root:root:root:root:root[data-theme=dark] body .app .btn:not(.ghost):not(.soft):not(.danger){color:#1a1405!important}
+:root:root:root:root:root:root:root:root[data-theme] body .app .btn.soft,:root:root:root:root:root:root:root:root[data-theme] body .app .btn.ghost{background:var(--w-accs)!important;color:var(--w-acc)!important;border:0!important;border-radius:18px!important;min-height:52px;font-weight:700}
+:root:root:root:root:root:root:root:root[data-theme] body .app .btn.sm{min-height:40px!important;border-radius:14px!important}
+/* inputs: filled, no outline until focus */
+:root:root:root:root:root:root:root:root[data-theme] body .app input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),:root:root:root:root:root:root:root:root[data-theme] body .app select,:root:root:root:root:root:root:root:root[data-theme] body .app textarea{background:var(--w-card2)!important;border:2px solid transparent!important;border-radius:16px!important;min-height:52px;color:var(--w-ink)!important}
+:root:root:root:root:root:root:root:root[data-theme] body .app input:focus,:root:root:root:root:root:root:root:root[data-theme] body .app select:focus,:root:root:root:root:root:root:root:root[data-theme] body .app textarea:focus{border-color:var(--w-acc)!important;box-shadow:none!important;background:var(--w-card)!important}
+/* header: flat, no hairline */
+:root:root:root:root:root:root:root:root[data-theme] body .app .top{background:var(--w-bg)!important;border-bottom:0!important;backdrop-filter:none}
+:root:root:root:root:root:root:root:root[data-theme] body .app .top .iconbtn,:root:root:root:root:root:root:root:root[data-theme] body .app .top .btn.ghost.sm{background:var(--w-card)!important;box-shadow:var(--w-sh)!important}
+/* tiles = squircle actions */
+:root:root:root:root:root:root:root:root[data-theme] body .app .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+:root:root:root:root:root:root:root:root[data-theme] body .app .tile{background:var(--w-card)!important;border:0!important;border-radius:22px!important;box-shadow:var(--w-sh)!important;padding:14px 4px 12px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;font-weight:700;color:var(--w-ink)!important;min-height:0}
+:root:root:root:root:root:root:root:root[data-theme] body .app .tile .ti{width:44px;height:44px;border-radius:15px;background:var(--w-accs)!important;display:grid;place-items:center}
+/* section titles */
+.wl-sec{display:flex;align-items:baseline;justify-content:space-between;margin-top:4px}
+.wl-sec h3{font-size:20px;font-weight:800;letter-spacing:-.02em}
+.wl-sec a{font-size:14px;font-weight:700;color:var(--w-acc);text-decoration:none}
+/* hero balance card */
+.wl-hero{position:relative;overflow:hidden;border-radius:30px;padding:22px 20px 20px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#8d6bff 0%,transparent 55%),linear-gradient(150deg,#3b2a9e,#5b3fd0 60%,#7a4be0);box-shadow:0 22px 40px -22px #4b2fc0}
+[data-theme=dark] .wl-hero{background:radial-gradient(120% 90% at 100% 0%,rgba(233,185,73,.35) 0%,transparent 55%),linear-gradient(150deg,#241a55,#3a2784 70%,#4a2f9c)}
+.wl-hero::after{content:"";position:absolute;right:-50px;bottom:-70px;width:200px;height:200px;border-radius:50%;border:34px solid rgba(255,255,255,.07)}
+.wl-hero-top{display:flex;justify-content:space-between;align-items:center;font-size:14px;opacity:.95}
+.wl-chip{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.16);padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700}
+.wl-chip svg{width:14px;height:14px;stroke:#fff!important}
+.wl-big{display:flex;align-items:baseline;gap:10px;margin:14px 0 4px}
+.wl-big b{font-size:64px;line-height:1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.wl-big span{font-size:16px;font-weight:600;opacity:.9}
+.wl-sub{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;font-weight:600;opacity:.95;min-height:22px}
+.wl-sub span{display:inline-flex;gap:6px;align-items:center}
+.wl-hero-actions{display:flex;gap:10px;margin-top:18px;position:relative;z-index:1}
+.wl-btn{flex:1;display:inline-flex;gap:8px;align-items:center;justify-content:center;height:50px;border-radius:16px;font-weight:800;font-size:15px;text-decoration:none}
+.wl-btn svg{width:20px;height:20px}
+.wl-btn.solid{background:#fff;color:#3b2a9e}.wl-btn.solid svg{stroke:#3b2a9e!important}
+[data-theme=dark] .wl-btn.solid{background:var(--w-acc2);color:#1a1405}[data-theme=dark] .wl-btn.solid svg{stroke:#1a1405!important}
+.wl-btn.glass{background:rgba(255,255,255,.16);color:#fff;backdrop-filter:blur(6px)}.wl-btn.glass svg{stroke:#fff!important}
+/* shop pass rail */
+.wl-rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:4px 16px 14px;scrollbar-width:none}
+.wl-rail::-webkit-scrollbar{display:none}
+.wl-pass{position:relative;flex:0 0 min(300px,82%);scroll-snap-align:center;border-radius:26px;color:#fff;background:linear-gradient(155deg,color-mix(in srgb,var(--pc) 92%,#fff 0%),color-mix(in srgb,var(--pc) 62%,#000));box-shadow:0 18px 30px -18px var(--pc);overflow:hidden}
+.wl-pass::before{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.1)}
+.wl-pass-main{display:flex;flex-direction:column;gap:16px;padding:18px;min-height:176px;color:inherit;text-decoration:none;position:relative}
+.wl-pass-head{display:flex;gap:11px;align-items:center}
+.wl-logo{width:42px;height:42px;border-radius:13px;background:rgba(255,255,255,.2);display:grid;place-items:center;font-weight:800;font-size:18px;overflow:hidden;flex:none}
+.wl-logo img{width:100%;height:100%;object-fit:cover}
+.wl-pass-name{display:flex;flex-direction:column;min-width:0;flex:1}
+.wl-pass-name b{font-size:17px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wl-pass-name small{color:rgba(255,255,255,.78)!important;font-size:12.5px}
+.wl-tier{font-size:11px;font-weight:800;background:rgba(255,255,255,.2);padding:4px 9px;border-radius:99px}
+.wl-dots{display:flex;flex-wrap:wrap;gap:7px}
+.wl-dots i{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.55)}
+.wl-dots i.on{background:#fff;border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.2)}
+.wl-bar{height:10px;border-radius:9px;background:rgba(255,255,255,.25);overflow:hidden}.wl-bar i{display:block;height:100%;background:#fff;border-radius:9px}
+.wl-pass-foot{display:flex;flex-direction:column;gap:2px;margin-top:auto}
+.wl-pass-foot b{font-size:22px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.wl-pass-foot small{color:rgba(255,255,255,.85)!important;font-size:13px;font-weight:600;line-height:1.3}
+.wl-pass.ready::after{content:"READY";position:absolute;right:14px;bottom:14px;background:#fff;color:#16132b;font-size:10.5px;font-weight:800;letter-spacing:.06em;padding:4px 9px;border-radius:99px}
+.wl-share{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.2);display:grid;place-items:center;color:#fff}
+.wl-pass.ready .wl-share{right:78px}
+.wl-share svg{width:18px;height:18px;stroke:#fff!important}
+.wl-pass.add{flex-basis:130px;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;border:2px dashed var(--w-line);background:transparent;color:var(--w-acc);box-shadow:none;min-height:176px}
+.wl-pass.add::before{display:none}.wl-pass.add b{font-size:14px}
+.wl-plus{width:46px;height:46px;border-radius:50%;background:var(--w-accs);display:grid;place-items:center}
+.wl-plus svg{stroke:var(--w-acc)!important;width:22px;height:22px}
+/* navigation: flat bar, dot indicator (no pill) */
+@media(max-width:860px){
+  :root:root:root:root:root:root:root:root[data-theme] body .app .tabs{left:0!important;right:0!important;bottom:0!important;border-radius:26px 26px 0 0!important;height:calc(66px + env(safe-area-inset-bottom))!important;padding:0 8px env(safe-area-inset-bottom)!important;background:var(--w-card)!important;border:0!important;box-shadow:0 -10px 30px -14px rgba(30,20,70,.22)!important;backdrop-filter:none}
+  :root:root:root:root:root:root:root:root[data-theme] body .app .tabs .nav{margin:0!important;height:100%!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--w-mute)!important;position:relative}
+  :root:root:root:root:root:root:root:root[data-theme] body .app .tabs .nav[aria-current=page]{color:var(--w-acc)!important;background:none!important;box-shadow:none!important}
+  :root:root:root:root:root:root:root:root[data-theme] body .app .tabs .nav[aria-current=page]::before{content:"";display:block!important;position:absolute;top:0;left:50%;width:28px;height:4px;margin-left:-14px;border-radius:0 0 6px 6px;background:var(--w-acc)}
+  :root:root:root:root:root:root:root:root[data-theme] body .app .tabs .nav[aria-current=page] svg,:root:root:root:root:root:root:root:root[data-theme] body .app .tabs .nav[aria-current=page] svg *{stroke:var(--w-acc)!important}
+  :root:root:root:root:root:root:root:root[data-theme] body .app .tabs .scan-bubble{background:var(--w-acc)!important;border:4px solid var(--w-card)!important;box-shadow:0 10px 20px -8px var(--w-acc)!important}
+  :root:root:root:root:root:root:root:root[data-theme=dark] body .app .tabs .scan-bubble svg,:root:root:root:root:root:root:root:root[data-theme=dark] body .app .tabs .scan-bubble svg *{stroke:#1a1405!important}
+  :root:root:root:root:root:root:root:root[data-theme] body .app #view{padding-bottom:calc(66px + 28px + env(safe-area-inset-bottom))!important}
+}
+@media(min-width:861px){
+  :root:root:root:root:root:root:root:root[data-theme] body .app .side{background:var(--w-card)!important;border-right:0!important;box-shadow:8px 0 30px -20px rgba(30,20,70,.25)}
+  :root:root:root:root:root:root:root:root[data-theme] body .app .side .nav[aria-current=page]{background:var(--w-accs)!important;color:var(--w-acc)!important;box-shadow:none!important}
+  .wl-rail{margin:0;padding-inline:0;flex-wrap:wrap;overflow:visible}.wl-pass{flex:0 0 calc(50% - 6px)}
+}
+.wl-hero small,.wl-hero-top small{color:rgba(255,255,255,.88)!important;font-size:14px;font-weight:600}
+:root:root:root:root:root:root[data-theme] .wl-hero svg,:root:root:root:root:root:root[data-theme] .wl-hero svg *,:root:root:root:root:root:root[data-theme] .wl-pass svg,:root:root:root:root:root:root[data-theme] .wl-pass svg *{stroke:#fff!important}
+:root:root:root:root:root:root[data-theme] .wl-btn.solid svg,:root:root:root:root:root:root[data-theme] .wl-btn.solid svg *{stroke:#3b2a9e!important}
+:root:root:root:root:root:root[data-theme=dark] .wl-btn.solid svg,:root:root:root:root:root:root[data-theme=dark] .wl-btn.solid svg *{stroke:#1a1405!important}
+.wl-share,.wl-pass.ready .wl-share{right:12px;top:14px;bottom:auto}
+.wl-pass-head{padding-right:42px}
+.wl-tier{position:absolute;right:58px;top:20px}
+.wl-pass.ready::after{bottom:16px}
+.wl-hero.owner .wl-big b{font-size:60px}
