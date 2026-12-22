@@ -30,6 +30,13 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.33.0 – "Midnight" dark premium redesign
+- New `theme.css` replaces `polish.css`: deep-violet dark surfaces, gold primary buttons and active states, lifted icon colours.
+- Phone: floating rounded dock with a gold active pill and a gold scan button; blurred header.
+- Web: darker sidebar rail with gold active bar, centred wide content column.
+- Cards, inputs, chips, switches, dialogs and toasts restyled together. Punch cards keep their violet hero.
+- Frontend only: no migrations. Hard-refresh after deploy.
+
 ## v3.32.0 - UI polish layer (web and mobile)
 
 - New `polish.css` (loaded last): shared radius/shadow tokens, 46px buttons with press feedback, 48px inputs with brand focus ring, soft card shadows, white quick-action tiles, nicer empty states, blurred header, frosted sheets and toasts, skeleton shimmer, short page-in motion (off for reduced-motion).

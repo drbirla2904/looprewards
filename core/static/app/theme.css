@@ -1,0 +1,519 @@
+/* OFFLet v3.33 "Midnight": dark premium theme. One look, replaces the light Instagram style and polish layer.
+   Layer 1: tokens. Layer 2: auto-mapped light surfaces (generated). Layer 3: hand-made layout and components. */
+:root:root[data-design],:root:root{
+  color-scheme:dark;
+  --bg:#0d0c13;--surf:#171520;--surf2:#201d2c;--surf3:#2a2639;--line:#2d2940;
+  --ink:#f4f1fb;--ink2:#cfc9de;--mute:#9a94b0;
+  --card:var(--surf);
+  --brand:#e9b949;--brand-d:#c99a2e;--brand-s:rgba(233,185,73,.14);--brand-ink:#1a1405;
+  --violet:#8b6cff;--violet-s:rgba(139,108,255,.16);
+  --gold:#e9b949;--gold-s:rgba(233,185,73,.16);--gold-d:#f3d27a;
+  --green:#3ddc97;--green-s:rgba(61,220,151,.14);--red:#ff6b7a;--red-s:rgba(255,107,122,.14);--blue:#7aa2ff;--blue-s:rgba(122,162,255,.14);
+  --ig-bg:var(--bg);--ig-sub:var(--surf);--ig-line:var(--line);--ig-fill:var(--surf2);--ig-ink:var(--ink);--ig-mute:var(--mute);--ig-blue:var(--brand);--ig-blue-h:var(--brand-d);
+  --ui-line:var(--line);--ui-radius:18px;--ui-radius-s:14px;--ui-radius-l:24px;--ui-shadow:none;--ui-hero:var(--violet);
+  --pl-r-card:22px;--pl-r-ctl:14px;--pl-sh-1:none;--pl-sh-2:0 18px 40px -18px rgba(0,0,0,.7);--pl-ease:cubic-bezier(.2,.7,.2,1);
+  --r1:12px;--r2:16px;--r3:22px;--tabs:68px;--side:264px;
+}
+html,body,html body{background:var(--bg)!important;color:var(--ink)!important}
+html body .app{background:var(--bg)}
+html body{background-image:radial-gradient(900px 500px at 85% -10%,rgba(139,108,255,.16),transparent 60%),radial-gradient(700px 420px at -10% 10%,rgba(233,185,73,.08),transparent 60%);background-attachment:fixed}
+a{color:var(--gold-d)}
+::selection{background:rgba(233,185,73,.35)}
+html body :is(a,button,input,select,textarea,summary,[role=button],[tabindex="0"]):focus-visible{outline:2px solid var(--brand)!important;outline-offset:2px}
+html body [tabindex="-1"]:focus,html body [tabindex="-1"]:focus-visible{outline:0!important}
+:root:root:root:root .side{background:var(--surf)!important}
+:root:root:root:root .top{background:var(--surf)!important}
+:root:root:root:root .iconbtn{background:var(--surf)!important}
+:root:root:root:root .iconbtn-danger:hover{border-color:var(--line)!important}
+:root:root:root:root .tabs{background:var(--surf)!important}
+:root:root:root:root .banner.red{color:var(--ink)!important}
+:root:root:root:root .banner.green{color:var(--ink)!important}
+:root:root:root:root .banner.blue{color:var(--ink)!important}
+:root:root:root:root .account-section--danger{border-color:var(--line)!important}
+:root:root:root:root .chai-tabs>button[aria-selected=true] .chai-tab-count{background:var(--surf)!important}
+:root:root:root:root .btn.ghost{background:var(--surf)!important}
+:root:root:root:root .btn.soft:hover{background:var(--surf2)!important}
+:root:root:root:root .btn.danger{background:var(--surf)!important;border-color:var(--line)!important}
+:root:root:root:root .btn.gold{color:var(--ink)!important}
+:root:root:root:root input,
+:root:root:root:root select,
+:root:root:root:root textarea{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .chip{background:var(--surf)!important}
+:root:root:root:root .seg{background:var(--surf2)!important}
+:root:root:root:root .seg button[aria-selected=true]{background:var(--surf)!important}
+:root:root:root:root .pill.ok{color:var(--ink)!important}
+:root:root:root:root .pill.bad{color:var(--ink)!important}
+:root:root:root:root .pill.info{color:var(--ink)!important}
+:root:root:root:root .pill.silver{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .li.click:hover{background:var(--surf)!important}
+:root:root:root:root .kpi{background:var(--surf)!important}
+:root:root:root:root .shopcard .pill{background:var(--surf)!important}
+:root:root:root:root .shopcard .logo-s{background:var(--surf)!important}
+:root:root:root:root .shopcard .meter{background:var(--surf)!important}
+:root:root:root:root .task{background:var(--surf)!important}
+:root:root:root:root .ticket{background:var(--surf)!important}
+:root:root:root:root .offer-product,
+:root:root:root:root .offer-group{background:var(--surf)!important}
+:root:root:root:root .offer-detail-hero{background:var(--surf2)!important}
+:root:root:root:root .shophead .logo-s{background:var(--surf)!important}
+:root:root:root:root .shop-follow-button{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .shop-follow-button.ghost{background:var(--surf)!important}
+:root:root:root:root .social-link,
+:root:root:root:root .shop-contact-action{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .social-link.instagram{color:var(--mute)!important}
+:root:root:root:root .social-link.facebook{color:var(--mute)!important}
+:root:root:root:root .social-link.youtube{color:var(--mute)!important}
+:root:root:root:root .shop-hours{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .boost{color:var(--ink)!important}
+:root:root:root:root .notif{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .notif:hover{background:var(--surf)!important;border-color:var(--line)!important}
+:root:root:root:root .notif.unread{background:var(--surf)!important;border-color:var(--line)!important}
+:root:root:root:root .notif-icon{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .notif-icon.gift{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .notif-icon.check{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .notif-icon.cal{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .toast{border:1px solid var(--line)!important;background:var(--surf)!important;color:var(--ink)!important}
+:root:root:root:root .toast-mark{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .toast.bad{border-color:var(--line)!important;background:var(--surf)!important;color:var(--ink)!important}
+:root:root:root:root .toast.bad .toast-mark{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .startup-gift{border:1px solid var(--line)!important}
+:root:root:root:root .startup-badge{border:3px solid var(--line)!important}
+:root:root:root:root .startup-badge--coin{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .startup-badge--offer{background:var(--surf2)!important}
+:root:root:root:root .startup-tagline{color:var(--mute)!important}
+:root:root:root:root .startup-progress{background:var(--surf2)!important}
+:root:root:root:root .spin-dial{border:10px solid var(--line)!important}
+:root:root:root:root .spin-center{border:4px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .demo-card{background:var(--surf)!important;color:var(--ink)!important}
+:root:root:root:root .demo-card .stamps{color:var(--mute)!important}
+:root:root:root:root .role{background:var(--surf)!important}
+:root:root:root:root .counter .qr{background:var(--surf)!important}
+:root:root:root:root .counter .ring{background:var(--surf)!important}
+:root:root:root:root .qrbox{background:var(--surf)!important}
+:root:root:root:root .swatch{border:2px solid var(--line)!important}
+:root:root:root:root .blueprint{background:var(--surf)!important}
+:root:root:root:root .btn.danger{border-color:var(--line)!important}
+:root:root:root:root .hero-stat{background:var(--surf)!important}
+:root:root:root:root .customer-home .hero-me .tile{background:var(--surf)!important;border:1px solid var(--line)!important}
+:root:root:root:root .customer-home .hero-me .tile .ti{background:var(--surf)!important}
+:root:root:root:root .local-ad-sponsored{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .pill.glow{color:var(--ink)!important}
+:root:root:root:root .focus{background:var(--surf)!important}
+:root:root:root:root .focus.ready{border-color:var(--line)!important}
+:root:root:root:root .claim .rip{background:var(--surf)!important}
+:root:root:root:root .qty button{background:var(--surf)!important}
+:root:root:root:root .quick button{background:var(--surf)!important}
+:root:root:root:root .instant{color:var(--ink)!important}
+:root:root:root:root .instant.wait{color:var(--ink)!important}
+:root:root:root:root dialog.pass .iconbtn{background:var(--surf)!important}
+:root:root:root:root .passbody .qrw{background:var(--surf)!important}
+:root:root:root:root .ticket.active{border-color:var(--line)!important}
+:root:root:root:root .celebrate .box{background:var(--surf)!important}
+:root:root:root:root .todo{background:var(--surf)!important}
+:root:root:root:root .redeem-preview{background:var(--surf)!important}
+:root:root:root:root .redeem-preview.bad{border-color:var(--line)!important}
+:root:root:root:root .state-card .meter{background:var(--surf)!important}
+:root:root:root:root .state-card .meter i{background:var(--surf)!important}
+:root:root:root:root .plan{background:var(--surf)!important}
+:root:root:root:root .plan .ribbon{color:var(--ink)!important}
+:root:root:root:root .seo-fallback{color:var(--ink)!important;background:var(--surf)!important;border:1px solid var(--line)!important}
+:root:root:root:root .seo-fallback p,
+:root:root:root:root .seo-fallback li{color:var(--mute)!important}
+:root:root:root:root .seo-fallback-actions a{color:var(--mute)!important}
+:root:root:root:root .empty{background:var(--surf)!important}
+:root:root:root:root .top .iconbtn{background:var(--surf)!important}
+:root:root:root:root .top .iconbtn:hover{background:var(--surf)!important}
+:root:root:root:root .top .btn.ghost{background:var(--surf)!important}
+:root:root:root:root .top select{background:var(--surf)!important}
+:root:root:root:root .top select option{color:var(--ink)!important}
+:root:root:root:root .top .dot{color:var(--ink)!important}
+:root:root:root:root .scan-bubble{border:4px solid var(--line)!important}
+:root:root:root:root .btn.danger{background:var(--surf)!important;border:1.5px solid var(--line)!important}
+:root:root:root:root .reward-more-link{background:var(--surf)!important}
+:root:root:root:root .reward-preview{border:1px solid var(--line)!important}
+:root:root:root:root .reward-tabs{background:var(--surf)!important}
+:root:root:root:root .reward-tabs button[aria-selected=true]{background:var(--surf)!important}
+:root:root:root:root .reward-preview-item{background:var(--surf)!important}
+:root:root:root:root .tplbtn{background:var(--surf)!important}
+:root:root:root:root .install-prompt{background:var(--surf)!important}
+:root:root:root:root .approval-card{border:1px solid var(--line)!important}
+:root:root:root:root .redemption-approval-section{border:1px solid var(--line)!important}
+:root:root:root:root .redemption-approval{border-color:var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .approval-symbol{background:var(--surf2)!important}
+:root:root:root:root .coin-next .bar{background:var(--surf)!important}
+:root:root:root:root .chip{color:var(--ink)!important}
+:root:root:root:root .coin-pass{background:var(--surf)!important}
+:root:root:root:root .coin-code{background:var(--surf)!important;border:1px solid var(--line)!important}
+:root:root:root:root .coin-delta.up{color:var(--mute)!important}
+:root:root:root:root .coin-delta.down{color:var(--mute)!important}
+:root:root:root:root .invite-hero{border:1px solid var(--line)!important}
+:root:root:root:root .invite-gives .give{background:var(--surf)!important;border:1px solid var(--line)!important}
+:root:root:root:root .invite-code{background:var(--surf)!important}
+:root:root:root:root .offer-left{background:var(--surf2)!important;color:var(--ink)!important}
+:root:root:root:root .offer-left.hot{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .qr-seg{background:var(--surf2)!important}
+:root:root:root:root .qr-seg button[aria-selected=true]{background:var(--surf)!important}
+:root:root:root:root .qr-preview-canvas{border:1px solid var(--line)!important}
+:root:root:root:root .coin-collect{border:1px solid var(--line)!important}
+:root:root:root:root .coin-help summary,
+:root:root:root:root .coin-rules-more summary{background:var(--surf)!important}
+:root:root:root:root .coin-purchase-pending{background:var(--surf2)!important;color:var(--ink)!important}
+:root:root:root:root .bill-upload-progress progress{background:var(--surf2)!important}
+:root:root:root:root .bill-upload-progress progress::-webkit-progress-bar{background:var(--surf2)!important}
+:root:root:root:root input,
+:root:root:root:root select,
+:root:root:root:root textarea{border:1px solid var(--line)!important}
+:root:root:root:root .hero-stat:hover{background:var(--surf)!important}
+:root:root:root:root .toast-mark.coin{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .toast-mark.reward{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .toast-mark.booking{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .activity-recap-item{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .coin-card{border-color:var(--line)!important}
+:root:root:root:root .coin-reward-row{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .scratch-cards{border-color:var(--line)!important}
+:root:root:root:root .scratch-section-icon{background:var(--surf2)!important}
+:root:root:root:root .scratch-ticket{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .scratch-ticket.ready{border-color:var(--line)!important}
+:root:root:root:root .scratch-foil{border:1px solid var(--line)!important;color:var(--mute)!important}
+:root:root:root:root .scratch-prize{border:1px dashed var(--line)!important}
+:root:root:root:root .scratch-prize img{background:var(--surf)!important}
+:root:root:root:root .coin-reward-row:hover{border-color:var(--line)!important}
+:root:root:root:root .skip-link{background:var(--surf)!important}
+:root:root:root:root .design-swatch-colors i{background:var(--surf2)!important}
+:root:root:root:root .design-swatch-colors i:nth-child(3){background:var(--surf2)!important}
+:root:root:root:root .design-swatch[data-design="aurora"] .design-swatch-colors i:nth-child(1){background:var(--surf2)!important}
+:root:root:root:root .design-swatch[data-design="aurora"] .design-swatch-colors i:nth-child(3){background:var(--surf2)!important}
+:root:root:root:root .design-swatch[data-design="brutal"] .design-swatch-colors i:nth-child(1){background:var(--surf)!important}
+:root:root:root:root .design-swatch[data-design="organic"] .design-swatch-colors i:nth-child(1){background:var(--surf2)!important}
+:root:root:root:root .design-swatch[data-design="organic"] .design-swatch-colors i:nth-child(3){background:var(--surf2)!important}
+:root:root:root:root .app-screen .pill{background:var(--surf)!important}
+:root:root:root:root .app-screen .pill.ok{border-color:var(--line)!important}
+:root:root:root:root .app-screen .pill.warn{border-color:var(--line)!important}
+:root:root:root:root .app-screen .pill.bad,
+:root:root:root:root .app-screen .pill.danger{border-color:var(--line)!important;color:var(--ink)!important}
+:root:root:root:root .app-screen .pill.info,
+:root:root:root:root .app-screen .pill.blue{border-color:var(--line)!important;background:var(--surf2)!important}
+:root:root:root:root .app-screen .btn.ghost,
+:root:root:root:root .app-screen .btn.soft{background:var(--surf)!important}
+:root:root:root:root .app-screen .btn.danger{border-color:var(--line)!important;color:var(--ink)!important}
+:root:root:root:root .app-screen input,
+:root:root:root:root .app-screen select,
+:root:root:root:root .app-screen textarea{background:var(--surf)!important}
+:root:root:root:root .app-screen .seg{background:var(--surf)!important}
+:root:root:root:root .app-screen .seg button[aria-selected=true]{background:var(--surf)!important}
+:root:root:root:root .app-screen .empty{background:var(--surf)!important}
+:root:root:root:root .app-screen table{background:var(--surf)!important}
+:root:root:root:root .app-screen th{background:var(--surf)!important}
+:root:root:root:root .app-screen .focus{background:var(--surf)!important}
+:root:root:root:root .app-screen .focus.ready{background:var(--surf)!important}
+:root:root:root:root .app-screen .account-section--chai{border-color:var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .app-screen .chai-messages{background:var(--surf)!important}
+:root:root:root:root .app-screen .chai-message.mine{border-color:var(--line)!important}
+:root:root:root:root .app{background:var(--surf)!important}
+:root:root:root:root .app .top{background:var(--surf)!important;border-bottom:1px solid var(--line)!important}
+:root:root:root:root .app .top .iconbtn,
+:root:root:root:root .app .top .btn.ghost{background:var(--surf)!important;border:1px solid var(--line)!important}
+:root:root:root:root .app .top select{background:var(--surf)!important;border:1px solid var(--line)!important}
+:root:root:root:root .app .side{background:var(--surf)!important;border-right:1px solid var(--line)!important}
+:root:root:root:root .app .tabs{background:var(--surf)!important;border-top:1px solid var(--line)!important}
+:root:root:root:root .app .nav:hover{background:var(--surf2)!important}
+:root:root:root:root .app-screen>h1{border-bottom:1px solid var(--line)!important}
+:root:root:root:root .app-screen .card,
+:root:root:root:root .app-screen .kpi,
+:root:root:root:root .app-screen .task,
+:root:root:root:root .app-screen .plan,
+:root:root:root:root .app-screen .approval-card,
+:root:root:root:root .app-screen .redemption-approval-section,
+:root:root:root:root .app-screen .reward-tile,
+:root:root:root:root .app-screen .ticket,
+:root:root:root:root .app-screen .offer-group,
+:root:root:root:root .app-screen .booking-row,
+:root:root:root:root .app-screen .state-card,
+:root:root:root:root .app-screen .focus,
+:root:root:root:root .app-screen .auth-panel{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .app-screen .li{border-bottom:1px solid var(--line)!important}
+:root:root:root:root .app-screen .btn.ghost,
+:root:root:root:root .app-screen .btn.soft{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .app-screen .btn.gold{border:1px solid var(--line)!important;background:var(--surf)!important;color:var(--mute)!important}
+:root:root:root:root .app-screen .btn.danger{border:1px solid var(--line)!important;background:var(--surf)!important;color:var(--mute)!important}
+:root:root:root:root .app-screen input,
+:root:root:root:root .app-screen select,
+:root:root:root:root .app-screen textarea{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .app-screen .seg{border:1px solid var(--line)!important;background:var(--surf2)!important}
+:root:root:root:root .app-screen .pill{border:1px solid var(--line)!important;background:var(--surf2)!important}
+:root:root:root:root .app-screen .pill.warn{border-color:var(--line)!important;background:var(--surf)!important;color:var(--mute)!important}
+:root:root:root:root .app-screen .pill.bad,
+:root:root:root:root .app-screen .pill.danger{border-color:var(--line)!important;background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .app-screen .empty{border:1px dashed var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .app-screen .banner{border:1px solid var(--line)!important}
+:root:root:root:root .app-screen table{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .app-screen th,
+:root:root:root:root .app-screen td{border-bottom:1px solid var(--line)!important}
+:root:root:root:root .app-screen th{background:var(--surf2)!important}
+:root:root:root:root .app-screen .shopcard{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .local-offers-heading .iconbtn{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .local-offer-content .btn{border-color:var(--line)!important;background:var(--surf)!important;color:var(--ink)!important}
+:root:root:root:root .local-offer-badge{background:var(--surf)!important;color:var(--ink)!important}
+:root:root:root:root .local-offer-list span{border:1px solid var(--line)!important}
+:root:root:root:root .local-offer-empty{background:var(--surf)!important}
+:root:root:root:root .app-screen .shopcard .logo-s{border:1px solid var(--line)!important}
+:root:root:root:root .app-screen .shopcard .pill{border:1px solid var(--line)!important;background:var(--surf2)!important}
+:root:root:root:root .app-screen .shopcard .meter{background:var(--surf2)!important}
+:root:root:root:root .app-screen .hero-me,
+:root:root:root:root .app-screen .state-card,
+:root:root:root:root .app-screen .focus{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .app-screen .coin-card{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .app-screen .coin-hero{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .app-screen .coin-next .bar{background:var(--surf2)!important}
+:root:root:root:root .app-screen .ticket{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .app-screen .ticket .stub{border-left:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .app-screen .chai-profile-step,
+:root:root:root:root .app-screen .chai-selected-shop,
+:root:root:root:root .app-screen .chai-shop-option{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .app-screen .chai-messages{border:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .app-screen .chai-reward-note{border:1px solid var(--line)!important;background:var(--surf)!important;color:var(--mute)!important}
+:root:root:root:root .notif-section-count{background:var(--surf2)!important}
+:root:root:root:root .notif-section>.notif-list{background:var(--surf)!important}
+:root:root:root:root .notif{border-bottom:1px solid var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .notif:hover{border-color:var(--line)!important;border-bottom-color:var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .app-screen .card,
+:root:root:root:root .app-screen .section>.card,
+:root:root:root:root .app-screen .kpi,
+:root:root:root:root .app-screen .task,
+:root:root:root:root .app-screen .approval-card,
+:root:root:root:root .app-screen .redemption-approval-section,
+:root:root:root:root .app-screen .plan{background:var(--surf)!important}
+:root:root:root:root .app-screen .seg{background:var(--surf2)!important}
+:root:root:root:root .tabs .scan-bubble{border:5px solid var(--line)!important}
+:root:root:root:root .hero-me .tile .ti,
+:root:root:root:root .hero-me .tile:nth-child(n) .ti{background:var(--surf)!important}
+:root:root:root:root .hero-me .tile .ti .dot{color:var(--ink)!important}
+:root:root:root:root .chai-home-icon{color:var(--ink)!important}
+:root:root:root:root .nav{color:var(--mute)!important}
+:root:root:root:root .top .btn.ghost,
+:root:root:root:root .top .iconbtn{background:var(--surf)!important}
+:root:root:root:root .app-screen .hd,
+:root:root:root:root .owner-shop-heading,
+:root:root:root:root .account-page-heading,
+:root:root:root:root .chai-page-heading{border-bottom:1px solid var(--line)!important}
+:root:root:root:root .app-screen .btn.soft{background:var(--surf2)!important;border-color:var(--line)!important}
+:root:root:root:root .app-screen .btn.gold{border-color:var(--line)!important;color:var(--mute)!important}
+:root:root:root:root .app-screen .btn.danger{border-color:var(--line)!important;background:var(--surf)!important}
+:root:root:root:root .app-screen .field>span{color:var(--mute)!important}
+:root:root:root:root .app-screen .chip,
+:root:root:root:root .app-screen .pill{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .app-screen .pill.ok{border-color:var(--line)!important;background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .app-screen .li.click{background:var(--surf)!important}
+:root:root:root:root .app-screen .li.click:hover{background:var(--surf)!important}
+:root:root:root:root .shopcard{background:var(--surf)!important}
+:root:root:root:root .shopcard .logo-s{background:var(--surf2)!important}
+:root:root:root:root .shopcard .pill{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .shopcard .meter{background:var(--surf2)!important}
+:root:root:root:root .local-offers-feed{border:1px solid var(--line)!important}
+:root:root:root:root .offer-customer-item{background:var(--surf)!important}
+:root:root:root:root .reward-tabs{background:var(--surf2)!important}
+:root:root:root:root .reward-kpis .kpi{background:var(--surf)!important}
+:root:root:root:root .final-reward-feature{background:var(--surf)!important}
+:root:root:root:root .account-section,
+:root:root:root:root .owner-shop-section{background:var(--surf)!important}
+:root:root:root:root .tabs .nav{color:var(--mute)!important}
+:root:root:root:root .tabs .scan-bubble{border:4px solid var(--line)!important}
+:root:root:root:root a{color:var(--ink)!important}
+:root:root:root:root .pill.glow,
+:root:root:root:root .pill.gold{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .local-offer-card .btn{background:var(--surf)!important}
+:root:root:root:root input[type=checkbox]::after{background:var(--surf)!important}
+:root:root:root:root .focus.ready{background:var(--surf)!important;border-color:var(--line)!important}
+:root:root:root:root .banner.red{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root .banner.green{background:var(--surf2)!important;color:var(--ink)!important}
+:root:root:root:root .banner.blue{background:var(--surf2)!important;color:var(--ink)!important}
+:root:root:root:root .btn.soft{background:var(--surf2)!important;color:var(--ink)!important}
+:root:root:root:root .notif.unread{background:var(--surf)!important}
+:root:root:root:root .toast .toast-mark{background:var(--surf)!important;color:var(--ink)!important}
+:root:root:root:root .toast.bad .toast-mark{background:var(--surf)!important;color:var(--mute)!important}
+:root:root:root:root .btn.gold{background:var(--surf2)!important;color:var(--ink)!important}
+:root:root:root:root .toast{background:var(--surf2)!important;color:var(--ink)!important}
+:root:root:root:root .meter i,
+:root:root:root:root .hbar i,
+:root:root:root:root .task .bar i{background:var(--surf2)!important}
+:root:root:root:root .seg button[aria-selected=true]{border-top-color:var(--line)!important}
+:root:root:root:root .startup-splash{background:var(--surf)!important}
+:root:root:root:root .sp-ring-in{background:var(--surf)!important}
+:root:root:root:root .sp-foot{color:var(--mute)!important}
+:root:root:root:root .sp-bar{background:var(--surf2)!important}
+:root:root:root:root .sp-bar i{background:var(--surf2)!important}
+:root:root:root:root .update-bar{background:var(--surf2)!important;color:var(--ink)!important}
+:root:root:root:root .update-bar .later{color:var(--mute)!important}
+:root:root:root:root .ig-like.liked{color:var(--mute)!important}
+:root:root:root:root .oc-coins{color:var(--ink)!important}
+:root:root:root:root .post-avatar{color:var(--ink)!important}
+:root:root:root:root .post-drop{border:2px dashed var(--oc-line,var(--line))!important}
+:root:root:root:root .post-row{border:1px solid var(--oc-line,var(--line))!important}
+:root:root:root:root html body .app .pill.coin-chip{color:var(--ink)!important}
+:root:root:root:root .local-offer-badge.fresh{color:var(--ink)!important}
+:root:root:root:root .qs-off{color:var(--mute)!important}
+:root:root:root:root html body .app .ig-post .ig-stamp-card .pill.coin-chip{color:var(--ink)!important}
+:root:root:root:root html body .app .ig-post .ig-stamp-card .ig-unlock.done,
+:root:root:root:root html body .app .ig-post .ig-stamp-card .ig-unlock.done *{color:var(--ink)!important}
+:root:root:root:root html body .app .ig-post .ig-stamp-card .ig-unlock.done svg{color:var(--ink)!important}
+:root:root:root:root .ptr{background:var(--surf)!important;color:var(--mute)!important}
+:root:root:root:root html body .ig-ntf-all{color:var(--mute)!important}
+:root:root:root:root html body .ig-ntf-ava{background:var(--surf2)!important}
+:root:root:root:root html body .ig-ntf-ava.coin{background:var(--surf2)!important}
+:root:root:root:root html body .ig-ntf-ava.chai{background:var(--surf2)!important}
+:root:root:root:root html body .ig-ntf-ava.cal{background:var(--surf2)!important}
+:root:root:root:root html body .ig-ntf-ava.offer{background:var(--surf2)!important}
+:root:root:root:root html body .ig-ntf-ava.like{background:var(--surf2)!important}
+:root:root:root:root html body .ig-ntf-ava.check{background:var(--surf2)!important}
+:root:root:root:root html body .app .ticket.active{border:1px solid var(--line)!important}
+:root:root:root:root html body .app .ticket .offer-badge{background:var(--surf2)!important;color:var(--ink)!important}
+:root:root:root:root html body .app .rd-steps li i{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root html body .app .offer-saving{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root html body .tplbtn[aria-pressed=true]{background:var(--surf2)!important;color:var(--ink)!important}
+:root:root:root:root html body .app .coin-collect{border:1px solid var(--line)!important}
+:root:root:root:root html body .app .coin-purchase-pending .row{background:var(--surf)!important}
+:root:root:root:root html body .app .redeem-preview.ok{border:1px solid var(--line)!important}
+:root:root:root:root html body .app .redeem-preview.bad{border:1px solid var(--line)!important}
+:root:root:root:root html body .app .approval-reward{color:var(--ink)!important}
+:root:root:root:root .ugc-shutter .core{background:var(--surf)!important}
+:root:root:root:root .ugc-modes button[aria-pressed=true]{background:var(--surf)!important;color:var(--ink)!important}
+:root:root:root:root .ugc-text.sel{border-color:var(--line)!important}
+:root:root:root:root .ugc-colors button[aria-pressed=true]{border-color:var(--line)!important}
+:root:root:root:root html body .app .acct-avatar .avatar{border:3px solid var(--bg,var(--line))!important}
+:root:root:root:root html body .app .acct-cam{border:2px solid var(--bg,var(--line))!important}
+:root:root:root:root html body .app .acct-logout{color:var(--mute)!important}
+:root:root:root:root html body .app .state-card .meter i{background:var(--surf)!important}
+:root:root:root:root html body .app .chai-cost{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root html body .app .chai-cost.free{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root html body .app .chai-fee{border:1px solid var(--line)!important;background:var(--surf)!important;color:var(--ink)!important}
+:root:root:root:root html body .app .chai-fee.free{background:var(--surf2)!important;color:var(--ink)!important}
+:root:root:root:root html body .app .chai-fee.short{background:var(--surf2)!important;color:var(--ink)!important}
+:root:root:root:root html body .ugc-root .ugc-flip[aria-pressed=true]{color:var(--ink)!important}
+:root:root:root:root html body .ugc-root .ugc-zoom button[aria-pressed=true]{background:var(--surf)!important;color:var(--ink)!important}
+:root:root:root:root html body .ugc-root .ugc-tabs button[aria-pressed=true]{background:var(--surf)!important;color:var(--ink)!important}
+:root:root:root:root html body .ntf-bar{border-bottom:1px solid var(--ig-line,var(--line))!important}
+:root:root:root:root html body .app .prog-stats span.ready b{color:var(--mute)!important}
+:root:root:root:root html body .auth .btn.ghost{color:var(--mute)!important}
+:root:root:root:root html body .ugc-root .ugc-gallery{border:2px solid var(--line)!important}
+:root:root:root:root html body .ugc-root .ugc-modes button[aria-pressed=true]{border-bottom:2px solid var(--line)!important}
+:root:root:root:root html body .ugc-root .ugc-focus{border:2px solid var(--line)!important}
+:root:root:root:root html body .ugc-root .ugc-strip .ugc-look[aria-pressed=true] .ugc-look-img{border-color:var(--line)!important}
+:root:root:root:root html body .ugc-root .ugc-next{background:var(--surf)!important;color:var(--ink)!important}
+:root:root:root:root html body dialog.scan-modal .scan-frame i{border:4px solid var(--line)!important}
+:root:root:root:root html body dialog.sheet .bill-pick{border:1.5px dashed var(--ig-line,var(--line))!important}
+:root:root:root:root html body dialog.sheet .bill-ico{background:var(--surf2)!important}
+:root:root:root:root html body .app .photo-slot{border:1.5px dashed var(--ig-line,var(--line))!important}
+:root:root:root:root html body .app .cp-row,
+:root:root:root:root html body dialog .cp-row{border:1px solid var(--ig-line,var(--line))!important}
+:root:root:root:root html body .cp-av{background:var(--surf2)!important}
+:root:root:root:root html body .cp-av.ph{color:var(--mute)!important}
+:root:root:root:root html body dialog .cp-gallery{background:var(--surf2)!important}
+:root:root:root:root html body dialog .cp-plan{background:var(--surf2)!important}
+:root:root:root:root html body dialog .cp-sheet>.row:last-child{background:var(--surf)!important;border-top:1px solid var(--ig-line,var(--line))!important}
+:root:root:root:root html body .app .account-section--photos{border-top:1px solid var(--ig-line,var(--line))!important}
+:root:root:root:root html body .app .ads-preview{background:var(--surf2)!important}
+:root:root:root:root html body .app .book-card .book-ico{background:var(--surf2)!important}
+:root:root:root:root html body .app .refer-step>span{background:var(--surf2)!important;color:var(--mute)!important}
+:root:root:root:root html body .app .refer-note{background:var(--surf)!important}
+:root:root:root:root html body .app .offer-avatar{background:var(--surf)!important;color:var(--mute)!important}
+
+/* ---------- layer 3: components and layout ---------- */
+:root:root:root:root:root body .app .btn:not(.ghost):not(.soft):not(.danger),:root:root:root:root:root body .app button.btn:not(.ghost):not(.soft):not(.danger){background:linear-gradient(180deg,#f2c75a,#e0a92f)!important;color:var(--brand-ink)!important;border:0!important;font-weight:800;box-shadow:0 10px 24px -12px rgba(233,185,73,.7)}
+:root:root:root:root:root body .app .btn.soft{background:var(--surf3)!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+:root:root:root:root:root body .app .btn.ghost{background:transparent!important;color:var(--ink)!important;border:1px solid var(--line)!important}
+:root:root:root:root:root body .app .btn.danger{background:var(--red-s)!important;color:var(--red)!important;border:1px solid rgba(255,107,122,.35)!important}
+:root:root:root:root:root body .app .btn{min-height:48px;border-radius:16px}
+:root:root:root:root:root body .app .btn.sm{min-height:38px;border-radius:12px}
+:root:root:root:root:root body .app .btn.lg{min-height:56px;border-radius:18px;font-size:17px}
+:root:root:root:root:root body .app .btn:active{transform:scale(.97)}
+:root:root:root:root:root body .app input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),:root:root:root:root:root body .app select,:root:root:root:root:root body .app textarea{background:var(--surf2)!important;border:1px solid var(--line)!important;color:var(--ink)!important;border-radius:16px;min-height:50px}
+:root:root:root:root:root body .app input::placeholder,:root:root:root:root:root body .app textarea::placeholder{color:#7f7995}
+:root:root:root:root:root body .app input:focus,:root:root:root:root:root body .app select:focus,:root:root:root:root:root body .app textarea:focus{border-color:var(--brand)!important;box-shadow:0 0 0 4px rgba(233,185,73,.16)!important;outline:0}
+:root:root:root:root:root body .app .card,:root:root:root:root:root body .app .li,:root:root:root:root:root body .app .section.card{background:var(--surf)!important;border:1px solid var(--line)!important;border-radius:22px!important;box-shadow:none!important}
+:root:root:root:root:root body .app .hero-me .tile{background:var(--surf)!important;border:1px solid var(--line)!important;border-radius:20px!important;color:var(--ink)!important}
+:root:root:root:root:root body .app .pill{background:var(--surf3);color:var(--ink2);border:0}
+:root:root:root:root:root body .app .pill.gold,:root:root:root:root:root body .app .pill.ok{color:var(--brand-ink)}
+:root:root:root:root:root body .app .pill.gold{background:var(--gold)}
+:root:root:root:root:root body .app .seg,:root:root:root:root:root body .app .seg-chips button{background:var(--surf);border:1px solid var(--line)}
+:root:root:root:root:root body .app .seg button[aria-pressed=true],:root:root:root:root:root body .app .seg button[aria-selected=true],:root:root:root:root:root body .app .seg-chips button[aria-selected=true]{background:var(--brand)!important;color:var(--brand-ink)!important;border-color:transparent}
+:root:root:root:root:root body .app .empty{background:var(--surf)!important;border:1px dashed var(--line)!important;border-radius:22px;color:var(--mute)}
+h1,h2,h3{color:var(--ink)}
+
+/* header + shell */
+:root:root:root:root:root body .app .top{background:rgba(13,12,19,.72)!important;backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line)!important}
+:root:root:root:root:root body .app .top .logo,:root:root:root:root:root body .app .top h1,:root:root:root:root:root body .app header .brand{background:linear-gradient(90deg,#f6d77d,#e9b949 55%,#b69aff);-webkit-background-clip:text;background-clip:text;color:transparent!important}
+:root:root:root:root:root body .app .iconbtn{background:var(--surf2)!important;border:1px solid var(--line)!important;border-radius:14px!important}
+
+/* phone: floating dock */
+@media(max-width:860px){
+  :root:root:root:root:root body .app #view{padding-bottom:calc(var(--tabs) + 40px + env(safe-area-inset-bottom))}
+  :root:root:root:root:root body .app .tabs{left:14px!important;right:14px!important;bottom:calc(12px + env(safe-area-inset-bottom))!important;height:var(--tabs)!important;border-radius:26px!important;background:rgba(27,24,40,.82)!important;backdrop-filter:blur(22px) saturate(1.5);border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 18px 40px -12px rgba(0,0,0,.75)!important;padding:0 6px!important}
+  :root:root:root:root:root body .app .tabs .nav{border-radius:20px;color:var(--mute)!important;position:relative;font-weight:600}
+  :root:root:root:root:root body .app .tabs .nav[aria-current=page]{color:var(--brand-ink)!important;background:linear-gradient(180deg,#f2c75a,#e0a92f)!important;box-shadow:0 8px 18px -8px rgba(233,185,73,.8)!important}
+  :root:root:root:root:root body .app .tabs .nav[aria-current=page]::before{display:none}
+  :root:root:root:root:root body .app .tabs .nav[aria-current=page] svg,:root:root:root:root:root body .app .tabs .nav[aria-current=page] svg *{stroke:var(--brand-ink)!important;color:var(--brand-ink)!important}
+}
+
+/* web: dark rail + wide stage */
+@media(min-width:861px){
+  :root:root:root:root:root body .app .side{background:#0a0910!important;border-right:1px solid var(--line)!important;width:264px}
+  :root:root:root:root:root body .app .side .logo span{background:linear-gradient(90deg,#f6d77d,#e9b949 60%,#b69aff);-webkit-background-clip:text;background-clip:text;color:transparent}
+  :root:root:root:root:root body .app .side .nav{border-radius:16px;min-height:48px;color:var(--ink2)!important;font-weight:600}
+  :root:root:root:root:root body .app .side .nav:hover{background:var(--surf2)!important}
+  :root:root:root:root:root body .app .side .nav[aria-current=page]{background:var(--brand-s)!important;color:var(--gold-d)!important;box-shadow:inset 3px 0 0 var(--brand)!important}
+  :root:root:root:root:root body .app #view{max-width:1120px;margin-inline:auto;padding:32px 40px 64px}
+  :root:root:root:root:root body .app .card:hover{border-color:#3d3856!important}
+}
+
+/* dialogs, toasts, menus */
+:root:root:root:root:root body dialog,:root:root:root:root:root body dialog.more,:root:root:root:root:root body .modal{background:var(--surf)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:26px 26px 0 0}
+:root:root:root:root:root body dialog::backdrop{background:rgba(5,4,10,.66);backdrop-filter:blur(4px)}
+:root:root:root:root:root body #toasts .toast,:root:root:root:root:root body .toast{background:var(--surf3)!important;color:var(--ink)!important;border:1px solid var(--line)!important;border-radius:16px;box-shadow:0 18px 40px -14px #000}
+
+/* punch card (the brand moment): deep violet with gold */
+:root:root:root:root:root body .app .punch,:root:root:root:root:root body .app .stamp-card,:root:root:root:root:root body .app .loyalty-card{background:linear-gradient(145deg,#2a1f5c,#1a1340 60%,#2b1b4f)!important;border:1px solid rgba(233,185,73,.28)!important}
+:root:root:root:root:root body .app .stamp.on{background:var(--gold)!important;color:var(--brand-ink)!important}
+
+/* login */
+:root:root:root:root:root body .auth .form{background:var(--surf);border:1px solid var(--line);border-radius:26px;padding:20px 18px}
+:root:root:root:root:root body .auth .hero h1{letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#d8cdff);-webkit-background-clip:text;background-clip:text;color:transparent}
+:root:root:root:root:root body .auth .demo-card{background:var(--surf2);border:1px solid var(--line);border-radius:22px}
+:root:root:root:root:root body .local-offer-card{border:1px solid var(--line);border-radius:26px}
+:root:root:root:root:root body .app .skeleton,:root:root:root:root:root body .app .skel{background:linear-gradient(90deg,#1b1927 25%,#262236 37%,#1b1927 63%);background-size:200% 100%}
+:root:root:root:root:root body .app *::-webkit-scrollbar-thumb{background:#3a3550;border-color:transparent}
+
+/* icon hues, lifted for dark */
+:root:root:root svg[data-i=home],:root:root:root svg[data-i=user]{--ic:#b9a3ff}
+:root:root:root svg[data-i=users]{--ic:#7fb0ff}
+:root:root:root svg[data-i=gift],:root:root:root svg[data-i=ticket]{--ic:#ff7b95}
+:root:root:root svg[data-i=cal],:root:root:root svg[data-i=scan]{--ic:#4fd8c4}
+:root:root:root svg[data-i=bolt],:root:root:root svg[data-i=bell],:root:root:root svg[data-i=star]{--ic:#f6c453}
+:root:root:root svg[data-i=mega]{--ic:#ff9b5e}
+:root:root:root svg[data-i=chart],:root:root:root svg[data-i=palette]{--ic:#c9a0ff}
+:root:root:root svg[data-i=shop]{--ic:#4fd8c4}
+:root:root:root svg[data-i=card]{--ic:#9aa0ff}
+:root:root:root svg[data-i=check]{--ic:#5fe08a}
+:root:root:root svg[data-i=more],:root:root:root svg[data-i=out]{--ic:#a8a2bd}
+:root:root:root svg[data-i=trash]{--ic:#ff7b7b}
+:root:root:root svg[data-i=pie]{--ic:#ff8ac4}
+@media(max-width:860px){
+  :root:root:root:root:root body .app .tabs{align-items:center!important;align-content:center!important;grid-template-rows:1fr!important}
+  :root:root:root:root:root body .app .tabs .nav{justify-content:center!important;height:100%;min-height:0!important;padding:0 2px!important}
+  :root:root:root:root:root body .app .tabs .scan-bubble{background:linear-gradient(180deg,#f2c75a,#e0a92f)!important;color:var(--brand-ink)!important;border:4px solid #1b1828!important;margin-top:-26px}
+}
+
+:root:root:root:root:root body .app .hero-me::before,:root:root:root:root:root body .app .hero-me::after,:root:root:root:root:root body .app .coin-hero::after{display:none!important}
+:root:root:root:root:root body .app,:root:root:root:root:root body .app .app-main,:root:root:root:root:root body .app main{background:transparent!important}
+:root:root:root:root:root body .app .hero-me,:root:root:root:root:root body .app .ig-stories,:root:root:root:root:root body .app .ig-feed,:root:root:root:root:root body .app .ig-explore{background:transparent!important;border:0!important}
+:root:root:root:root:root body .app .ig-post,:root:root:root:root:root body .app article.shopcard{background:var(--surf)!important;border:1px solid var(--line)!important;border-radius:24px!important;overflow:hidden;box-shadow:none!important;margin-bottom:14px}
+:root:root:root:root:root body .app .ig-post-head{padding:12px 14px}
+@media(max-width:860px){:root:root:root:root:root body .app .tabs{background:rgba(24,21,36,.96)!important}}
+:root:root:root:root:root body input[type=checkbox]{background:var(--surf3)!important;border:1px solid #4a4466!important}
+:root:root:root:root:root body input[type=checkbox]:checked{background:var(--brand)!important;border-color:var(--brand)!important}
+:root:root:root:root:root body input[type=checkbox]::after{background:#fff}
+:root:root:root:root:root body input[type=checkbox]:checked::after{background:var(--brand-ink)}
+:root:root:root:root:root body .app .acct-ico{background:var(--surf3)!important}
+@media(max-width:860px){
+  :root:root:root:root:root body .app .tabs .nav[aria-current=page]{height:calc(100% - 14px)!important;margin:7px 3px!important;border-radius:18px!important}
+  :root:root:root:root:root body .app .tabs .scan-bubble svg,:root:root:root:root:root body .app .tabs .scan-bubble svg *{stroke:var(--brand-ink)!important}
+}
