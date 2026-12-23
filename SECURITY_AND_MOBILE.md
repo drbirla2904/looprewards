@@ -30,6 +30,12 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.39.0 – Finishing pass
+- Bottom bar is solid with a soft fade above it, so page content never shows through the labels; clearer border and shadow, also in Dark.
+- Tonal secondary buttons (Edit profile, etc.), crisp quick tiles in Light and Dark, consistent headings, card padding and section spacing, breathing room above the bar.
+- Neutral shop cards on the customer home; single app colour for shop content.
+- Frontend only.
+
 ## v3.38.0 – Refine (old look kept)
 - Customer home keeps story rings and shop feed; adds a balance card (rewards ready, coins, Scan to earn / My rewards) in place of the plain greeting.
 - Owner Today: approvals hero card with Counter code and QR card shortcuts.

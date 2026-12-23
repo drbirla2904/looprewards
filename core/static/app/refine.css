@@ -57,3 +57,34 @@
 :root:root:root:root:root:root body .app .ig-post .ig-stamp-card .ig-unlock{background:var(--ig-bg,#fff)!important;box-shadow:0 1px 2px rgba(30,20,70,.06)}
 :root:root:root:root:root:root body .app .ig-post .ig-stamp-card .ig-unlock svg{color:#5e35b1!important}
 :root:root:root:root:root:root body .app .ig-post .ig-stamp-card .pill{background:var(--ig-bg,#fff)!important;color:var(--ig-ink,#16132b)!important}
+
+/* ===== v3.39 finishing pass ===== */
+@media(max-width:860px){
+  /* solid dock + soft fade so content never shows through the labels */
+  :root:root:root:root:root:root body .app .tabs{background:var(--ig-bg,#fff)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+  [data-theme=dark] :root:root:root:root:root:root body .app .tabs,:root[data-theme=dark]:root:root:root:root:root body .app .tabs{background:#181524!important}
+  .app .tabs::before{content:"";position:absolute;left:-12px;right:-12px;bottom:calc(-10px - env(safe-area-inset-bottom));height:calc(100% + 46px);z-index:-1;pointer-events:none;background:linear-gradient(to top,var(--ig-bg,#fff) 58%,transparent)}
+  .app .tabs .nav{letter-spacing:0}
+  .app .tabs .scan-action .scan-label,.app .tabs .scan-label{margin-top:2px}
+}
+/* tonal secondary buttons everywhere (Edit profile etc.) */
+:root:root:root:root body .app .btn.ghost:not(.sm),:root:root:root:root body .app .btn.soft:not(.sm){background:color-mix(in srgb,#5e35b1 10%,transparent)!important;color:#5e35b1!important;border:0!important}
+[data-theme=dark] .app .btn.ghost:not(.sm){color:var(--brand)!important}
+/* quick tiles: crisp white surface with hairline, not grey */
+:root:root:root:root:root body .app .tile{background:var(--ig-bg,#fff)!important;border:1px solid var(--ig-line,#e9e7f1)!important}
+/* headings and spacing rhythm */
+:root:root:root:root body .app #view>.stack>h1,:root:root:root:root body .app #view h1{font-size:23px;line-height:1.22;letter-spacing:-.02em;font-weight:800}
+:root:root:root:root body .app .stack.l{gap:20px}
+:root:root:root:root body .app .card{padding:16px}
+:root:root:root:root body .app .card>h3:first-child{font-size:17px;font-weight:800;letter-spacing:-.01em}
+:root:root:root:root body .app .group-title,:root:root:root:root body .app .acct-title{font-size:13px;font-weight:800;letter-spacing:.02em;color:var(--ig-mute,#6f6a86);margin:6px 4px 8px}
+/* every screen ends with breathing room above the dock */
+:root:root:root body .app #view::after{content:"";display:block;height:12px}
+@media(max-width:860px){
+  :root:root:root:root:root:root body .app .tabs{border:1px solid var(--ig-line,#e9e7f1)!important;box-shadow:0 12px 30px -12px rgba(30,20,70,.3)!important}
+}
+:root[data-theme=dark]:root:root:root:root:root body .app .tile{background:#17152a!important;border-color:#2d2940!important}
+:root[data-theme=dark]:root:root:root:root:root body .app .tile .ti{background:#242039!important;border:0!important;box-shadow:none!important}
+:root[data-theme=dark]:root:root:root:root:root body .app .tile .ti::before,:root[data-theme=dark]:root:root:root:root:root body .app .tile .ti::after{display:none!important}
+:root[data-theme=dark]:root:root:root:root:root body .app .btn.ghost:not(.sm),:root[data-theme=dark]:root:root:root:root:root body .app .btn.soft:not(.sm){background:rgba(233,185,73,.14)!important;color:#e9b949!important}
+@media(max-width:860px){:root[data-theme=dark]:root:root:root:root:root body .app .tabs{background:#1e1b30!important;border-color:#332f4d!important}}
