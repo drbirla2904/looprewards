@@ -534,7 +534,15 @@
       status.textContent = t('Camera scanning is unavailable here. Enter the shop code instead.');
       return;
     }
-    /* Chrome on Android reads QR codes natively. Every other browser uses the built-in reader in qrdecode.js. */
+    /* Chrome on Android reads QR codes natively. Every other browser uses the built-in reader in qrdecode.js, loaded only when a scanner opens. */
+    FX.loadQr = FX.loadQr || (() => FX.qrDecode ? Promise.resolve() : new Promise(res => {
+      const core = document.querySelector('script[src*="/static/app/core.js"]');
+      const s = document.createElement('script');
+      s.src = core ? core.src.replace('core.js', 'qrdecode.js') : '/static/app/qrdecode.js';
+      s.onload = s.onerror = () => res();
+      document.head.appendChild(s);
+    }));
+    FX.loadQr();
     let detector = null, slowNative = 0;
     try { if (window.BarcodeDetector) detector = new window.BarcodeDetector({ formats: ['qr_code'] }); } catch (e) { detector = null; }
     const snap = document.createElement('canvas'), snapCtx = snap.getContext('2d', { willReadFrequently: true });

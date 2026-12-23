@@ -30,6 +30,13 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.42.0 – Loading and caching
+- Splash minimum cut from 1.1s to 0.35s (it still waits for the app to be ready).
+- QR reader script loads only when a scanner opens, not for every visitor.
+- Service worker: versioned (`?v=`) files are served cache-first; cache writes are kept alive with `waitUntil`.
+- Removed the unused `fresh-ui.css`.
+- Frontend only. Hard refresh once after deploy so the new service worker takes over.
+
 ## v3.41.0 – Independent frontend audit fixes
 - App no longer fails to start when the browser blocks storage (in-memory fallback).
 - Buttons guard against double taps even when the tap lands on the icon; unhandled network errors now show a message instead of failing silently.

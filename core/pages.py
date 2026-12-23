@@ -50,7 +50,7 @@ DESIGN_BRANDING = {
     "organic": {"brand": "#47785b", "background": "#f5f7ef", "icon_start": "#79a985",
                 "icon_end": "#345a43", "icon_accent": "#d8a84e"},
 }
-ASSET_VERSION = "3.41.0"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
+ASSET_VERSION = "3.42.0"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
 SEO_TITLE = "OFFLet | Digital Loyalty Rewards for Local Shops"
 SEO_DESCRIPTION = ("OFFLet helps local shops bring customers back with digital loyalty cards, QR-code rewards, "
                   "bookings and offers. Start a free trial with no app to install.")
@@ -323,10 +323,13 @@ def sw(request):
           # uploaded pictures have unique file names and never change: serve them from the phone's cache once seen
           "if(r.method==='GET'&&u.origin===location.origin&&r.destination==='image'&&u.pathname.startsWith('/media/')&&!u.pathname.startsWith('/media/bills/')){"
           "e.respondWith(caches.open('offlet-media').then(c=>c.match(r).then(h=>h||fetch(r).then(x=>{"
-          "if(x.ok){c.put(r,x.clone());c.keys().then(k=>{if(k.length>150)c.delete(k[0])})}return x}))));return}"
+          "if(x.ok){e.waitUntil(c.put(r,x.clone()));c.keys().then(k=>{if(k.length>150)c.delete(k[0])})}return x}))));return}"
           "if(r.method!=='GET'||u.origin!==location.origin||!u.pathname.startsWith('/static/app/'))return;"
+          # ?v= URLs never change for a given release: cache-first. Anything else under /static/app/ is stale-while-revalidate.
+          "const fixed=u.searchParams.has('v');"
           "e.respondWith(caches.open(V).then(c=>c.match(r).then(h=>{"
-          "const f=fetch(r).then(x=>{if(x.ok)c.put(r,x.clone());return x}).catch(()=>h);return h||f})))});"
+          "if(h&&fixed)return h;"
+          "const f=fetch(r).then(x=>{if(x.ok)e.waitUntil(c.put(r,x.clone()));return x}).catch(()=>h);return h||f})))});"
           # Web Push: show the notification, and open/focus the app at the in-app path when it is tapped
           "self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){}"
           "e.waitUntil(self.registration.showNotification(d.title||'OFFLet',{body:d.body||'',"
