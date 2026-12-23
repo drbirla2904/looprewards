@@ -30,6 +30,12 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.38.0 – Refine (old look kept)
+- Customer home keeps story rings and shop feed; adds a balance card (rewards ready, coins, Scan to earn / My rewards) in place of the plain greeting.
+- Owner Today: approvals hero card with Counter code and QR card shortcuts.
+- Squircle quick tiles, softer feed cards, calmer press states and badges in the bottom bar, one quick fade when a screen opens.
+- Frontend only: no migrations.
+
 ## v3.36.0 – Page-level polish
 - Consistent page titles, section headings, empty states, form labels and fields, segmented tabs, tables, list rows and dialogs, in Light and Dark.
 - Frontend only.

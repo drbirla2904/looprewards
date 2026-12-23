@@ -1,0 +1,46 @@
+/* ===== v3.38 refine: upgrades on the existing look (no redesign) ===== */
+/* balance hero (used on customer home and owner Today) */
+.wl-hero{position:relative;overflow:hidden;border-radius:26px;padding:20px 18px 18px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#8d6bff 0%,transparent 55%),linear-gradient(150deg,#3b2a9e,#5b3fd0 60%,#7a4be0);box-shadow:0 18px 34px -20px #4b2fc0}
+.wl-hero::after{content:"";position:absolute;right:-50px;bottom:-70px;width:190px;height:190px;border-radius:50%;border:32px solid rgba(255,255,255,.07);pointer-events:none}
+.wl-hero-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.wl-hero-top small{color:rgba(255,255,255,.9)!important;font-size:14px;font-weight:600}
+.wl-chip{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.17);padding:5px 11px;border-radius:99px;font-size:12px;font-weight:700}
+.wl-big{display:flex;align-items:baseline;gap:10px;margin:12px 0 4px}
+.wl-big b{font-size:56px;line-height:1;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.wl-big span{font-size:16px;font-weight:600;opacity:.92}
+.wl-sub{display:flex;flex-wrap:wrap;gap:12px;align-items:center;font-size:14px;font-weight:600;min-height:20px}
+.wl-sub span{display:inline-flex;gap:6px;align-items:center}
+.wl-hero-actions{display:flex;gap:10px;margin-top:16px;position:relative;z-index:1}
+.wl-btn{flex:1;display:inline-flex;gap:8px;align-items:center;justify-content:center;height:48px;border-radius:15px;font-weight:800;font-size:15px;text-decoration:none}
+.wl-btn.solid{background:#fff;color:#3b2a9e}.wl-btn.glass{background:rgba(255,255,255,.17);color:#fff}
+:root:root:root body .app .wl-hero svg,:root:root:root body .app .wl-hero svg *{stroke:#fff!important}
+:root:root:root body .app .wl-btn.solid svg,:root:root:root body .app .wl-btn.solid svg *{stroke:#3b2a9e!important}
+[data-theme=dark] .wl-hero{background:radial-gradient(120% 90% at 100% 0%,rgba(233,185,73,.3) 0%,transparent 55%),linear-gradient(150deg,#241a55,#3a2784 70%,#4a2f9c)}
+/* quick tiles: squircle icon wells */
+:root:root:root body .app .tiles{gap:10px}
+:root:root:root body .app .tile{border-radius:20px!important;box-shadow:0 1px 2px rgba(30,20,70,.05),0 8px 20px -14px rgba(30,20,70,.2)!important}
+:root:root:root body .app .tile .ti{border-radius:14px!important}
+:root:root:root body .app .tile:active{transform:scale(.96)}
+/* shop feed cards: stronger stamp, softer shadow */
+:root:root:root body .app .ig-post{border-radius:22px!important;box-shadow:0 1px 2px rgba(30,20,70,.05),0 14px 28px -18px rgba(30,20,70,.25)!important}
+:root:root:root body .app .section-t{font-size:18px;font-weight:800;letter-spacing:-.015em;margin-top:2px}
+/* lists and rows */
+:root:root:root body .app .li{min-height:56px}
+:root:root:root body .app .li.click:active{background:var(--ig-fill,rgba(0,0,0,.04))!important}
+/* bottom bar: calmer labels, bigger touch area, badge polish */
+@media(max-width:860px){
+  :root:root:root body .app .tabs .nav{transition:transform .15s,color .2s}
+  :root:root:root body .app .tabs .nav:active{transform:scale(.94)}
+  :root:root:root body .app .tabs .nav .dot{min-width:17px;height:17px;border-radius:9px;font-size:10px;font-weight:800;border:2px solid var(--surf,#fff);display:grid;place-items:center}
+}
+/* header: title weight and button rhythm */
+:root:root:root body .app .top .logo span{font-weight:800;letter-spacing:-.5px}
+/* page entrance: one quick fade when a screen opens */
+@media(prefers-reduced-motion:no-preference){
+  #view>*{animation:rfIn .28s ease both}
+  @keyframes rfIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+}
+.wl-hero svg{width:18px;height:18px;flex:none}
+.wl-btn svg{width:20px;height:20px}
+:root:root:root:root:root:root body .app .wl-btn.solid,:root:root:root:root:root:root body .app .wl-btn.solid span{color:#3b2a9e!important;background:#fff!important}
+:root:root:root:root:root:root body .app .wl-btn.glass{color:#fff!important}
