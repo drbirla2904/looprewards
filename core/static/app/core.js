@@ -109,7 +109,8 @@
   const until = d => { const days = Math.ceil((new Date(d).getTime() - Date.now()) / 864e5); return days <= 0 ? t('Expires today') : days === 1 ? t('Expires tomorrow') : t('Expires in {n} days', { n: days }); };
   const fmtVal = (type, v) => (type === 'amount' ? rupee(v) : num(v));
   const isLight = hex => { const m = /^#?([0-9a-f]{6})$/i.exec(hex || ''); if (!m) return false; const n = parseInt(m[1], 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255 > 0.62; };
-  const shopVars = c => ({ '--shop': c || '#5e35b1', '--shop-ink': isLight(c) ? '#15192b' : '#fff' });
+  /* one app colour for all shop content (cards, tiles, passes); a shop's own colour is kept only for its printed QR card and posters */
+  const shopVars = () => ({ '--shop': '#5e35b1', '--shop-ink': '#fff' });
   const initial = s => (String(s || '?').trim()[0] || '?').toUpperCase();
   Object.assign(FX, { rupee, fmtDate, fmtDT, num, ago, until, fmtVal, shopVars, initial });
 

@@ -282,7 +282,7 @@
   }
   function passCard(s) {
     const b = s.best, tier = s.tier || {};
-    const col = /^#[0-9a-f]{6}$/i.test(s.brand_color || '') ? s.brand_color : CARD_COLOR;
+    const col = CARD_COLOR;
     const isSpend = b && b.type === 'amount';
     const total = b ? Math.max(1, Math.round(Number(b.target))) : 0;
     const cur = b ? Math.min(total, Math.floor(Number(b.current))) : 0;
