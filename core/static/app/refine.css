@@ -44,3 +44,16 @@
 .wl-btn svg{width:20px;height:20px}
 :root:root:root:root:root:root body .app .wl-btn.solid,:root:root:root:root:root:root body .app .wl-btn.solid span{color:#3b2a9e!important;background:#fff!important}
 :root:root:root:root:root:root body .app .wl-btn.glass{color:#fff!important}
+
+/* customer main page: neutral shop cards instead of a purple block */
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card{background:var(--ig-fill,#f4f3f9)!important;color:var(--ig-ink,#16132b)!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card,:root:root:root:root:root:root body .app .ig-post .ig-stamp-card *:not(.stamp):not(.stamp *):not(.pill):not(.pill *):not(.ig-unlock.done):not(.ig-unlock.done *){color:var(--ig-ink,#16132b)!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card small,:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .ig-tier-hint{color:var(--ig-mute,#6f6a86)!important;opacity:1}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .meter{background:rgba(94,53,177,.16)!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .meter i{background:#5e35b1!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp.on{background:#5e35b1!important;border-color:#5e35b1!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp.on span,:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp.on *{color:#fff!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp:not(.on){border-color:rgba(94,53,177,.45)!important;color:#5e35b1!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .ig-unlock{background:var(--ig-bg,#fff)!important;box-shadow:0 1px 2px rgba(30,20,70,.06)}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .ig-unlock svg{color:#5e35b1!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .pill{background:var(--ig-bg,#fff)!important;color:var(--ig-ink,#16132b)!important}
