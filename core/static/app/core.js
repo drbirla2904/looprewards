@@ -833,7 +833,7 @@
     document.documentElement.style.setProperty('--font-scale', size.scale);
     return size;
   };
-  let textSize = applyTextSize(localStorage.fx_font_size || 'small');
+  let textSize = applyTextSize(localStorage.fx_font_size || 'very-small');
   FX.cycleTextSize = () => {
     const current = TEXT_SIZES.indexOf(textSize);
     const next = TEXT_SIZES[(current + 1) % TEXT_SIZES.length];
