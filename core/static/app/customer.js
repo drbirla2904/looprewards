@@ -453,7 +453,7 @@
     const ugcShops = (w.shops || []).filter(s => s.ugc_enabled);
     const ugcHome = ugcShops.length && FX.ugcHomeCard ? FX.ugcHomeCard(ugcShops) : null;
     const onAdd = () => { code.focus(); code.scrollIntoView({ behavior: 'smooth', block: 'center' }); };
-    return h('div.stack.l.customer-home', stories, walletHero(w, name, hello, onAdd), tiles, FX.guideNudge ? FX.guideNudge() : null, ugcHome,
+    return h('div.stack.l.customer-home', stories, hero, FX.guideNudge ? FX.guideNudge() : null, ugcHome,
       w.shops.length ? h('div.section-t', t('My shops')) : null,
       w.shops.length ? h('div.ig-feed', w.shops.map(shopCard)) : how,
       h('section.ig-explore', h('div.row.between', h('h3', t('Discover shops')), nearbyBtn),

@@ -348,11 +348,7 @@
     const k = ins.kpis, reqs = bk.filter(b => b.status === 'requested'), todays = bk.filter(b => b.status === 'confirmed' && new Date(b.starts_at).toDateString() === new Date().toDateString());
     return h('div.stack.l', subBanner(),
       ownerBar(k),
-      h('section.wl-hero.owner',
-        h('div.wl-hero-top', h('small', S.biz.name), h('span.wl-chip', FX.ico('users'), t('{n} customers', { n: k.customers || 0 }))),
-        h('div.wl-big', h('b', String(pend.length)), h('span', t(pend.length === 1 ? 'purchase to approve' : 'purchases to approve'))),
-        h('div.wl-sub', h('span', t('{n} visits in 30 days', { n: k.visits_in_period || 0 })), h('span', t('{n}% come back', { n: k.repeat_rate || 0 }))),
-        h('div.wl-hero-actions', h('a.wl-btn.solid', { href: '#/counter' }, FX.ico('hash'), t('Counter code')), h('a.wl-btn.glass', { href: '#/qr' }, FX.ico('qr'), t('QR card')))),
+      h('h1', t('Give customers a reason to come back.')),
       FX.tiles([['ticket', 'Claim', () => {
         const r = document.getElementById('redeem');
         if (r) {
