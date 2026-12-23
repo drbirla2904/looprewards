@@ -37,10 +37,10 @@ CATEGORY_THEMES = {
 }
 
 
-OFFLET_BRAND = "#5e35b1"
+OFFLET_BRAND = "#c23b22"
 DESIGN_BRANDING = {
-    "minimal": {"brand": OFFLET_BRAND, "background": "#f7f6f9", "icon_start": "#7a4bd1",
-                "icon_end": "#3f2380", "icon_accent": "#ffb020"},
+    "minimal": {"brand": OFFLET_BRAND, "background": "#e3e2dc", "icon_start": "#d4543a",
+                "icon_end": "#8f2a17", "icon_accent": "#ffb020"},
     "aurora": {"brand": "#6654d9", "background": "#f4f2fb", "icon_start": "#a7a0ff",
                "icon_end": "#423391", "icon_accent": "#72cbb6"},
     "brutal": {"brand": "#b33a20", "background": "#fff9e8", "icon_start": "#ff5c35",
@@ -50,7 +50,7 @@ DESIGN_BRANDING = {
     "organic": {"brand": "#47785b", "background": "#f5f7ef", "icon_start": "#79a985",
                 "icon_end": "#345a43", "icon_accent": "#d8a84e"},
 }
-ASSET_VERSION = "3.42.0"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
+ASSET_VERSION = "3.43.0"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
 SEO_TITLE = "OFFLet | Digital Loyalty Rewards for Local Shops"
 SEO_DESCRIPTION = ("OFFLet helps local shops bring customers back with digital loyalty cards, QR-code rewards, "
                   "bookings and offers. Start a free trial with no app to install.")

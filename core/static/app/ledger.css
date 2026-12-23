@@ -1,0 +1,58 @@
+/* ===== v3.43 Ledger theme: warm paper on a grey desk, ink text, one red accent, serif headings, hairline rules ===== */
+:root:root:root{
+  --desk:#e3e2dc;--paper:#fbfbf8;--ink:#16191d;--ink2:#3a3f45;--mute:#5b6065;--rule:#d9d8d1;--soft:#f7e4dd;--accent:#c23b22;
+  --bg:var(--desk);--card:var(--paper);--line:var(--rule);--brand:#c23b22;--brand-d:#9b2d19;--brand-s:#f7e4dd;
+  --ig-bg:var(--paper);--ig-sub:#f4f3ee;--ig-line:var(--rule);--ig-fill:#efeee8;--ig-ink:var(--ink);--ig-mute:var(--mute);--ig-blue:#c23b22;--ig-blue-h:#9b2d19;
+  --ui-ring:0 0 0 3px #c23b2233;--ui-hero:#16191d;
+  --f-d:"Spectral","Iowan Old Style","Palatino Linotype",Georgia,"Noto Sans Devanagari",serif;
+  --f-b:"IBM Plex Sans","Hind","Noto Sans Devanagari","Helvetica Neue",Arial,sans-serif;
+  --f-m:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+:root:root:root[data-theme=dark]{
+  --desk:#101315;--paper:#181c1f;--ink:#f1f0ea;--ink2:#cfcec7;--mute:#9a9ea3;--rule:#2b3135;--soft:#3a211b;--accent:#ea6a4f;
+  --brand:#ea6a4f;--brand-d:#f08a74;--brand-s:#3a211b;--ig-sub:#1d2225;--ig-fill:#22282c;--ig-blue:#ea6a4f;--ig-blue-h:#f08a74;--ui-ring:0 0 0 3px #ea6a4f44;
+}
+:root:root:root body{background:var(--desk)!important;color:var(--ink)!important;font-family:var(--f-b)}
+:root:root:root body .app,:root:root:root body .app .main{background:transparent!important}
+/* headings: serif */
+:root:root:root body .app :is(h1,h2,h3,.section-t,.kpi .v,.empty b,.num){font-family:var(--f-d)!important;font-weight:500!important;letter-spacing:-.015em}
+:root:root:root body .app h1{font-size:calc(28px*var(--font-scale,.8))!important;line-height:1.1}
+/* surfaces: paper cards with hairline, tight radius */
+:root:root:root body .app :is(.card,.kpi,.focus,.state-card,.approval-card,.approval-panel,.plan,.reward-detail,.account-section,.tile,.ig-post,.li-group){
+  background:var(--paper)!important;border:1px solid var(--rule)!important;border-radius:6px!important;box-shadow:0 1px 0 rgb(0 0 0/.04)!important}
+:root:root:root body .app .ig-post{border-radius:6px!important}
+:root:root:root body .app .kpi .l,:root:root:root body .app .kpi small{font-family:var(--f-m);font-size:calc(11.5px*var(--font-scale,.8));letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+/* shell */
+:root:root:root body .top{background:color-mix(in srgb,var(--desk) 88%,transparent)!important;border-bottom:1px solid var(--rule)!important;backdrop-filter:blur(10px)!important}
+:root:root:root body .side{background:var(--paper)!important;border-right:1px solid var(--rule)!important}
+:root:root:root body .side .logo,:root:root:root body .top .logo{font-family:var(--f-d);font-weight:500;letter-spacing:-.01em}
+/* buttons: ink pills, accent for primary */
+:root:root:root body .app .btn,:root:root:root body .app button.primary,:root:root:root body .app .btn.primary{
+  border-radius:999px!important;font-weight:600;box-shadow:none!important;background:var(--ink)!important;color:var(--paper)!important;border:0!important}
+:root:root:root body .app .btn.brand,:root:root:root body .app .btn.accent,:root:root:root body .app .btn.p,:root:root:root body .app button[type=submit].btn{background:var(--accent)!important;color:#fff!important}
+:root:root:root body .app :is(.btn.ghost,.btn.line,.btn.outline,.btn.sec,.btn.secondary){background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px var(--ink)!important}
+/* forms */
+:root:root:root body .app :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]){
+  background:var(--paper)!important;border:1.5px solid #8b9097!important;border-radius:8px!important;color:var(--ink)!important}
+:root:root:root body .app :is(input,select,textarea):focus{border-color:var(--accent)!important;box-shadow:var(--ui-ring)!important;outline:0}
+:root:root:root body .app label,:root:root:root body .app .lbl{font-family:var(--f-m);font-size:calc(12px*var(--font-scale,.8));letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+/* chips, tabs, segmented */
+:root:root:root body .app :is(.chip,.pill,.seg button,.tabs2 button){border-radius:999px!important;border:1.5px solid var(--ink)!important;background:var(--paper)!important;color:var(--ink)!important}
+:root:root:root body .app :is(.chip.on,.chip.active,.pill.on,.seg button.on,.seg button[aria-pressed=true],.tabs2 button.on){background:var(--ink)!important;color:var(--paper)!important}
+/* tables, dividers, toasts, dialogs */
+:root:root:root body .app table th{font-family:var(--f-m);font-size:calc(11.5px*var(--font-scale,.8));letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+:root:root:root body .app :is(td,th){border-color:var(--rule)!important}
+:root:root:root body .modal,:root:root:root body .sheet,:root:root:root body dialog{background:var(--paper)!important;color:var(--ink)!important;border-radius:14px 14px 0 0}
+:root:root:root body .toast{background:var(--ink)!important;color:var(--paper)!important;border-radius:999px!important}
+/* accent for progress, badges, switches */
+:root:root:root body .app :is(.badge,.dot):not(.ok){background:var(--accent)}
+:root:root:root body .app progress,:root:root:root body .app input[type=range],:root:root:root body .app input[type=checkbox],:root:root:root body .app input[type=radio]{accent-color:var(--accent)}
+
+/* tidy-ups */
+:root:root:root body .app :is(.hero-me,.hero-me>*){background:transparent!important;border:0!important;box-shadow:none!important}
+:root:root:root body .app .btn.soft,:root:root:root body .app .acct-edit,:root:root:root body .app button.soft{background:var(--paper)!important;color:var(--ink)!important}
+:root:root:root body .app .li :is(b,.t,.title){color:var(--ink)!important}
+:root:root:root[data-theme=dark] body :is(.tabs .on,.tabs .active,.tabs [aria-current],.scan-fab,.tabs .scan,.tabs .scanbtn){background:linear-gradient(#ea6a4f,#c94f37)!important;color:#fff!important}
+:root:root:root[data-theme=dark] body :is(.tabs .on,.tabs .active) svg *{stroke:#fff!important}
+:root:root:root[data-theme=dark] body .top .logo img{filter:hue-rotate(110deg) saturate(1.2)}
+:root:root:root body .top .logo img,:root:root:root body .side .logo img{filter:hue-rotate(110deg) saturate(1.2)}

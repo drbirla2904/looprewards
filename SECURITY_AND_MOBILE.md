@@ -30,6 +30,10 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.43.0 - Ledger theme
+- New look across every role and page: warm paper on a grey desk, ink text, one red accent (#c23b22), serif headings (Spectral), IBM Plex Sans body, hairline rules and pill buttons. Light and Dark both follow it.
+- New `ledger.css` layer (loaded last); purple replaced by the accent in all CSS/JS, app icon and PWA theme colour.
+
 ## v3.42.0 – Loading and caching
 - Splash minimum cut from 1.1s to 0.35s (it still waits for the app to be ready).
 - QR reader script loads only when a scanner opens, not for every visitor.

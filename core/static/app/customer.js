@@ -193,7 +193,7 @@
     return btn;
   }
   /* one background colour for every shop, so the home feed looks calm and consistent */
-  const CARD_COLOR = '#5e35b1';
+  const CARD_COLOR = '#c23b22';
   function shopCard(s) {
     const b = s.best, tier = s.tier;
     const ring = (inner, hot) => h('span.ig-ring' + (hot ? '.hot' : ''), h('span.ig-ring-in', inner));

@@ -12,7 +12,7 @@
   --ui-hero:linear-gradient(135deg,color-mix(in srgb,var(--brand) 88%,#fff) 0%,var(--brand) 42%,var(--brand-d) 100%);
   --side:264px;--tabs:64px;
 }
-:root[data-design="minimal"]{--bg:#f5f3fa;--line:#e9e5f1;--ink:#1a1530;--ink2:#4d4762;--mute:#78728a;--brand-s:#efe9fb}
+:root[data-design="minimal"]{--bg:#f5f3fa;--line:#e9e5f1;--ink:#1a1530;--ink2:#4d4762;--mute:#78728a;--brand-s:#f7e4dd}
 
 /* ---------- base ---------- */
 body{background:var(--bg)!important;color:var(--ink)!important;font-family:var(--ui-font)!important;font-feature-settings:"cv11","ss01";letter-spacing:-.006em}

@@ -339,7 +339,7 @@
     salon: { icon: '✂', label: 'Salon & wellness', hi: 'सैलून और वेलनेस', accent: '#bd4f78', soft: '#fcecf2' },
     fitness: { icon: '🏋️', label: 'Fitness & studios', hi: 'फ़िटनेस और स्टूडियो', accent: '#176a91', soft: '#e9f4f9' },
     services: { icon: '🛠️', label: 'Repair, clinic & services', hi: 'रिपेयर, क्लिनिक और सेवाएँ', accent: '#3d5a80', soft: '#e9eff6' },
-    other: { icon: '🏪', label: 'Shop & rewards', hi: 'दुकान और इनाम', accent: '#5e35b1', soft: '#f0eafa' }
+    other: { icon: '🏪', label: 'Shop & rewards', hi: 'दुकान और इनाम', accent: '#c23b22', soft: '#f0eafa' }
   };
   function drawCategoryArt(ctx, category, x, y, scale, color) {
     ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
@@ -392,7 +392,7 @@
     ]);
     if (!qr) throw new Error(t('Could not load the QR code. Check your connection.'));
     if (!offletLogo) throw new Error(t('Could not load the OFFLet logo. Check your connection.'));
-    const brand = /^#[0-9a-f]{6}$/i.test(b.brand_color || '') ? b.brand_color : '#5e35b1', onBrand = lum(brand) > .6 ? '#1c1530' : '#ffffff';
+    const brand = /^#[0-9a-f]{6}$/i.test(b.brand_color || '') ? b.brand_color : '#c23b22', onBrand = lum(brand) > .6 ? '#1c1530' : '#ffffff';
     const theme = QR_CARD_THEMES[b.category] || QR_CARD_THEMES.other;
     const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
     const rr = (px, py, w, hh, r) => { x.beginPath(); x.roundRect ? x.roundRect(px, py, w, hh, r) : x.rect(px, py, w, hh); };
@@ -495,7 +495,7 @@
       x.fillStyle = '#4a4466'; x.fillText(line, 164, y);
     });
     x.textAlign = 'center'; x.globalAlpha = .8; x.fillStyle = '#6b6485'; x.font = '700 19px ' + FONT; x.fillText((hi ? 'संचालित: ' : 'Powered by ') + 'OFFLet', W / 2, 2160);
-    x.fillStyle = '#5e35b1'; x.font = '800 26px ' + FONT; x.fillText(brandInfo(b, publicBiz).link, W / 2, 2198); x.globalAlpha = 1;
+    x.fillStyle = '#c23b22'; x.font = '800 26px ' + FONT; x.fillText(brandInfo(b, publicBiz).link, W / 2, 2198); x.globalAlpha = 1;
     return c;
   }
   /* ---------- v2.5 branded QR templates: every template carries the OFFLet name, logo and domain ---------- */
@@ -522,7 +522,7 @@
     const [qr, logo, mark, pb] = await Promise.all([loadImg('/api/b/' + b.shop_code + '/qr.png'), b.logo_url ? loadImg(b.logo_url) : null, loadImg(FX.designIcon()), api('b/' + b.shop_code + '/')]);
     if (!qr) throw new Error(t('Could not load the QR code. Check your connection.'));
     if (!mark) throw new Error(t('Could not load the OFFLet logo. Check your connection.'));
-    const brand = /^#[0-9a-f]{6}$/i.test(b.brand_color || '') ? b.brand_color : '#5e35b1';
+    const brand = /^#[0-9a-f]{6}$/i.test(b.brand_color || '') ? b.brand_color : '#c23b22';
     return { qr, logo, mark, pb, brand, onBrand: lum(brand) > .6 ? '#1c1530' : '#ffffff', theme: QR_CARD_THEMES[b.category] || QR_CARD_THEMES.other, hi: b.language === 'hi', info: brandInfo(b, pb) };
   }
   /* OFFLet logo + wordmark on the left, the domain in a pill on the right */
@@ -531,8 +531,8 @@
     x.fillStyle = '#fff'; rrect(x, 64, y, 56, 56, 16); x.fill(); x.drawImage(A.mark, 70, y + 6, 44, 44);
     x.fillStyle = dark ? QR_INK : '#fff'; x.font = '800 34px ' + QR_FONT; x.fillText(A.info.name, 136, y + 30);
     x.font = '700 24px ' + QR_FONT; const w = x.measureText(A.info.domain).width + 48;
-    x.fillStyle = dark ? '#5e35b114' : '#ffffff26'; rrect(x, W - 64 - w, y + 4, w, 48, 24); x.fill();
-    x.fillStyle = dark ? '#5e35b1' : '#fff'; x.textAlign = 'center'; x.fillText(A.info.domain, W - 64 - w / 2, y + 29);
+    x.fillStyle = dark ? '#c23b2214' : '#ffffff26'; rrect(x, W - 64 - w, y + 4, w, 48, 24); x.fill();
+    x.fillStyle = dark ? '#c23b22' : '#fff'; x.textAlign = 'center'; x.fillText(A.info.domain, W - 64 - w / 2, y + 29);
     x.restore();
   }
   function qrLogoCircle(x, A, b, cx, cy, r) {

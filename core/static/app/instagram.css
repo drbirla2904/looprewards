@@ -5,12 +5,12 @@
 
 :root:root[data-design]{
   --ig-bg:#fff;--ig-sub:#fafafa;--ig-line:#dbdbdb;--ig-fill:#efefef;--ig-ink:#262626;--ig-mute:#737373;
-  --ig-blue:#5e35b1;--ig-blue-h:#4a2a8c;--ig-red:#ed4956;
+  --ig-blue:#c23b22;--ig-blue-h:#9b2d19;--ig-red:#ed4956;
   --ig-story:conic-gradient(from 210deg,#feda75,#fa7e1e,#d62976,#962fbf,#4f5bd5,#feda75);
   --bg:var(--ig-bg);--card:var(--ig-bg);--line:var(--ig-line);--ink:var(--ig-ink);--ink2:#404040;--mute:var(--ig-mute);
-  --brand:var(--ig-blue);--brand-d:#4a2a8c;--brand-s:#efe9fb;
+  --brand:var(--ig-blue);--brand-d:#9b2d19;--brand-s:#f7e4dd;
   --ui-line:var(--ig-line);--ui-radius:8px;--ui-radius-s:8px;--ui-radius-l:12px;--ui-shadow:none;--ui-shadow-h:none;
-  --ui-ring:0 0 0 3px #5e35b133;
+  --ui-ring:0 0 0 3px #c23b2233;
   --ui-hero:var(--ig-blue);
   --side:244px;--tabs:50px;
 }
@@ -90,7 +90,7 @@ input::placeholder{color:var(--ig-mute)}
 .ig-post-who b{font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ig-post-who small{font-size:12px;color:var(--ig-mute)}
 .ig-post-media{display:block;color:inherit!important;text-decoration:none;border:1px solid var(--ig-line);border-radius:4px;overflow:hidden}
-.ig-stamp-card{aspect-ratio:16/10;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:8% 9%;background:var(--shop,#5e35b1);color:var(--shop-ink,#fff);position:relative;
+.ig-stamp-card{aspect-ratio:16/10;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:8% 9%;background:var(--shop,#c23b22);color:var(--shop-ink,#fff);position:relative;
   background-image:radial-gradient(circle at 85% 12%,rgba(255,255,255,.22),transparent 45%),linear-gradient(160deg,rgba(0,0,0,.12) 20%,rgba(0,0,0,.38))}
 .ig-post .ig-stamp-card,.ig-post .ig-stamp-card *:not(.stamp):not(.stamp *){color:#fff!important}
 .app-screen .shopcard.ig-post.ready,.app-screen .shopcard.ig-post{box-shadow:none!important;outline:0!important;border:0!important;border-bottom:1px solid var(--ig-line)!important;border-radius:0!important;background:var(--ig-bg)!important}
@@ -222,7 +222,7 @@ input::placeholder{color:var(--ig-mute)}
 
 /* specificity fixes for legacy rules */
 .app .shopcard.ig-post.ready,.app .customer-home .shopcard.ig-post.ready{outline:0!important;box-shadow:none!important}
-.app .ig-post .stamp.on span{color:var(--shop,#5e35b1)!important}
+.app .ig-post .stamp.on span{color:var(--shop,#c23b22)!important}
 .app .side .nav[aria-current=page]::before{display:none!important;content:none!important}
 html body .app .nav[aria-current=page]::before,html body .app .nav[aria-current=page]::after{display:none!important;content:none!important}
 
@@ -290,7 +290,7 @@ label.check{display:flex;align-items:center;justify-content:space-between;gap:14
 .banner{background:var(--ig-fill)!important;color:var(--ig-ink)!important}
 .banner.red{background:#fdecee!important;color:#a1222f!important}
 .banner.green{background:#e9f7ee!important;color:#0f5d3b!important}
-.banner.blue{background:#efe9fb!important;color:#4a2a8c!important}
+.banner.blue{background:#f7e4dd!important;color:#9b2d19!important}
 .err,.scan-error,p.err{color:var(--ig-red)!important}
 .plan.best{border-color:var(--ig-ink)!important;background:var(--ig-bg)!important}
 .plan .ribbon{background:var(--ig-ink)!important;color:#fff!important;border-radius:99px}
@@ -302,7 +302,7 @@ label.check{display:flex;align-items:center;justify-content:space-between;gap:14
 textarea{border-radius:8px!important}
 .btn.lg{min-height:44px}
 .btn.sm{min-height:30px;border-radius:8px!important;font-size:13px}
-.btn.soft{background:#efe9fb!important;color:#4a2a8c!important}
+.btn.soft{background:#f7e4dd!important;color:#9b2d19!important}
 .btn.block{width:100%}
 .iconbtn{background:none!important;border:0!important;color:var(--ig-ink)!important;border-radius:50%!important}
 .iconbtn:hover{background:var(--ig-fill)!important}
@@ -514,7 +514,7 @@ dialog,.ig-stories,.seg{overscroll-behavior:contain}
 
 .update-bar{position:fixed;left:12px;right:12px;bottom:calc(var(--tabs,50px) + 12px + env(safe-area-inset-bottom));z-index:900;display:flex;align-items:center;gap:10px;max-width:420px;margin:0 auto;padding:10px 10px 10px 16px;border-radius:12px;background:#262626;color:#fff;font-size:14px;box-shadow:0 6px 24px rgba(0,0,0,.28);animation:ig-sheet .22s ease-out}
 .update-bar span{flex:1}
-.update-bar button{border:0;border-radius:8px;background:#5e35b1;color:#fff;font:inherit;font-weight:600;min-height:36px;padding:0 14px;cursor:pointer}
+.update-bar button{border:0;border-radius:8px;background:#c23b22;color:#fff;font:inherit;font-weight:600;min-height:36px;padding:0 14px;cursor:pointer}
 .update-bar .later{background:none;color:#a8a8a8;padding:0 8px;font-size:16px}
 @media(min-width:861px){.update-bar{bottom:24px}}
 @media(prefers-color-scheme:dark){.update-bar{background:#f5f5f5;color:#262626}.update-bar .later{color:#737373}}
@@ -701,8 +701,8 @@ html body .app .ig-post .ig-stamp-card .ig-spend-row span:last-child{font-size:1
 html body .app .ig-post .ig-stamp-card .ig-spend .meter{height:5px}
 
 /* pull to refresh + a11y polish (v3.7.0) */
-.ptr{position:fixed;top:64px;left:50%;z-index:60;width:36px;height:36px;border-radius:50%;background:#fff;color:#5e35b1;display:grid;place-items:center;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:transform .12s}
-html body .app :is(a,button,input,select,textarea,[role=button],[tabindex]):focus-visible{outline:2px solid #5e35b1!important;outline-offset:2px}
+.ptr{position:fixed;top:64px;left:50%;z-index:60;width:36px;height:36px;border-radius:50%;background:#fff;color:#c23b22;display:grid;place-items:center;font-weight:700;box-shadow:0 2px 10px rgba(0,0,0,.18);opacity:0;pointer-events:none;transition:transform .12s}
+html body .app :is(a,button,input,select,textarea,[role=button],[tabindex]):focus-visible{outline:2px solid #c23b22!important;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 html{overscroll-behavior-y:contain}
 
@@ -711,14 +711,14 @@ html{overscroll-behavior-y:contain}
 .scratch-foil b{font-family:var(--wordmark-font);font-weight:800;letter-spacing:-.5px}
 
 /* Rewards page (v3.9.0) */
-html body .app .rw-hero{display:flex;align-items:center;gap:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,#7a4bd1,#5e35b1 55%,#4a2a8c);color:#fff}
+html body .app .rw-hero{display:flex;align-items:center;gap:14px;padding:18px;border-radius:16px;background:linear-gradient(135deg,#7a4bd1,#c23b22 55%,#9b2d19);color:#fff}
 html body .app .rw-hero-ico{width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}
 html body .app .rw-hero-ico svg{width:26px;height:26px;color:#fff;stroke:currentColor;fill:none}
 html body .app .rw-hero-txt b{display:block;font-size:20px;font-weight:800;line-height:1.2}
 html body .app .rw-hero-txt small{color:rgba(255,255,255,.85);font-size:13px}
 html body .app .rw-chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
 html body .app .rw-chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
-html body .app .rw-chips button[aria-selected=true]{background:#5e35b1;border-color:#5e35b1;color:#fff}
+html body .app .rw-chips button[aria-selected=true]{background:#c23b22;border-color:#c23b22;color:#fff}
 html body .app .rw-shop{display:grid;gap:12px}
 html body .app .rw-shop[hidden]{display:none}
 html body .app .rw-shop-head{display:flex;align-items:center;gap:12px;text-decoration:none;color:inherit}
@@ -738,7 +738,7 @@ html body .app .owner-shop-meta small{font-size:12.5px}
 
 /* Notifications = Instagram Activity (v3.10.0) */
 html body .ig-ntf-bar{display:flex;justify-content:flex-end;min-height:0}
-html body .ig-ntf-all{border:0;background:none;color:#5e35b1;font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:4px 2px}
+html body .ig-ntf-all{border:0;background:none;color:#c23b22;font:inherit;font-size:14px;font-weight:700;cursor:pointer;padding:4px 2px}
 html body .ig-ntf-sec h3{font-size:16px;font-weight:700;margin:14px 0 6px}
 html body .ig-ntf-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none!important;padding:9px 2px;color:var(--ink);font:inherit;cursor:pointer;border-radius:10px}
 html body .ig-ntf-row:active{background:var(--soft)!important}
@@ -753,20 +753,20 @@ html body .ig-ntf-ava.check{background:#dcf3e4}
 html body .ig-ntf-text{flex:1;min-width:0;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
 html body .ig-ntf-text time{color:var(--mute);font-size:13px;white-space:nowrap}
 html body .ig-ntf-row.unread .ig-ntf-text{font-weight:600}
-html body .ig-ntf-dot{width:9px;height:9px;border-radius:50%;background:#5e35b1;flex:none}
+html body .ig-ntf-dot{width:9px;height:9px;border-radius:50%;background:#c23b22;flex:none}
 html body .ig-ntf{display:block;width:100%}
 html body .ig-ntf-sec{display:block;width:100%;justify-self:stretch}
 html body .ig-ntf-row{box-sizing:border-box}
 
 /* Reward tickets + redemption steps (v3.10.0) */
-html body .app .ticket.active{border:1px solid #d9cdf2;border-left:5px solid #5e35b1;border-radius:16px;background:linear-gradient(180deg,#faf7ff,var(--card))}
+html body .app .ticket.active{border:1px solid #d9cdf2;border-left:5px solid #c23b22;border-radius:16px;background:linear-gradient(180deg,#faf7ff,var(--card))}
 html body .app .ticket.used,html body .app .ticket.expired,html body .app .ticket.cancelled{opacity:.7;border-radius:16px}
 html body .app .ticket .main{display:grid;gap:8px}
-html body .app .ticket .offer-badge{justify-self:start;background:#efe9fb;color:#4a2a8c;border-radius:999px;padding:3px 10px;font-weight:700;font-size:12px}
+html body .app .ticket .offer-badge{justify-self:start;background:#f7e4dd;color:#9b2d19;border-radius:999px;padding:3px 10px;font-weight:700;font-size:12px}
 html body .app .rd-steps{display:flex;list-style:none;margin:4px 0;padding:0;gap:6px}
 html body .app .rd-steps li{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:var(--mute);text-align:center;position:relative}
 html body .app .rd-steps li i{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:12px;background:#ece9f4;color:#6b6780}
-html body .app .rd-steps li.now i{background:#5e35b1;color:#fff}
+html body .app .rd-steps li.now i{background:#c23b22;color:#fff}
 html body .app .rd-steps li.now{color:var(--ink);font-weight:600}
 html body .app .rd-steps li.done i{background:#2e9e5b;color:#fff}
 html body .app .ticket-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -787,30 +787,30 @@ html body .app .card.stack.s>.row.wrap{display:flex!important;flex-direction:row
 
 /* Quick add reward + code check (v3.11.0) */
 html body .chips{display:flex;flex-wrap:wrap;gap:8px}
-html body .chip[aria-pressed=true]{background:#5e35b1!important;border-color:#5e35b1!important;color:#fff!important}
+html body .chip[aria-pressed=true]{background:#c23b22!important;border-color:#c23b22!important;color:#fff!important}
 html body .chip{border-radius:999px}
-html body .tplbtn[aria-pressed=true]{border-color:#5e35b1!important;background:#efe9fb!important;color:#4a2a8c!important;box-shadow:0 0 0 3px #5e35b122!important}
+html body .tplbtn[aria-pressed=true]{border-color:#c23b22!important;background:#f7e4dd!important;color:#9b2d19!important;box-shadow:0 0 0 3px #c23b2222!important}
 html body dialog .stack.s>b:first-child{font-size:15px}
 html body .app .redeem-code-section{border-radius:16px}
 /* Coin collect (v3.11.0) */
 html body .app .coin-collect{background:linear-gradient(135deg,#faf7ff,#f3ecff);border:1px solid #d9cdf2;border-radius:16px;padding:14px;display:grid;gap:10px}
 html body .app .coin-collect>b{font-size:15px;font-weight:700}
-html body .app .coin-collect .btn.gold{background:#5e35b1!important;color:#fff!important;border:0}
-html body dialog.coin-purchase-modal .btn.gold{background:#5e35b1!important;color:#fff!important;border:0}
+html body .app .coin-collect .btn.gold{background:#c23b22!important;color:#fff!important;border:0}
+html body dialog.coin-purchase-modal .btn.gold{background:#c23b22!important;color:#fff!important;border:0}
 html body .app .coin-purchase-pending .row{background:#fff;border-radius:12px;padding:8px 12px;border:1px dashed #cdbcf5}
 /* Owner redemption + reward programs (v3.12.0) */
 html body .app .redeem-preview{border-radius:16px;padding:16px;gap:6px;text-align:center}
 html body .app .redeem-preview.ok{border:1px solid #cfe9da;background:linear-gradient(180deg,#f2fbf6,#fff)}
 html body .app .redeem-preview .t{font-size:20px;font-weight:800;color:var(--ink)}
-html body .app .redeem-preview .btn.lg.block{margin-top:8px;background:#5e35b1!important;color:#fff!important}
+html body .app .redeem-preview .btn.lg.block{margin-top:8px;background:#c23b22!important;color:#fff!important}
 html body .app .redeem-preview.bad{border:1px solid #f0c6c2}
 html body .app .approval-card{grid-template-columns:44px minmax(0,1fr)!important;border-radius:16px;padding:14px;align-items:start;gap:12px}
 html body .app .approval-card .approval-actions{grid-column:1 / -1;display:grid!important;grid-template-columns:1fr 1fr!important;gap:8px;min-width:0}
 html body .app .approval-card .approval-actions .btn{width:100%;min-height:42px;border-radius:12px;font-weight:700}
-html body .app .approval-card .approval-actions .btn:not(.ghost){background:#5e35b1!important;color:#fff!important}
+html body .app .approval-card .approval-actions .btn:not(.ghost){background:#c23b22!important;color:#fff!important}
 html body .app .approval-card .approval-symbol{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ede4fb,#d9c8f7);font-size:21px}
 html body .app .approval-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-html body .app .approval-reward{font-weight:700;color:#4a2a8c}
+html body .app .approval-reward{font-weight:700;color:#9b2d19}
 html body .app .approval-details{display:flex;gap:10px;color:var(--mute);font-size:12.5px}
 /* reward programs */
 html body .app .card.stack>.hd h3{font-size:17px;font-weight:800}
@@ -840,7 +840,7 @@ html.ugc-open,html.ugc-open body{overflow:hidden}
 .ugc-modes button[aria-pressed=true]{background:#fff;color:#111}
 .ugc-msg{margin:auto;max-width:360px;padding:24px;text-align:center;display:flex;flex-direction:column;gap:12px;align-items:center}
 .ugc-msg .row{justify-content:center}
-.ugc-check{width:64px;height:64px;border-radius:50%;background:#5e35b1;display:grid;place-items:center;font-size:32px}
+.ugc-check{width:64px;height:64px;border-radius:50%;background:#c23b22;display:grid;place-items:center;font-size:32px}
 .ugc-edit,.ugc-send{flex:1;min-height:0;display:flex;flex-direction:column;background:#111;overflow-y:auto}
 .ugc-stage{display:flex;justify-content:center;background:#000;padding:0}
 .ugc-frame{position:relative;overflow:hidden;background:#000;touch-action:none;flex:none}
@@ -858,13 +858,13 @@ html.ugc-open,html.ugc-open body{overflow:hidden}
 .ugc-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0;scrollbar-width:none}
 .ugc-chips::-webkit-scrollbar{display:none}
 .ugc-chips button{flex:none;border:1px solid #3a3a3a;background:#1c1c1c;color:#fff;border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer}
-.ugc-chips button[aria-pressed=true]{background:#5e35b1;border-color:#5e35b1}
+.ugc-chips button[aria-pressed=true]{background:#c23b22;border-color:#c23b22}
 .ugc-colors{display:flex;gap:6px}
 .ugc-colors button{width:24px;height:24px;border-radius:50%;border:2px solid #555;padding:0;cursor:pointer}
 .ugc-colors button[aria-pressed=true]{border-color:#fff;transform:scale(1.15)}
 .ugc-size{display:flex;align-items:center;gap:6px;flex:1;min-width:110px}
 .ugc-size input{flex:1;min-width:0;accent-color:#9575e6}
-.ugc-root .btn{background:#5e35b1;color:#fff;border:0}
+.ugc-root .btn{background:#c23b22;color:#fff;border:0}
 .ugc-root .btn.ghost{background:transparent;border:1px solid #444;color:#fff}
 .ugc-form{padding:16px;display:flex;flex-direction:column;gap:14px;align-items:stretch;background:#111}
 .ugc-mini{align-self:center;overflow:hidden;border-radius:14px;flex:none}
@@ -879,7 +879,7 @@ html.ugc-open,html.ugc-open body{overflow:hidden}
 html body .app .ugc-cta{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:6px 14px 6px 6px}
 html body .app .ugc-cta-main{flex:1;display:flex;align-items:center;gap:12px;border:0;background:transparent;text-align:left;padding:8px;cursor:pointer;color:var(--ink);min-width:0}
 html body .app .ugc-cta-main small{display:block;color:var(--mute);font-weight:400}
-html body .app .ugc-cta-icon{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#7e57c2,#5e35b1);display:grid;place-items:center;font-size:22px;flex:none}
+html body .app .ugc-cta-icon{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#7e57c2,#c23b22);display:grid;place-items:center;font-size:22px;flex:none}
 html body .app .ugc-cta-arrow{font-size:24px;color:var(--mute)}
 html body .app .ugc-cta-link{font-size:13px;font-weight:600;color:var(--brand);white-space:nowrap}
 /* my posts + owner review */
@@ -896,7 +896,7 @@ html body .app .ugc-card .ugc-lbl{font-size:12px;font-weight:700;color:var(--mut
 html body .app .ugc-card input[type=number]{width:90px}
 html body .ugc-root .ugc-text-in,html body .ugc-root .ugc-form textarea{background:#1c1c1c!important;color:#fff!important;border:1px solid #3a3a3a!important}
 html body .ugc-root .ugc-text-in::placeholder,html body .ugc-root textarea::placeholder{color:#8a8a8a}
-html body .ugc-root .btn{background:#5e35b1!important;color:#fff!important;border:0!important}
+html body .ugc-root .btn{background:#c23b22!important;color:#fff!important;border:0!important}
 html body .ugc-root .btn.ghost{background:transparent!important;border:1px solid #444!important}
 html body .ugc-root .ugc-size span,html body .ugc-root h2,html body .ugc-root p,html body .ugc-root b{color:#fff}
 html body .ugc-root .ugc-lbl{color:rgba(255,255,255,.7)}
@@ -949,7 +949,7 @@ html body .ugc-root .ugc-row .ugc-chips{max-width:100%}
 /* ===== account hub (v3.18): profile header + grouped settings list, same for every role ===== */
 html body .app .acct{width:min(100%,640px);margin-inline:auto}
 html body .app .acct-head{display:grid;justify-items:center;gap:12px;text-align:center;padding:8px 0 4px}
-html body .app .acct-avatar{position:relative;width:96px;height:96px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#9575e6,#5e35b1 60%,#c2185b)}
+html body .app .acct-avatar{position:relative;width:96px;height:96px;border-radius:50%;padding:3px;background:linear-gradient(135deg,#9575e6,#c23b22 60%,#c2185b)}
 html body .app .acct-avatar .avatar{width:100%;height:100%;font-size:34px;border:3px solid var(--bg,#fff)}
 html body .app .acct-avatar img{width:100%;height:100%;object-fit:cover;border-radius:50%}
 html body .app .acct-cam{position:absolute;right:-2px;bottom:-2px;width:32px;height:32px;border-radius:50%;border:2px solid var(--bg,#fff);background:var(--brand);color:#fff;font-size:14px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0}
@@ -1163,7 +1163,7 @@ html body .ugc-root .ugc-tm{font-size:14px;font-weight:700}
 html body .ugc-root .ugc-flip[aria-pressed=true]{background:#ffd54f;color:#111}
 html body .ugc-root .ugc-shopchip{display:flex;align-items:center;gap:8px;max-width:48vw;height:42px;padding:0 12px 0 6px;border:0;border-radius:999px;background:rgba(0,0,0,.5);color:#fff;font-weight:600;font-size:14px;cursor:pointer}
 html body .ugc-root .ugc-shopchip span:not(.ugc-av){white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-html body .ugc-root .ugc-shopchip img,html body .ugc-root .ugc-av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:#5e35b1;display:grid;place-items:center;font-weight:700;color:#fff}
+html body .ugc-root .ugc-shopchip img,html body .ugc-root .ugc-av{width:30px;height:30px;border-radius:50%;object-fit:cover;flex:none;background:#c23b22;display:grid;place-items:center;font-weight:700;color:#fff}
 html body .ugc-root .ugc-shopchip i{font-style:normal;opacity:.8}
 html body .ugc-root .ugc-q{position:absolute;left:14px;top:calc(max(14px,env(safe-area-inset-top)) + 52px);z-index:3;background:rgba(0,0,0,.5);border-radius:6px;padding:2px 7px;font-size:11px;font-weight:700;letter-spacing:.3px}
 html body .ugc-root .ugc-q:empty{display:none}
@@ -1186,7 +1186,7 @@ html body .ugc-root .ugc-pick-body p{margin:0 0 6px}
 html body .ugc-root .ugc-shoplist{display:flex;flex-direction:column;gap:10px}
 html body .ugc-root .ugc-shop{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;border:1.5px solid #2e2e2e;background:#1a1a1a;color:#fff;text-align:left;cursor:pointer;width:100%}
 html body .ugc-root .ugc-shop.on{border-color:#9575e6;background:#241b3d}
-html body .ugc-root .ugc-shop img,html body .ugc-root .ugc-shop .ugc-av{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;background:#5e35b1;display:grid;place-items:center;font-weight:700}
+html body .ugc-root .ugc-shop img,html body .ugc-root .ugc-shop .ugc-av{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;background:#c23b22;display:grid;place-items:center;font-weight:700}
 html body .ugc-root .ugc-shop .grow{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 html body .ugc-root .ugc-shop small{color:rgba(255,255,255,.7);font-size:12.5px}
 html body .ugc-root .ugc-radio{width:22px;height:22px;border-radius:50%;border:2px solid #666;flex:none}
@@ -1216,7 +1216,7 @@ html body .ugc-root .ugc-sl output{text-align:right;color:rgba(255,255,255,.7);f
 html body .ugc-root .ugc-row .btn.sm,html body .ugc-root .btn.sm{height:40px;padding:0 14px;font-size:14px}
 /* send */
 html body .ugc-root .ugc-to{display:flex;align-items:center;gap:10px}
-html body .ugc-root .ugc-to img,html body .ugc-root .ugc-to .ugc-av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#5e35b1;display:grid;place-items:center;font-weight:700}
+html body .ugc-root .ugc-to img,html body .ugc-root .ugc-to .ugc-av{width:40px;height:40px;border-radius:50%;object-fit:cover;background:#c23b22;display:grid;place-items:center;font-weight:700}
 html body .ugc-root .ugc-to small{display:block;color:rgba(255,255,255,.65);font-size:12px}
 html body .ugc-root .ugc-size-note{text-align:center;font-size:12px;color:rgba(255,255,255,.6)}
 html body .ugc-root .ugc-earn{display:flex;flex-direction:column;gap:2px;font-weight:600}
@@ -1266,11 +1266,11 @@ html body .app .ofr-type{display:flex;flex-direction:column;align-items:center;g
 html body .app .ofr-type b{font-size:13.5px}
 html body .app .ofr-type small{font-size:11.5px;color:var(--ig-mute);line-height:1.25}
 html body .app .ofr-type-ic{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:18px;font-weight:800;background:var(--ig-fill)}
-html body .app .ofr-type[aria-checked=true]{border-color:#5e35b1;background:color-mix(in srgb,#5e35b1 8%,var(--ig-bg))}
-html body .app .ofr-type[aria-checked=true] .ofr-type-ic{background:#5e35b1;color:#fff}
+html body .app .ofr-type[aria-checked=true]{border-color:#c23b22;background:color-mix(in srgb,#c23b22 8%,var(--ig-bg))}
+html body .app .ofr-type[aria-checked=true] .ofr-type-ic{background:#c23b22;color:#fff}
 html body .app .ofr-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 html body .app .ofr-chips button{height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ig-line);background:var(--ig-bg);color:var(--ig-ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
-html body .app .ofr-chips button[aria-pressed=true]{background:#5e35b1;border-color:#5e35b1;color:#fff}
+html body .app .ofr-chips button[aria-pressed=true]{background:#c23b22;border-color:#c23b22;color:#fff}
 html body .app .ofr-chips input{height:36px!important;min-height:36px!important;width:140px;border-radius:999px!important;padding:0 12px!important}
 html body .app .ofr-custom{display:inline-flex;align-items:center;gap:6px}
 html body .app .ofr-custom input{width:72px}
@@ -1296,7 +1296,7 @@ html body .app .ofr-card.off{opacity:.78}
 html body .app .ofr-card-top{position:relative;height:140px;background:var(--ig-fill)}
 html body .app .ofr-card-top img{width:100%;height:100%;object-fit:cover;display:block}
 html body .app .ofr-card-ph{height:100%;display:grid;place-items:center;font-size:42px}
-html body .app .ofr-badge{position:absolute;left:12px;bottom:12px;padding:0 12px;height:28px;display:inline-flex;align-items:center;border-radius:999px;background:#5e35b1;color:#fff;font-weight:700;font-size:13px}
+html body .app .ofr-badge{position:absolute;left:12px;bottom:12px;padding:0 12px;height:28px;display:inline-flex;align-items:center;border-radius:999px;background:#c23b22;color:#fff;font-weight:700;font-size:13px}
 html body .app .ofr-state{position:absolute;right:12px;top:12px;padding:0 10px;height:24px;display:inline-flex;align-items:center;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:12px;font-weight:600}
 html body .app .ofr-state.on{background:#1f9d55}
 html body .app .ofr-card-body{display:flex;flex-direction:column;gap:8px;padding:14px}
@@ -1372,7 +1372,7 @@ dialog.more .acct-more{display:flex;flex-direction:column;gap:4px;padding-bottom
 dialog.more .acct-group h2{margin:12px 2px 8px}
 dialog.more a.acct-row{min-height:56px;padding:10px 14px!important;gap:14px!important;border-bottom:1px solid var(--ig-line)!important;border-radius:0!important;text-decoration:none;color:var(--ig-ink)}
 dialog.more .acct-list a.acct-row:last-child{border-bottom:0!important}
-dialog.more a.acct-row[aria-current=page] .acct-ico{background:#5e35b1;color:#fff}
+dialog.more a.acct-row[aria-current=page] .acct-ico{background:#c23b22;color:#fff}
 dialog.more a.acct-row[aria-current=page] .acct-ico svg{stroke:#fff}
 dialog.more a.acct-row:hover{background:var(--ig-sub)!important}
 dialog.more .acct-ico svg{width:22px;height:22px}
@@ -1382,8 +1382,8 @@ dialog.more .acct-group h2{font-size:13px;font-weight:700;color:var(--ig-mute);l
 dialog.more .acct-list{background:var(--ig-bg);border:1px solid var(--ig-line);border-radius:18px;overflow:hidden}
 dialog.more .acct-row{display:flex;align-items:center;width:100%;font:inherit;cursor:pointer;text-align:left}
 dialog.more .acct-row .grow{flex:1;min-width:0}
-dialog.more .acct-ico{width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,#5e35b1 10%,transparent);display:grid;place-items:center;flex:none}
-dialog.more .acct-ico svg{fill:none;stroke:#5e35b1;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+dialog.more .acct-ico{width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,#c23b22 10%,transparent);display:grid;place-items:center;flex:none}
+dialog.more .acct-ico svg{fill:none;stroke:#c23b22;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 dialog.more .acct-chev{color:var(--ig-mute);font-size:22px}
 dialog.more,dialog.more:focus,dialog.more:focus-visible{outline:0!important}
 dialog.more .acct-more{margin-top:-18px}
@@ -1403,21 +1403,21 @@ html body .auth .seg button[aria-selected=true]{background:var(--ig-bg);color:va
 html body .auth form.stack{display:flex;flex-direction:column;gap:14px}
 html body .auth label,html body .auth .field>span,html body .auth .field>label{font-size:13px;font-weight:600;color:var(--ig-ink)}
 html body .auth input:not([type=checkbox]){height:52px;border-radius:12px!important;border:1.5px solid var(--ig-line)!important;background:var(--ig-bg)!important;padding:0 14px;font-size:16px;color:var(--ig-ink);transition:border-color .15s,box-shadow .15s}
-html body .auth input:not([type=checkbox]):focus{outline:0;border-color:#5e35b1!important;box-shadow:0 0 0 3px color-mix(in srgb,#5e35b1 18%,transparent)}
+html body .auth input:not([type=checkbox]):focus{outline:0;border-color:#c23b22!important;box-shadow:0 0 0 3px color-mix(in srgb,#c23b22 18%,transparent)}
 html body .auth input:-webkit-autofill,html body .auth input:-webkit-autofill:focus{-webkit-box-shadow:0 0 0 100px var(--ig-bg) inset!important;-webkit-text-fill-color:var(--ig-ink)!important;caret-color:var(--ig-ink)}
 html body .auth .btn.lg{height:52px;border-radius:12px;font-size:16px;font-weight:700;margin-top:4px}
-html body .auth .btn.ghost{background:transparent!important;box-shadow:none!important;border:0!important;color:#5e35b1;font-weight:600;height:44px;width:auto;align-self:center}
+html body .auth .btn.ghost{background:transparent!important;box-shadow:none!important;border:0!important;color:#c23b22;font-weight:600;height:44px;width:auto;align-self:center}
 html body .auth .err{color:var(--ig-red,#e5234b);font-size:14px;font-weight:500;min-height:0}
 html body .auth .err:empty{display:none}
 html body .auth .roles{display:flex;flex-direction:column;gap:8px}
 html body .auth .role{border-radius:14px;border:1.5px solid var(--ig-line);padding:12px 14px}
-html body .auth .role[aria-checked=true]{border-color:#5e35b1;background:color-mix(in srgb,#5e35b1 7%,var(--ig-bg))}
+html body .auth .role[aria-checked=true]{border-color:#c23b22;background:color-mix(in srgb,#c23b22 7%,var(--ig-bg))}
 @media(min-width:861px){html body .auth{justify-content:center}}
 html body .auth .seg{display:flex!important;gap:4px!important;padding:4px!important;border-radius:12px!important;background:var(--ig-fill)!important;border:0!important;overflow:visible}
 html body .auth .seg button{flex:1!important;height:40px;min-height:40px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:var(--ig-mute)!important;font-size:15px;padding:0 8px;margin:0}
 html body .auth .seg button[aria-selected=true]{background:var(--ig-bg)!important;color:var(--ig-ink)!important;box-shadow:0 1px 3px rgba(0,0,0,.14)!important;border:0!important}
 html body .auth input:not([type=checkbox])::placeholder{font-size:15px;color:#8e8e8e}
-html body .auth .btn.ghost{color:#5e35b1!important}
+html body .auth .btn.ghost{color:#c23b22!important}
 
 /* ===== v3.24 Instagram-style camera and editor ===== */
 html body .ugc-root .ugc-cam{overflow:hidden}
@@ -1539,16 +1539,16 @@ html body .ugc-root .ugc-done{position:sticky;bottom:-14px;background:rgba(20,20
 }
 
 /* ===== v3.26 colourful icons (same icons, only colour) ===== */
-svg[data-i=home]{--ic:#5e35b1}
+svg[data-i=home]{--ic:#c23b22}
 svg[data-i=users]{--ic:#2563eb}
 svg[data-i=gift]{--ic:#e11d48}
 svg[data-i=cal]{--ic:#0891b2}
 svg[data-i=bolt]{--ic:#f59e0b}
 svg[data-i=mega]{--ic:#ea580c}
-svg[data-i=chart]{--ic:#7c3aed}
+svg[data-i=chart]{--ic:#c23b22}
 svg[data-i=shop]{--ic:#0d9488}
 svg[data-i=card]{--ic:#4f46e5}
-svg[data-i=user]{--ic:#5e35b1}
+svg[data-i=user]{--ic:#c23b22}
 svg[data-i=bell]{--ic:#f59e0b}
 svg[data-i=check]{--ic:#16a34a}
 svg[data-i=more]{--ic:#64748b}
@@ -1563,16 +1563,16 @@ svg[data-i=image]{--ic:#0ea5e9}
 svg[data-i=chai]{--ic:#b45309}
 svg[data-i=qr]{--ic:#4f46e5}
 svg[data-i=share]{--ic:#2563eb}
-svg[data-i=plus]{--ic:#5e35b1}
+svg[data-i=plus]{--ic:#c23b22}
 svg[data-i=bulb]{--ic:#eab308}
 svg[data-i=pin]{--ic:#ef4444}
 svg[data-i=arrow]{--ic:#64748b}
 svg[data-i=chev]{--ic:#64748b}
 svg[data-i=globe]{--ic:#0891b2}
-svg[data-i=lock]{--ic:#7c3aed}
+svg[data-i=lock]{--ic:#c23b22}
 svg[data-i=shield]{--ic:#16a34a}
 svg[data-i=mail]{--ic:#2563eb}
-svg[data-i=help]{--ic:#7c3aed}
+svg[data-i=help]{--ic:#c23b22}
 svg[data-i=doc]{--ic:#64748b}
 svg[data-i=mark]{--ic:#db2777}
 svg[data-i=hash]{--ic:#0d9488}
@@ -1583,7 +1583,7 @@ svg[data-i=crop]{--ic:#0891b2}
 html body :is(.app,dialog.more) svg[data-i][data-i][data-i]{stroke:var(--ic,currentColor)!important}
 html body :is(.app,dialog.more) .btn:not(.ghost):not(.soft) svg[data-i][data-i][data-i],html body :is(.app,dialog.more) [aria-pressed=true].chip svg[data-i][data-i][data-i],html body dialog.more a.acct-row[aria-current=page] .acct-ico svg[data-i][data-i][data-i]{stroke:#fff!important}
 html body .app .tabs .nav:not([aria-current=page]) svg[data-i][data-i][data-i]{opacity:.85}
-html body .app .tile .ti,html body .app .acct-ico{background:color-mix(in srgb,var(--ig-blue,#5e35b1) 9%,#fff)!important}
+html body .app .tile .ti,html body .app .acct-ico{background:color-mix(in srgb,var(--ig-blue,#c23b22) 9%,#fff)!important}
 @media(prefers-color-scheme:dark){html body .app .tile .ti,html body .app .acct-ico{background:#1f1f24!important}}
 html body .app .guide-nudge-ico svg[data-i][data-i][data-i]{stroke:#fff!important}
 
@@ -1631,7 +1631,7 @@ html body dialog.scan-modal svg[data-i][data-i][data-i]{stroke:#fff}
 
 /* ===== v3.28 profile photos and Chai profile sheet ===== */
 html body .app .photo-slots{display:flex;gap:10px}
-html body .app .photo-slot{position:relative;width:96px;height:120px;border-radius:14px;overflow:hidden;border:1.5px dashed var(--ig-line,#dbdbdb);background:var(--ig-sub,#fafafa);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ig-blue,#5e35b1);cursor:pointer;padding:0}
+html body .app .photo-slot{position:relative;width:96px;height:120px;border-radius:14px;overflow:hidden;border:1.5px dashed var(--ig-line,#dbdbdb);background:var(--ig-sub,#fafafa);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--ig-blue,#c23b22);cursor:pointer;padding:0}
 html body .app .photo-slot.has{border-style:solid;cursor:default}
 html body .app .photo-slot img{width:100%;height:100%;object-fit:cover;display:block}
 html body .app .photo-slot.add span{font-size:28px;line-height:1}
@@ -1640,9 +1640,9 @@ html body .app .photo-x{position:absolute;top:6px;right:6px;width:26px;height:26
 html body .app .cp-row,html body dialog .cp-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:8px;border:1px solid var(--ig-line,#dbdbdb);border-radius:14px;background:var(--ig-sub,#fafafa);color:inherit;cursor:pointer}
 html body .cp-row .grow{display:flex;flex-direction:column;min-width:0}
 html body .cp-row small{color:var(--ig-mute,#737373);font-size:12px}
-html body .cp-go{font-size:12px;font-weight:600;color:var(--ig-blue,#5e35b1);white-space:nowrap}
+html body .cp-go{font-size:12px;font-weight:600;color:var(--ig-blue,#c23b22);white-space:nowrap}
 html body .cp-av{width:46px;height:46px;border-radius:50%;object-fit:cover;flex:none;background:#ede7f6}
-html body .cp-av.ph{display:grid;place-items:center;font-weight:700;color:#5e35b1;font-size:18px}
+html body .cp-av.ph{display:grid;place-items:center;font-weight:700;color:#c23b22;font-size:18px}
 html body .cp-av.big{width:96px;height:96px;font-size:38px}
 html body dialog .cp-gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px;scrollbar-width:none;aspect-ratio:4/5;max-height:46vh;background:#f0eef6}
 html body dialog .cp-gallery::-webkit-scrollbar{display:none}
@@ -1650,7 +1650,7 @@ html body dialog .cp-gallery img{flex:0 0 100%;width:100%;height:100%;object-fit
 html body dialog .cp-gallery.none{flex-direction:column;align-items:center;justify-content:center;gap:8px;aspect-ratio:auto;height:150px}
 html body dialog .cp-dots{display:flex;gap:6px;justify-content:center;margin-top:-4px}
 html body dialog .cp-dots i{width:7px;height:7px;border-radius:50%;background:#cfcfd6}
-html body dialog .cp-dots i.on{background:#5e35b1}
+html body dialog .cp-dots i.on{background:#c23b22}
 html body dialog .cp-sheet h2{margin:0;font-size:20px!important}
 html body dialog .cp-plan{padding:10px 12px;border-radius:12px;background:#f5f3fb}
 html body dialog .cp-safe{margin:0}
@@ -1698,14 +1698,14 @@ html body .app .seg-chips button b{min-width:22px;height:22px;padding:0 6px;bord
 html body .app .seg-chips button[aria-selected=true]{background:var(--brand);border-color:var(--brand);color:#fff}
 html body .app .seg-chips button[aria-selected=true] b{background:rgba(255,255,255,.25);color:#fff}
 /* v3.30 refer and earn */
-html body .app .refer-hero{border-radius:20px;padding:22px 20px;color:#fff;background:linear-gradient(135deg,#5e35b1,#9c27b0);display:flex;flex-direction:column;gap:6px}
+html body .app .refer-hero{border-radius:20px;padding:22px 20px;color:#fff;background:linear-gradient(135deg,#c23b22,#9c27b0);display:flex;flex-direction:column;gap:6px}
 html body .app .refer-hero p{margin:0;font-size:15px;opacity:.95}
 html body .app .refer-big{display:flex;align-items:baseline;gap:10px}
 html body .app .refer-big b{font-size:52px;line-height:1;font-weight:800}
 html body .app .refer-big span{font-size:17px;font-weight:600}
 html body .app .refer-steps{display:flex;flex-direction:column;gap:10px}
 html body .app .refer-step{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
-html body .app .refer-step>span{width:30px;height:30px;border-radius:50%;background:#ede7f6;color:#5e35b1;display:grid;place-items:center;font-weight:800;flex:none}
+html body .app .refer-step>span{width:30px;height:30px;border-radius:50%;background:#ede7f6;color:#c23b22;display:grid;place-items:center;font-weight:800;flex:none}
 html body .app .refer-step small{display:block}
 html body .app .refer-note{background:#fff8e1;border-radius:12px;padding:10px 12px;font-size:13.5px}
 html body .app .partner-pitch{font-size:12.5px;color:var(--mute);margin-top:2px;display:block}
@@ -1725,7 +1725,7 @@ html body .app .local-offer-side .ig-like span{position:absolute;bottom:-15px;fo
 html body .app .local-offer-side .ig-like span:empty{display:none}
 html body .app .local-offer-side .ig-like.dir svg{width:22px;height:22px}
 html body .app .offer-shop-row{display:flex;align-items:center;gap:10px}
-html body .app .offer-avatar{width:38px;height:38px;border-radius:50%;overflow:hidden;flex:none;background:#fff;color:#5e35b1;display:grid;place-items:center;font-weight:800;border:2px solid rgba(255,255,255,.85)}
+html body .app .offer-avatar{width:38px;height:38px;border-radius:50%;overflow:hidden;flex:none;background:#fff;color:#c23b22;display:grid;place-items:center;font-weight:800;border:2px solid rgba(255,255,255,.85)}
 html body .app .offer-avatar img{width:100%;height:100%;object-fit:cover}
 html body .app .offer-shop-name{min-width:0;flex:1;color:#fff;text-shadow:0 1px 4px #000}
 html body .app .offer-shop-name b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

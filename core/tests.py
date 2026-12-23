@@ -1006,12 +1006,12 @@ class HindiPrintTest(APITestCase):
         manifest = self.client.get("/manifest.json")
         self.assertEqual(manifest.json()["name"], "OFFLet")
         self.assertEqual(manifest.json()["short_name"], "OFFLet")
-        self.assertEqual(manifest.json()["theme_color"], "#5e35b1")
+        self.assertEqual(manifest.json()["theme_color"], "#c23b22")
         icons = manifest.json()["icons"]
         self.assertIn({"src": "/icon.svg?design=minimal", "sizes": "any",
                        "type": "image/svg+xml", "purpose": "any"}, icons)
         app = self.client.get("/app/")
-        self.assertContains(app, '<meta name="theme-color" content="#5e35b1">')
+        self.assertContains(app, '<meta name="theme-color" content="#c23b22">')
         self.assertContains(app, '<title>OFFLet | Digital Loyalty Rewards for Local Shops</title>')
         self.assertContains(app, 'rel="icon" href="/icon.svg?design=minimal"')
         self.assertContains(app, 'rel="apple-touch-icon" href="/static/app/offlet-icon-180.png"')

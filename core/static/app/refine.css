@@ -1,6 +1,6 @@
 /* ===== v3.38 refine: upgrades on the existing look (no redesign) ===== */
 /* balance hero (used on customer home and owner Today) */
-.wl-hero{position:relative;overflow:hidden;border-radius:26px;padding:20px 18px 18px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#8d6bff 0%,transparent 55%),linear-gradient(150deg,#3b2a9e,#5b3fd0 60%,#7a4be0);box-shadow:0 18px 34px -20px #4b2fc0}
+.wl-hero{position:relative;overflow:hidden;border-radius:26px;padding:20px 18px 18px;color:#fff;background:radial-gradient(120% 90% at 100% 0%,#8d6bff 0%,transparent 55%),linear-gradient(150deg,#16191d,#16191d 60%,#2a2f35);box-shadow:0 18px 34px -20px #4b2fc0}
 .wl-hero::after{content:"";position:absolute;right:-50px;bottom:-70px;width:190px;height:190px;border-radius:50%;border:32px solid rgba(255,255,255,.07);pointer-events:none}
 .wl-hero-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .wl-hero-top small{color:rgba(255,255,255,.9)!important;font-size:14px;font-weight:600}
@@ -12,9 +12,9 @@
 .wl-sub span{display:inline-flex;gap:6px;align-items:center}
 .wl-hero-actions{display:flex;gap:10px;margin-top:16px;position:relative;z-index:1}
 .wl-btn{flex:1;display:inline-flex;gap:8px;align-items:center;justify-content:center;height:48px;border-radius:15px;font-weight:800;font-size:15px;text-decoration:none}
-.wl-btn.solid{background:#fff;color:#3b2a9e}.wl-btn.glass{background:rgba(255,255,255,.17);color:#fff}
+.wl-btn.solid{background:#fff;color:#16191d}.wl-btn.glass{background:rgba(255,255,255,.17);color:#fff}
 :root:root:root body .app .wl-hero svg,:root:root:root body .app .wl-hero svg *{stroke:#fff!important}
-:root:root:root body .app .wl-btn.solid svg,:root:root:root body .app .wl-btn.solid svg *{stroke:#3b2a9e!important}
+:root:root:root body .app .wl-btn.solid svg,:root:root:root body .app .wl-btn.solid svg *{stroke:#16191d!important}
 [data-theme=dark] .wl-hero{background:radial-gradient(120% 90% at 100% 0%,rgba(233,185,73,.3) 0%,transparent 55%),linear-gradient(150deg,#241a55,#3a2784 70%,#4a2f9c)}
 /* quick tiles: squircle icon wells */
 :root:root:root body .app .tiles{gap:10px}
@@ -42,7 +42,7 @@
 }
 .wl-hero svg{width:18px;height:18px;flex:none}
 .wl-btn svg{width:20px;height:20px}
-:root:root:root:root:root:root body .app .wl-btn.solid,:root:root:root:root:root:root body .app .wl-btn.solid span{color:#3b2a9e!important;background:#fff!important}
+:root:root:root:root:root:root body .app .wl-btn.solid,:root:root:root:root:root:root body .app .wl-btn.solid span{color:#16191d!important;background:#fff!important}
 :root:root:root:root:root:root body .app .wl-btn.glass{color:#fff!important}
 
 /* customer main page: neutral shop cards instead of a purple block */
@@ -50,12 +50,12 @@
 :root:root:root:root:root:root body .app .ig-post .ig-stamp-card,:root:root:root:root:root:root body .app .ig-post .ig-stamp-card *:not(.stamp):not(.stamp *):not(.pill):not(.pill *):not(.ig-unlock.done):not(.ig-unlock.done *){color:var(--ig-ink,#16132b)!important}
 :root:root:root:root:root:root body .app .ig-post .ig-stamp-card small,:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .ig-tier-hint{color:var(--ig-mute,#6f6a86)!important;opacity:1}
 :root:root:root:root:root:root body .app .ig-post .ig-stamp-card .meter{background:rgba(94,53,177,.16)!important}
-:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .meter i{background:#5e35b1!important}
-:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp.on{background:#5e35b1!important;border-color:#5e35b1!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .meter i{background:#c23b22!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp.on{background:#c23b22!important;border-color:#c23b22!important}
 :root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp.on span,:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp.on *{color:#fff!important}
-:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp:not(.on){border-color:rgba(94,53,177,.45)!important;color:#5e35b1!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp:not(.on){border-color:rgba(94,53,177,.45)!important;color:#c23b22!important}
 :root:root:root:root:root:root body .app .ig-post .ig-stamp-card .ig-unlock{background:var(--ig-bg,#fff)!important;box-shadow:0 1px 2px rgba(30,20,70,.06)}
-:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .ig-unlock svg{color:#5e35b1!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .ig-unlock svg{color:#c23b22!important}
 :root:root:root:root:root:root body .app .ig-post .ig-stamp-card .pill{background:var(--ig-bg,#fff)!important;color:var(--ig-ink,#16132b)!important}
 
 /* ===== v3.39 finishing pass ===== */
@@ -68,7 +68,7 @@
   .app .tabs .scan-action .scan-label,.app .tabs .scan-label{margin-top:2px}
 }
 /* tonal secondary buttons everywhere (Edit profile etc.) */
-:root:root:root:root body .app .btn.ghost:not(.sm),:root:root:root:root body .app .btn.soft:not(.sm){background:color-mix(in srgb,#5e35b1 10%,transparent)!important;color:#5e35b1!important;border:0!important}
+:root:root:root:root body .app .btn.ghost:not(.sm),:root:root:root:root body .app .btn.soft:not(.sm){background:color-mix(in srgb,#c23b22 10%,transparent)!important;color:#c23b22!important;border:0!important}
 [data-theme=dark] .app .btn.ghost:not(.sm){color:var(--brand)!important}
 /* quick tiles: crisp white surface with hairline, not grey */
 :root:root:root:root:root body .app .tile{background:var(--ig-bg,#fff)!important;border:1px solid var(--ig-line,#e9e7f1)!important}
@@ -112,7 +112,7 @@
 .seg-chips{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .seg-chips::-webkit-scrollbar{display:none}
 /* keyboard focus is always visible, mouse focus stays quiet */
-:root:root body .app :is(a,button,[role=button],[tabindex="0"]):focus-visible{outline:2px solid #5e35b1;outline-offset:2px;border-radius:12px}
+:root:root body .app :is(a,button,[role=button],[tabindex="0"]):focus-visible{outline:2px solid #c23b22;outline-offset:2px;border-radius:12px}
 /* touch targets: icon buttons never smaller than 40px */
 :root:root body .app .iconbtn{min-width:40px;min-height:40px}
 /* long text never breaks cards */

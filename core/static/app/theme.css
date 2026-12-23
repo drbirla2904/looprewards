@@ -2,11 +2,11 @@
 :root[data-theme=dark]:root[data-design],:root[data-theme=dark]:root{
 color-scheme:dark;
   --bg:#0d0c13;--surf:#171520;--surf2:#201d2c;--surf3:#2a2639;--line:#2d2940;
-  --ink:#f4f1fb;--ink2:#cfc9de;--mute:#9a94b0;
+  --ink:#f1f0ea;--ink2:#cfcec7;--mute:#9a9ea3;
   --card:var(--surf);
-  --brand:#e9b949;--brand-d:#c99a2e;--brand-s:rgba(233,185,73,.14);--brand-ink:#1a1405;
+  --brand:#ea6a4f;--brand-d:#b9442d;--brand-s:rgba(233,185,73,.14);--brand-ink:#1a1405;
   --violet:#8b6cff;--violet-s:rgba(139,108,255,.16);
-  --gold:#e9b949;--gold-s:rgba(233,185,73,.16);--gold-d:#f3d27a;
+  --gold:#ea6a4f;--gold-s:rgba(233,185,73,.16);--gold-d:#f08a74;
   --green:#3ddc97;--green-s:rgba(61,220,151,.14);--red:#ff6b7a;--red-s:rgba(255,107,122,.14);--blue:#7aa2ff;--blue-s:rgba(122,162,255,.14);
   --ig-bg:var(--bg);--ig-sub:var(--surf);--ig-line:var(--line);--ig-fill:var(--surf2);--ig-ink:var(--ink);--ig-mute:var(--mute);--ig-blue:var(--brand);--ig-blue-h:var(--brand-d);
   --ui-line:var(--line);--ui-radius:18px;--ui-radius-s:14px;--ui-radius-l:24px;--ui-shadow:none;--ui-hero:var(--violet);
@@ -1061,7 +1061,7 @@ background:var(--surf)!important
 background:var(--surf)!important;color:var(--mute)!important
 }
 :root[data-theme=dark]:root:root:root:root body .app .btn:not(.ghost):not(.soft):not(.danger),:root[data-theme=dark]:root:root:root:root body .app button.btn:not(.ghost):not(.soft):not(.danger){
-background:linear-gradient(180deg,#f2c75a,#e0a92f)!important;color:var(--brand-ink)!important;border:0!important;font-weight:800;box-shadow:0 10px 24px -12px rgba(233,185,73,.7)
+background:linear-gradient(180deg,#ea6a4f,#c94f37)!important;color:var(--brand-ink)!important;border:0!important;font-weight:800;box-shadow:0 10px 24px -12px rgba(233,185,73,.7)
 }
 :root[data-theme=dark]:root:root:root:root body .app .btn.soft{
 background:var(--surf3)!important;color:var(--ink)!important;border:1px solid var(--line)!important
@@ -1124,7 +1124,7 @@ color:var(--ink)
 background:rgba(13,12,19,.72)!important;backdrop-filter:blur(18px) saturate(1.4);border-bottom:1px solid var(--line)!important
 }
 :root[data-theme=dark]:root:root:root:root body .app .top .logo,:root[data-theme=dark]:root:root:root:root body .app .top h1,:root[data-theme=dark]:root:root:root:root body .app header .brand{
-background:linear-gradient(90deg,#f6d77d,#e9b949 55%,#b69aff);-webkit-background-clip:text;background-clip:text;color:transparent!important
+background:linear-gradient(90deg,#f08a74,#ea6a4f 55%,#f08a74);-webkit-background-clip:text;background-clip:text;color:transparent!important
 }
 :root[data-theme=dark]:root:root:root:root body .app .iconbtn{
 background:var(--surf2)!important;border:1px solid var(--line)!important;border-radius:14px!important
@@ -1140,7 +1140,7 @@ left:14px!important;right:14px!important;bottom:calc(12px + env(safe-area-inset-
 border-radius:20px;color:var(--mute)!important;position:relative;font-weight:600
 }
 :root[data-theme=dark]:root:root:root:root body .app .tabs .nav[aria-current=page]{
-color:var(--brand-ink)!important;background:linear-gradient(180deg,#f2c75a,#e0a92f)!important;box-shadow:0 8px 18px -8px rgba(233,185,73,.8)!important
+color:var(--brand-ink)!important;background:linear-gradient(180deg,#ea6a4f,#c94f37)!important;box-shadow:0 8px 18px -8px rgba(233,185,73,.8)!important
 }
 :root[data-theme=dark]:root:root:root:root body .app .tabs .nav[aria-current=page]::before{
 display:none
@@ -1155,7 +1155,7 @@ stroke:var(--brand-ink)!important;color:var(--brand-ink)!important
 background:#0a0910!important;border-right:1px solid var(--line)!important;width:264px
 }
 :root[data-theme=dark]:root:root:root:root body .app .side .logo span{
-background:linear-gradient(90deg,#f6d77d,#e9b949 60%,#b69aff);-webkit-background-clip:text;background-clip:text;color:transparent
+background:linear-gradient(90deg,#f08a74,#ea6a4f 60%,#f08a74);-webkit-background-clip:text;background-clip:text;color:transparent
 }
 :root[data-theme=dark]:root:root:root:root body .app .side .nav{
 border-radius:16px;min-height:48px;color:var(--ink2)!important;font-weight:600
@@ -1193,7 +1193,7 @@ background:var(--gold)!important;color:var(--brand-ink)!important
 background:var(--surf);border:1px solid var(--line);border-radius:26px;padding:20px 18px
 }
 :root[data-theme=dark]:root:root:root:root body .auth .hero h1{
-letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#d8cdff);-webkit-background-clip:text;background-clip:text;color:transparent
+letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#f1f0ea);-webkit-background-clip:text;background-clip:text;color:transparent
 }
 :root[data-theme=dark]:root:root:root:root body .auth .demo-card{
 background:var(--surf2);border:1px solid var(--line);border-radius:22px
@@ -1202,13 +1202,13 @@ background:var(--surf2);border:1px solid var(--line);border-radius:22px
 border:1px solid var(--line);border-radius:26px
 }
 :root[data-theme=dark]:root:root:root:root body .app .skeleton,:root[data-theme=dark]:root:root:root:root body .app .skel{
-background:linear-gradient(90deg,#1b1927 25%,#262236 37%,#1b1927 63%);background-size:200% 100%
+background:linear-gradient(90deg,#181c1f 25%,#262236 37%,#181c1f 63%);background-size:200% 100%
 }
 :root[data-theme=dark]:root:root:root:root body .app *::-webkit-scrollbar-thumb{
 background:#3a3550;border-color:transparent
 }
 :root[data-theme=dark]:root:root svg[data-i=home],:root[data-theme=dark]:root:root svg[data-i=user]{
---ic:#b9a3ff
+--ic:#f08a74
 }
 :root[data-theme=dark]:root:root svg[data-i=users]{
 --ic:#7fb0ff
@@ -1220,25 +1220,25 @@ background:#3a3550;border-color:transparent
 --ic:#4fd8c4
 }
 :root[data-theme=dark]:root:root svg[data-i=bolt],:root[data-theme=dark]:root:root svg[data-i=bell],:root[data-theme=dark]:root:root svg[data-i=star]{
---ic:#f6c453
+--ic:#ea6a4f
 }
 :root[data-theme=dark]:root:root svg[data-i=mega]{
 --ic:#ff9b5e
 }
 :root[data-theme=dark]:root:root svg[data-i=chart],:root[data-theme=dark]:root:root svg[data-i=palette]{
---ic:#c9a0ff
+--ic:#f08a74
 }
 :root[data-theme=dark]:root:root svg[data-i=shop]{
 --ic:#4fd8c4
 }
 :root[data-theme=dark]:root:root svg[data-i=card]{
---ic:#9aa0ff
+--ic:#f08a74
 }
 :root[data-theme=dark]:root:root svg[data-i=check]{
 --ic:#5fe08a
 }
 :root[data-theme=dark]:root:root svg[data-i=more],:root[data-theme=dark]:root:root svg[data-i=out]{
---ic:#a8a2bd
+--ic:#9a9ea3
 }
 :root[data-theme=dark]:root:root svg[data-i=trash]{
 --ic:#ff7b7b
@@ -1254,7 +1254,7 @@ align-items:center!important;align-content:center!important;grid-template-rows:1
 justify-content:center!important;height:100%;min-height:0!important;padding:0 2px!important
 }
 :root[data-theme=dark]:root:root:root:root body .app .tabs .scan-bubble{
-background:linear-gradient(180deg,#f2c75a,#e0a92f)!important;color:var(--brand-ink)!important;border:4px solid #1b1828!important;margin-top:-26px
+background:linear-gradient(180deg,#ea6a4f,#c94f37)!important;color:var(--brand-ink)!important;border:4px solid #181c1f!important;margin-top:-26px
 }
 
 }
@@ -1308,7 +1308,7 @@ stroke:var(--brand-ink)!important
 height:calc(100% - 12px)!important;margin:6px 2px!important
 }
 :root[data-theme=dark]:root:root:root:root body .app .tabs .scan-bubble{
-border-color:#1b1828!important
+border-color:#181c1f!important
 }
 :root[data-theme=dark]:root:root:root:root body .app .tabs{
 background:rgba(24,21,36,.95)!important;border-color:rgba(255,255,255,.08)!important

@@ -10,7 +10,7 @@
     let segments = wheel ? wheel.segments.map(s => Object.assign({}, s, {
       reward_type: s.reward_type === 'percent_off' ? 'percent_off' : 'free_item'
     })) : [
-      { label: '10% off', reward_type: 'percent_off', probability: 50, color: '#5e35b1', icon: '🎁', value: 10, expiry_days: 30 },
+      { label: '10% off', reward_type: 'percent_off', probability: 50, color: '#c23b22', icon: '🎁', value: 10, expiry_days: 30 },
       { label: 'Free coffee', reward_type: 'free_item', probability: 50, color: '#e3e6ee', icon: '🎁', value: 0, expiry_days: 30 }
     ];
     const segmentBox = h('div.stack');
@@ -37,7 +37,7 @@
         return Object.assign({}, segment, { label: fields[0].value,
           value: segment.reward_type === 'percent_off' ? fields[1].value : 0,
           minimum_order: fields[2].value,
-          color: segment.color || '#5e35b1', icon: segment.icon || '🎁', image_url: '',
+          color: segment.color || '#c23b22', icon: segment.icon || '🎁', image_url: '',
           expiry_days: 30, product_restrictions: '', terms: '' });
       });
     }

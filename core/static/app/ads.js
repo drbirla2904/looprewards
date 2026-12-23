@@ -21,8 +21,8 @@
     chai: 'M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4zM7 1v3M11 1v3M15 1v3'
   };
   /* Colours of the feature tiles: [icon, tile]. Same palette as the app's coloured icons. */
-  const TILE = { qr: ['#5e35b1', '#ece4fa'], check: ['#0f9d58', '#dff5e8'], gift: ['#e11d48', '#fde4ea'], mega: ['#f59e0b', '#fff0cf'], bolt: ['#ea580c', '#ffe6d6'],
-    image: ['#0284c7', '#dcf0fb'], pie: ['#7c3aed', '#ece4fa'], chart: ['#0d9488', '#d9f3ef'], users: ['#4f46e5', '#e3e4fb'], shop: ['#5e35b1', '#ece4fa'], mark: ['#0284c7', '#dcf0fb'], chai: ['#0d9488', '#d9f3ef'] };
+  const TILE = { qr: ['#c23b22', '#ece4fa'], check: ['#0f9d58', '#dff5e8'], gift: ['#e11d48', '#fde4ea'], mega: ['#f59e0b', '#fff0cf'], bolt: ['#ea580c', '#ffe6d6'],
+    image: ['#0284c7', '#dcf0fb'], pie: ['#7c3aed', '#ece4fa'], chart: ['#0d9488', '#d9f3ef'], users: ['#4f46e5', '#e3e4fb'], shop: ['#c23b22', '#ece4fa'], mark: ['#0284c7', '#dcf0fb'], chai: ['#0d9488', '#d9f3ef'] };
 
   /* ---------- the words (English and Hindi) ---------- */
   const STEPS = {
@@ -64,7 +64,7 @@
 
   /* ---------- small drawing helpers ---------- */
   const loadImg = src => new Promise(res => { if (!src) return res(null); const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
-  const hex = v => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : '#5e35b1');
+  const hex = v => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : '#c23b22');
   const lum = c => { const n = parseInt(hex(c).slice(1), 16), r = [n >> 16, (n >> 8) & 255, n & 255].map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r[0] + .7152 * r[1] + .0722 * r[2]; };
   const mix = (c, to, a) => { const n = parseInt(hex(c).slice(1), 16), m = parseInt(hex(to).slice(1), 16), f = (s) => Math.round(((n >> s) & 255) * (1 - a) + ((m >> s) & 255) * a); return '#' + [16, 8, 0].map(s => f(s).toString(16).padStart(2, '0')).join(''); };
   const rr = (x, px, py, w, hh, r) => { x.beginPath(); if (x.roundRect) x.roundRect(px, py, w, hh, r); else x.rect(px, py, w, hh); };
@@ -219,7 +219,7 @@
   async function build(ctx, aud, lang, details) {
     try { await Promise.all([document.fonts.load('800 40px Inter'), document.fonts.load('500 30px Inter'), document.fonts.load('700 40px "Noto Sans Devanagari"')]); } catch (e) { /* system fonts are fine */ }
     const shop = ctx.mode === 'shop', b = ctx.biz || {};
-    const brand = shop ? hex(b.brand_color) : '#5e35b1', onBrand = lum(brand) > .55 ? '#1c1530' : '#ffffff';
+    const brand = shop ? hex(b.brand_color) : '#c23b22', onBrand = lum(brand) > .55 ? '#1c1530' : '#ffffff';
     const qrSrc = shop ? '/api/b/' + b.shop_code + '/qr.png' : '/qr/offlet.png' + (ctx.partner && ctx.partner.code ? '?ref=' + encodeURIComponent(ctx.partner.code) : '');
     const [qr, logo] = await Promise.all([loadImg(qrSrc), shop && b.logo_url ? loadImg(b.logo_url) : null]);
     if (!qr) throw new Error(t('Could not load the QR code. Check your connection.'));
