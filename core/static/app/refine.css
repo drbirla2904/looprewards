@@ -88,3 +88,13 @@
 :root[data-theme=dark]:root:root:root:root:root body .app .tile .ti::before,:root[data-theme=dark]:root:root:root:root:root body .app .tile .ti::after{display:none!important}
 :root[data-theme=dark]:root:root:root:root:root body .app .btn.ghost:not(.sm),:root[data-theme=dark]:root:root:root:root:root body .app .btn.soft:not(.sm){background:rgba(233,185,73,.14)!important;color:#e9b949!important}
 @media(max-width:860px){:root[data-theme=dark]:root:root:root:root:root body .app .tabs{background:#1e1b30!important;border-color:#332f4d!important}}
+
+/* v3.39.1: full-width footer, flush with the screen edges */
+@media(max-width:860px){
+  :root:root:root:root:root:root:root body .app .tabs,:root[data-theme=dark]:root:root:root:root:root:root body .app .tabs{left:0!important;right:0!important;bottom:0!important;width:100%!important;border-radius:0!important;border:0!important;border-top:1px solid var(--ig-line,#e9e7f1)!important;height:calc(64px + env(safe-area-inset-bottom))!important;padding:0 6px env(safe-area-inset-bottom)!important;box-shadow:0 -6px 20px -14px rgba(30,20,70,.25)!important}
+  :root[data-theme=dark]:root:root:root:root:root:root body .app .tabs{border-top-color:#332f4d!important}
+  .app .tabs::before{display:none!important}
+  :root:root:root:root:root:root:root body .app .tabs .nav{margin:6px 3px!important}
+  :root:root:root:root:root:root:root body .app .tabs .scan-bubble{margin-top:-24px!important}
+  :root:root:root:root body .app #view{padding-bottom:calc(64px + 28px + env(safe-area-inset-bottom))!important}
+}
