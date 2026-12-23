@@ -98,3 +98,25 @@
   :root:root:root:root:root:root:root body .app .tabs .scan-bubble{margin-top:-24px!important}
   :root:root:root:root body .app #view{padding-bottom:calc(64px + 28px + env(safe-area-inset-bottom))!important}
 }
+
+/* ===== v3.40 senior review fixes ===== */
+/* KPI number cards sit two per row on phones instead of one tall card each */
+@media(max-width:860px){
+  :root:root:root:root body .app-screen .g4,:root:root:root:root body .app-screen .g2:has(>.kpi),:root:root:root:root body .app-screen .g3:has(>.kpi){grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  :root:root:root:root body .app-screen .kpi{padding:14px!important;min-height:0}
+  :root:root:root:root body .app-screen .kpi b,:root:root:root:root body .app-screen .kpi .num{font-size:24px;line-height:1.1}
+  /* toasts clear of the footer */
+  .toasts{bottom:calc(var(--tabs,64px) + 34px + env(safe-area-inset-bottom))!important}
+}
+/* horizontally scrolling chip rows: hide scrollbar, fade the right edge as a hint */
+.seg-chips{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.seg-chips::-webkit-scrollbar{display:none}
+/* keyboard focus is always visible, mouse focus stays quiet */
+:root:root body .app :is(a,button,[role=button],[tabindex="0"]):focus-visible{outline:2px solid #5e35b1;outline-offset:2px;border-radius:12px}
+/* touch targets: icon buttons never smaller than 40px */
+:root:root body .app .iconbtn{min-width:40px;min-height:40px}
+/* long text never breaks cards */
+.app .card,.app .li{overflow-wrap:anywhere}
+/* rows inside a card are divider-separated, not cards within a card */
+:root:root:root:root body .app .card>.li,:root:root:root:root body .app .card>div>.li{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:1px solid var(--ig-line,#e9e7f1)!important;padding:12px 4px}
+:root:root:root:root body .app .card>.li:last-child,:root:root:root:root body .app .card>div>.li:last-child{border-bottom:0!important}

@@ -30,6 +30,11 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.40.0 – Senior review fixes
+- KPI cards two per row on phones; toasts clear of the footer; scrolling chip rows hide the scrollbar and fade at the edge.
+- Rows inside cards are divider-separated (no card inside a card); visible keyboard focus; 40px minimum icon buttons; long text no longer breaks cards.
+- Frontend only.
+
 ## v3.39.0 – Finishing pass
 - Bottom bar is solid with a soft fade above it, so page content never shows through the labels; clearer border and shadow, also in Dark.
 - Tonal secondary buttons (Edit profile, etc.), crisp quick tiles in Light and Dark, consistent headings, card padding and section spacing, breathing room above the bar.
