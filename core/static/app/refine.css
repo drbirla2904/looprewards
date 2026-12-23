@@ -120,3 +120,19 @@
 /* rows inside a card are divider-separated, not cards within a card */
 :root:root:root:root body .app .card>.li,:root:root:root:root body .app .card>div>.li{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-bottom:1px solid var(--ig-line,#e9e7f1)!important;padding:12px 4px}
 :root:root:root:root body .app .card>.li:last-child,:root:root:root:root body .app .card>div>.li:last-child{border-bottom:0!important}
+
+/* ===== v3.41 audit fixes ===== */
+/* dark theme: focus ring and offline banner need real contrast */
+:root[data-theme=dark]:root body .app :is(a,button,[role=button],[tabindex="0"]):focus-visible,:root[data-theme=dark] :is(a,button,input,select,textarea,summary):focus-visible{outline-color:#e9b949!important}
+:root[data-theme=dark]:root:root:root body .offline,:root[data-theme=dark]:root:root:root body .offline-bar{background:#8c241d!important;color:#fff!important}
+/* footer links never hide under the tab bar on notched phones */
+@media(max-width:860px){:root:root:root body .app .foot,:root:root:root body .app footer.legal-foot,:root:root:root body .app .app-footer,:root:root:root body .app-legal-footer{padding-bottom:calc(var(--tabs,64px) + 16px + env(safe-area-inset-bottom))}}
+/* comfortable touch targets */
+@media(pointer:coarse){
+  :root:root:root body .app .stars button{min-width:40px;min-height:40px}
+  :root:root:root body .app .toast-action,:root:root:root body .app .update-bar button,:root:root:root body .app .install-prompt-close,:root:root:root body .app .btn.sm{min-height:40px;min-width:40px}
+}
+/* coupon and reward codes can always be selected and copied */
+:root:root body .app .code,:root:root body .app .coupon-code,:root:root body .app [data-copy]{-webkit-user-select:text;user-select:text}
+/* modals respect iOS toolbars */
+dialog,.modal-body{max-height:min(85vh,85dvh)}

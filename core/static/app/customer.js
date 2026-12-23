@@ -359,7 +359,7 @@
         show(0);
         timer = setInterval(() => {
           if (!shell.isConnected) { clearInterval(timer); timer = null; return; }
-          if (content.hidden || ads.length < 2) return;
+          if (content.hidden || ads.length < 2 || document.hidden || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
           link.classList.add('changing');
           setTimeout(() => {
             if (!shell.isConnected) return;

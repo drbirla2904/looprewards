@@ -606,6 +606,7 @@
     });
   }
   async function busy(btn, fn) {
+    if (btn && btn.closest) btn = btn.closest('button, [role=button]') || btn; /* clicks on an inner svg still reach the button */
     if (btn.disabled) return;
     btn.disabled = true;
     btn.setAttribute('aria-busy', 'true');
@@ -1568,6 +1569,7 @@
     const mk = () => { ind = h('div.ptr', { 'aria-hidden': 'true' }, '↓'); document.body.appendChild(ind); };
     document.addEventListener('touchstart', (e) => {
       if (window.scrollY > 0 || e.touches.length !== 1 || document.querySelector('.modal, dialog[open]')) { y0 = null; return; }
+      for (let n = e.target; n && n !== document.body; n = n.parentElement) { if (n.scrollTop > 0 || (n.scrollWidth > n.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(n).overflowX))) { y0 = null; return; } }
       y0 = e.touches[0].clientY; pull = 0;
     }, { passive: true });
     document.addEventListener('touchmove', (e) => {
@@ -1585,4 +1587,10 @@
       if (go && navigator.onLine !== false) { try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* ignore */ } FX.render(true); }
     }, { passive: true });
   })();
+  /* Last-resort net: a rejected promise nobody handled becomes a visible message instead of a silent dead button. */
+  window.addEventListener('unhandledrejection', (ev) => {
+    const r = ev.reason; if (!r || r.name === 'AbortError') return;
+    ev.preventDefault();
+    try { FX.toast(FX.t(navigator.onLine === false ? 'You are offline. Check your connection and try again.' : 'Something went wrong. Please try again.'), true); } catch (e) { /* ignore */ }
+  });
 })(window.FX);

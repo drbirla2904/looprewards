@@ -140,6 +140,8 @@ Object.assign(window.FX_HI = window.FX_HI || {}, {
   "purchases to approve": "खरीदें मंज़ूर करनी हैं",
   "{n} visits in 30 days": "30 दिन में {n} विज़िट",
   "{n}% come back": "{n}% वापस आते हैं",
+    "You are offline. Check your connection and try again.": "आप ऑफ़लाइन हैं। कनेक्शन जाँचकर फिर कोशिश करें।",
+  "Something went wrong. Please try again.": "कुछ गड़बड़ हुई। कृपया फिर कोशिश करें।",
   "{n} rewards ready": "{n} रिवॉर्ड तैयार", "No rewards ready yet": "अभी कोई रिवॉर्ड तैयार नहीं", "{n} coins in {s} shops": "{s} दुकानों में {n} कॉइन", "{n} ready": "{n} तैयार", "Ready to use": "उपयोग के लिए तैयार", "Coins": "कॉइन", "Find shops": "दुकानें खोजें", "Quick Sell": "क्विक सेल", "Posts": "पोस्ट", "Photo posts in Local offers": "लोकल ऑफ़र में फ़ोटो पोस्ट", "Write something (optional)": "कुछ लिखें (वैकल्पिक)",
 "Price in ₹ (optional)": "कीमत ₹ में (वैकल्पिक)", "Choose an image": "इमेज चुनें", "Add an image": "इमेज जोड़ें", "Add an image for your post.": "अपनी पोस्ट के लिए इमेज जोड़ें।",
 "Post": "पोस्ट करें", "Posted. Customers will see it in Local offers.": "पोस्ट हो गई। ग्राहक इसे लोकल ऑफ़र में देखेंगे।", "Delete this post?": "यह पोस्ट हटाएँ?", "Delete": "हटाएँ",

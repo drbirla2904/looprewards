@@ -30,6 +30,13 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.41.0 – Independent frontend audit fixes
+- App no longer fails to start when the browser blocks storage (in-memory fallback).
+- Buttons guard against double taps even when the tap lands on the icon; unhandled network errors now show a message instead of failing silently.
+- Pull-to-refresh no longer fires while scrolling inside lists or chip rows; the ad banner pauses in background tabs and with reduced motion.
+- Dark theme: visible gold focus ring and a readable offline banner. Footer clears the tab bar on notched phones; 40px touch targets; code text selectable.
+- Not changed on purpose: default text size (kept Very small as requested).
+
 ## v3.40.0 – Senior review fixes
 - KPI cards two per row on phones; toasts clear of the footer; scrolling chip rows hide the scrollbar and fade at the edge.
 - Rows inside cards are divider-separated (no card inside a card); visible keyboard focus; 40px minimum icon buttons; long text no longer breaks cards.
