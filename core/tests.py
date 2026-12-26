@@ -154,7 +154,8 @@ class CustomerProfilePhotoTest(APITestCase):
             {"profile_image": SimpleUploadedFile("large.png", large_image.getvalue(), content_type="image/png")},
             format="multipart",
         )
-        self.assertEqual(too_large.status_code, 400)
+        # big photos are no longer refused: they are shrunk on upload (800 px, re-encoded) and then must fit the limit
+        self.assertEqual(too_large.status_code, 200, too_large.data)
 
     def test_all_account_roles_can_upload_and_retrieve_profile_photos(self):
         users = [
