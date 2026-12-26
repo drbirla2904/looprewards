@@ -7,7 +7,7 @@ Legend: DONE = already implemented · IMPROVED = changed in v3.44 · TODO = need
 |---|---|---|
 | Redis cache | DONE | `REDIS_URL` enables shared cache + throttling; per-process otherwise |
 | Query optimisation / N+1 | DONE (partly) | `select_related`/`prefetch_related` used in ~15 modules; no raw SQL. A per-endpoint query-count test pass is still TODO |
-| API pagination | TODO | Lists are capped with slices, not paginated. Changing the response shape would break the app and Android build, so it needs a versioned opt-in `?limit=&offset=` |
+| API pagination | DONE (re-checked) | The one unbounded growth list, the owner's customers, already takes `?limit=&offset=` (max 200). Other lists are hard-capped (notifications 30, discover 200, my shops 20). No change needed |
 | Search debounce | DONE | 300 ms in discover |
 | Lazy loading | DONE | `h('img')` defaults to `loading=lazy`, `decoding=async` |
 | WebP/AVIF | TODO | Uploads are shrunk to JPEG/PNG (EXIF stripped, 1600 px cap). WebP output is safe for shop photos but not for Instagram posting/UGC render, so it needs a per-use switch |
@@ -32,7 +32,7 @@ Skeletons, empty/error states, transitions, responsive layouts and the offline p
 ## 4. Scalable
 | Item | Status | Notes |
 |---|---|---|
-| Background jobs | TODO | Daemon threads (notify, push, UGC render, Instagram) lose work on restart. A DB-backed job table + `manage.py run_jobs` timer is the free upgrade path; not done because it touches payment-adjacent code that cannot be tested here |
+| Background jobs | IMPROVED | v3.45: `Job` table + `run_jobs` worker with retries; SMS bridge and phone push use it when `JOBS_QUEUE=1` (off by default). Post/reel rendering and Instagram posting still use threads (they hold temp files; they need their own change) |
 | Stateless | DONE | token auth, Redis-capable cache; media is on local disk (needs shared storage before a 2nd server) |
 | DB pooling | DONE | `CONN_MAX_AGE=60` + health checks |
 | Load balancer | N/A | single Contabo VPS |
