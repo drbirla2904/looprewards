@@ -6,9 +6,15 @@ log = logging.getLogger("notify")
 def _post(url, payload):
     req = urllib.request.Request(url, method="POST", data=json.dumps(payload).encode(),
                                  headers={"Content-Type": "application/json"})
+    from . import resilience
+    if resilience.is_open("notify"):
+        log.warning("notify skipped: circuit open (provider failing)")
+        return
     try:
         urllib.request.urlopen(req, timeout=10)
+        resilience.record_success("notify")
     except Exception:
+        resilience.record_failure("notify")
         log.exception("notify failed")
 
 

@@ -1,13 +1,17 @@
 # Python to use. Override when the repo is on a drive without symlinks (FAT/exFAT), e.g.
 #   make test-local PY=~/.venvs/firaao/bin/python
 PY ?= ./venv/bin/python
-.PHONY: deploy rollback backup logs ps shell superuser migrations-local migrations-check check-local test-local verify-local collectstatic-local run-local
+.PHONY: verify-backup restore-test deploy rollback backup logs ps shell superuser migrations-local migrations-check check-local test-local verify-local collectstatic-local run-local
 deploy:
 	bash ./deploy/deploy.sh
 rollback:
 	bash ./deploy/rollback.sh
 backup:
 	bash ./deploy/backup.sh
+verify-backup:
+	bash ./deploy/verify-backup.sh --quick
+restore-test:
+	bash ./deploy/verify-backup.sh --restore
 logs:
 	sudo journalctl -u offlet -f --no-pager
 ps:

@@ -41,7 +41,7 @@ if not DEBUG:
         raise RuntimeError("Set ALLOWED_HOSTS to your domain in .env")
     if not env("POSTGRES_DB"):
         raise RuntimeError("Set POSTGRES_DB to use PostgreSQL in production.")
-MIDDLEWARE = ["django.middleware.security.SecurityMiddleware",
+MIDDLEWARE = ["core.middleware.RequestTimingMiddleware", "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware", "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware", "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -61,8 +61,20 @@ if env("POSTGRES_DB"):
 else:
     DATABASES = {"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": BASE_DIR / "db.sqlite3"}}
 AUTH_USER_MODEL = "core.User"
+# Argon2id for new passwords when argon2-cffi is installed. PBKDF2 stays in the list so every existing hash still
+# verifies, and is upgraded to Argon2id automatically the next time that user signs in.
+PASSWORD_HASHERS = ["django.contrib.auth.hashers.PBKDF2PasswordHasher", "django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher"]
+try:
+    import argon2  # noqa: F401
+    PASSWORD_HASHERS.insert(0, "django.contrib.auth.hashers.Argon2PasswordHasher")
+except ImportError:
+    pass
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 STATIC_URL, STATIC_ROOT = "static/", BASE_DIR / "staticfiles"
+# Pre-compressed (.gz, and .br when the brotli package is installed) copies are made by collectstatic and served by
+# WhiteNoise, so no CPU is spent compressing the same CSS/JS on every request.
+STORAGES = {"default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
+            "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"}}
 MEDIA_URL, MEDIA_ROOT = "media/", Path(env("MEDIA_ROOT", str(BASE_DIR / "media")))
 PRIVATE_MEDIA_ROOT = BASE_DIR / "private-media"
 TIME_ZONE, USE_TZ = "Asia/Kolkata", True
@@ -149,15 +161,19 @@ if not DEBUG:
     SESSION_COOKIE_SAMESITE = CSRF_COOKIE_SAMESITE = "Lax"
     SESSION_COOKIE_HTTPONLY = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
+    SECURE_CROSS_ORIGIN_OPENER_POLICY = "same-origin"
 DATA_UPLOAD_MAX_MEMORY_SIZE = 10 * 1024 * 1024
 FILE_UPLOAD_PERMISSIONS = 0o640
 SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # admin sessions: 14 days
 LOGGING = {"version": 1, "disable_existing_loggers": False,
-           "handlers": {"console": {"class": "logging.StreamHandler"}},
+           "formatters": {"json": {"()": "core.middleware.JsonLogFormatter"},
+                          "plain": {"format": "%(asctime)s %(levelname)s %(name)s %(message)s"}},
+           "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "json" if env("LOG_FORMAT") == "json" else "plain"}},
            "root": {"handlers": ["console"], "level": env("LOG_LEVEL", "INFO")}}
 if env("SENTRY_DSN"):
     import sentry_sdk
-    sentry_sdk.init(dsn=env("SENTRY_DSN"), traces_sample_rate=0.0, send_default_pii=False)
+    sentry_sdk.init(dsn=env("SENTRY_DSN"), traces_sample_rate=float(env("SENTRY_TRACES_RATE", "0")), send_default_pii=False,
+                    release=env("RELEASE", "") or None, environment=env("SENTRY_ENV", "production"))
 
 # ---- Legal pages / lifecycle ----
 RETENTION_MONTHS = int(env("RETENTION_MONTHS", "12"))  # shop data kept this long after grace ends, then deleted (purge_lapsed)

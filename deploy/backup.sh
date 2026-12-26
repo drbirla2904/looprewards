@@ -25,6 +25,7 @@ pg_dump -h "${POSTGRES_HOST:-127.0.0.1}" -p "${POSTGRES_PORT:-5432}" \
 tar -czf "$BACKUP_DIR/media-$STAMP.tgz" -C "$MEDIA_DIR" .
 tar -czf "$BACKUP_DIR/proofs-$STAMP.tgz" -C "$PRIVATE_MEDIA_DIR" .
 unset PGPASSWORD
+(cd "$BACKUP_DIR" && sha256sum "db-$STAMP.dump" "media-$STAMP.tgz" "proofs-$STAMP.tgz" > "SHA256SUMS-$STAMP")
 
 if [[ -n "$REMOTE" ]]; then
   command -v rclone >/dev/null || { echo "RCLONE_REMOTE set but rclone is not installed." >&2; exit 1; }
@@ -33,5 +34,5 @@ if [[ -n "$REMOTE" ]]; then
   rclone copy "$BACKUP_DIR/proofs-$STAMP.tgz" "$REMOTE"
 fi
 
-find "$BACKUP_DIR" -type f \( -name 'db-*.dump' -o -name 'media-*.tgz' -o -name 'proofs-*.tgz' \) -mtime +14 -delete
+find "$BACKUP_DIR" -type f \( -name 'db-*.dump' -o -name 'media-*.tgz' -o -name 'proofs-*.tgz' -o -name 'SHA256SUMS-*' \) -mtime +14 -delete
 echo "Backup $STAMP completed."

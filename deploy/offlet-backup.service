@@ -1,0 +1,14 @@
+[Unit]
+Description=OFFLet database, media and proofs backup
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=oneshot
+User=offlet
+Group=offlet
+SupplementaryGroups=www-data
+WorkingDirectory=/srv/offlet/offlet
+EnvironmentFile=/srv/offlet/offlet/.env
+ExecStart=/usr/bin/bash /srv/offlet/offlet/deploy/backup.sh
+ExecStartPost=/usr/bin/bash /srv/offlet/offlet/deploy/verify-backup.sh --quick

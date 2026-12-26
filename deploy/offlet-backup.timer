@@ -1,0 +1,10 @@
+[Unit]
+Description=Nightly OFFLet backup
+
+[Timer]
+OnCalendar=*-*-* 20:15:00 UTC
+Persistent=true
+RandomizedDelaySec=5m
+
+[Install]
+WantedBy=timers.target

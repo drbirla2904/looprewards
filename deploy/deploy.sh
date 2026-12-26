@@ -41,6 +41,15 @@ git merge --ff-only "origin/$BRANCH"
 ./venv/bin/python manage.py migrate --noinput
 ./venv/bin/python manage.py seed_demo_shops
 ./venv/bin/python manage.py collectstatic --noinput
+# Nightly backup timer (idempotent): installed once, then kept in step with the repo.
+for unit in offlet-backup.service offlet-backup.timer; do
+  if ! sudo cmp -s "deploy/$unit" "/etc/systemd/system/$unit" 2>/dev/null; then
+    sudo install -m 644 "deploy/$unit" "/etc/systemd/system/$unit"
+    sudo systemctl daemon-reload
+  fi
+done
+sudo systemctl enable --now offlet-backup.timer >/dev/null 2>&1 || echo "Could not enable the backup timer; run: sudo systemctl enable --now offlet-backup.timer" >&2
+
 sudo systemctl restart "$SERVICE"
 
 for _ in $(seq 1 30); do

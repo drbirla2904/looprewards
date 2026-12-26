@@ -30,6 +30,9 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.44.0 - Production-readiness pass (see PRODUCTION_AUDIT.md)
+- Argon2id password hashing (existing hashes upgrade at next login); nightly backup timer with checksums, quick verify and restore-test; request-id/timing logs, JSON log option, p95/p99 report script; circuit breaker on the SMS bridge; pre-compressed static files; CI workflow.
+
 ## v3.43.0 - Ledger theme
 - New look across every role and page: warm paper on a grey desk, ink text, one red accent (#c23b22), serif headings (Spectral), IBM Plex Sans body, hairline rules and pill buttons. Light and Dark both follow it.
 - New `ledger.css` layer (loaded last); purple replaced by the accent in all CSS/JS, app icon and PWA theme colour.

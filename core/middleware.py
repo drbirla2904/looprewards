@@ -49,3 +49,67 @@ class SecurityHeadersMiddleware:
         response.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         response.setdefault("X-Content-Type-Options", "nosniff")
         return response
+
+
+class RequestTimingMiddleware:
+    """One structured log line per request: id, method, route, status, duration. Adds X-Request-ID (so a user's error
+    report can be matched to a log line) and a Server-Timing header. Requests slower than SLOW_REQUEST_MS (default 1500)
+    are logged at WARNING, so p95/p99 problems show up without any extra service. Health checks are not logged."""
+
+    def __init__(self, get_response):
+        import logging
+        import os
+        self.get_response = get_response
+        self.log = logging.getLogger("offlet.request")
+        self.slow_ms = int(os.environ.get("SLOW_REQUEST_MS", "1500"))
+
+    def __call__(self, request):
+        import time
+        import uuid
+        rid = request.META.get("HTTP_X_REQUEST_ID", "")[:64] or uuid.uuid4().hex[:16]
+        request.request_id = rid
+        start = time.perf_counter()
+        status = 500
+        try:
+            response = self.get_response(request)
+            status = response.status_code
+            return response
+        finally:
+            ms = (time.perf_counter() - start) * 1000
+            try:
+                response["X-Request-ID"] = rid
+                response["Server-Timing"] = f"app;dur={ms:.0f}"
+            except UnboundLocalError:
+                pass
+            if request.path != "/healthz":
+                match = getattr(request, "resolver_match", None)
+                try:
+                    user = getattr(request, "_cached_user", None)  # never trigger a lookup while logging
+                except Exception:
+                    user = None
+                level = self.log.warning if ms >= self.slow_ms or status >= 500 else self.log.info
+                level(f"{request.method} {request.path} {status} {ms:.0f}ms rid={rid}", extra={"request_id": rid, "method": request.method, "path": request.path,
+                                        "route": getattr(match, "route", ""), "status": status, "ms": round(ms),
+                                        "user_id": getattr(user, "pk", None) if getattr(user, "is_authenticated", False) else None})
+
+
+class JsonLogFormatter:
+    """Formats log records as one JSON object per line (LOG_FORMAT=json) for journald / any log shipper."""
+
+    KEYS = ("request_id", "method", "path", "route", "status", "ms", "user_id")
+
+    def __new__(cls, *args, **kwargs):
+        import json
+        import logging
+
+        class _F(logging.Formatter):
+            def format(self, record):
+                out = {"ts": self.formatTime(record, "%Y-%m-%dT%H:%M:%S%z"), "level": record.levelname,
+                       "logger": record.name, "msg": record.getMessage()}
+                for k in cls.KEYS:
+                    if hasattr(record, k):
+                        out[k] = getattr(record, k)
+                if record.exc_info:
+                    out["exc"] = self.formatException(record.exc_info)
+                return json.dumps(out, default=str)
+        return _F(*args, **kwargs)
