@@ -1,5 +1,6 @@
 import json, logging, threading, urllib.request
 from django.conf import settings
+from . import jobs
 log = logging.getLogger("notify")
 
 
@@ -25,7 +26,9 @@ def notify(user, text, sensitive=False):
         log.info("Sensitive notification queued")
     else:
         log.info("NOTIFY %s: %s", user.username, text)
-    if settings.NOTIFY_WEBHOOK_URL:
+    if settings.NOTIFY_WEBHOOK_URL and jobs.enabled():
+        jobs.enqueue("notify", mobile=user.username, text=text)
+    elif settings.NOTIFY_WEBHOOK_URL:
         threading.Thread(target=_post, args=(settings.NOTIFY_WEBHOOK_URL, {"mobile": user.username, "text": text}),
                          daemon=True).start()
 
@@ -70,3 +73,19 @@ def announce_shop_customers(business, text, link="", audience="all"):
     for profile in recipients:
         push(profile.user, text, link=link)
     return len(recipients)
+
+
+@jobs.handler("notify")
+def _job_notify(mobile, text):
+    """Queue handler: raise on failure so the job is retried (the old thread path only logged)."""
+    from . import resilience
+    if resilience.is_open("notify"):
+        raise RuntimeError("circuit open")
+    req = urllib.request.Request(settings.NOTIFY_WEBHOOK_URL, method="POST", data=json.dumps({"mobile": mobile, "text": text}).encode(),
+                                 headers={"Content-Type": "application/json"})
+    try:
+        urllib.request.urlopen(req, timeout=10)
+        resilience.record_success("notify")
+    except Exception:
+        resilience.record_failure("notify")
+        raise

@@ -1,0 +1,23 @@
+[Unit]
+Description=OFFLet background job worker
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+Type=simple
+User=offlet
+Group=offlet
+SupplementaryGroups=www-data
+WorkingDirectory=/srv/offlet/offlet
+EnvironmentFile=/srv/offlet/offlet/.env
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/srv/offlet/offlet/venv/bin/python manage.py run_jobs
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

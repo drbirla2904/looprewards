@@ -30,6 +30,9 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.45.0 - Durable job queue (opt-in)
+- `Job` table + `manage.py run_jobs` worker + `offlet-worker.service`. With `JOBS_QUEUE=1` in .env, SMS-bridge messages and phone pushes are saved first and retried (30s, 90s, 4.5m, 13m) so a restart cannot lose them. Default is off: behaviour is unchanged until you turn it on.
+
 ## v3.44.0 - Production-readiness pass (see PRODUCTION_AUDIT.md)
 - Argon2id password hashing (existing hashes upgrade at next login); nightly backup timer with checksums, quick verify and restore-test; request-id/timing logs, JSON log option, p95/p99 report script; circuit breaker on the SMS bridge; pre-compressed static files; CI workflow.
 

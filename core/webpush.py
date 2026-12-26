@@ -11,6 +11,7 @@ from rest_framework.decorators import api_view
 from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
+from . import jobs
 from .models import PushSubscription
 
 log = logging.getLogger("webpush")
@@ -71,7 +72,10 @@ def send_to_user(user, body, url="/app/", title=None):
         if not subs:
             return
         payload = json.dumps({"title": title or settings.BRAND_NAME, "body": str(body)[:200], "url": url or "/app/"})
-        threading.Thread(target=_deliver, args=(subs, payload), daemon=True).start()
+        if jobs.enabled():
+            jobs.enqueue("webpush", subs=subs, payload=payload)
+        else:
+            threading.Thread(target=_deliver, args=(subs, payload), daemon=True).start()
     except Exception:
         log.exception("web push scheduling failed")
 
@@ -105,3 +109,8 @@ def push_unsubscribe(request):
     endpoint = str(request.data.get("endpoint", "")).strip()
     PushSubscription.objects.filter(user=request.user, endpoint=endpoint).delete()
     return Response(status=204)
+
+
+@jobs.handler("webpush")
+def _job_webpush(subs, payload):
+    _deliver(subs, payload)

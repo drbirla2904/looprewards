@@ -981,3 +981,18 @@ class InstagramConnection(models.Model):
     expires_at = models.DateTimeField()
     refreshed_at = models.DateTimeField(default=timezone.now)
     connected_at = models.DateTimeField(auto_now_add=True)
+
+
+class Job(models.Model):
+    """A small background task (SMS bridge call, phone push) that survives restarts. Run by `manage.py run_jobs`."""
+    kind = models.CharField(max_length=40)
+    payload = models.JSONField(default=dict)
+    status = models.CharField(max_length=10, default="pending")  # pending / running / done / failed
+    attempts = models.PositiveSmallIntegerField(default=0)
+    run_at = models.DateTimeField(default=timezone.now)
+    last_error = models.CharField(max_length=300, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["status", "run_at"], name="job_status_run_idx")]
