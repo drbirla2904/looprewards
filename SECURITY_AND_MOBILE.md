@@ -30,6 +30,10 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.46.0 - UI polish + AdSense
+- Header: ink bell with an accent unread dot, neutral round buttons; footer: labels never clip (vendor tab "Posters"), active tab tinted; neutral "Edit profile" button.
+- Google AdSense loader on the app and landing pages, `/ads.txt`, CSP allow-list for Google ads. `ADSENSE_CLIENT` in .env (empty = off).
+
 ## v3.45.0 - Durable job queue (opt-in)
 - `Job` table + `manage.py run_jobs` worker + `offlet-worker.service`. With `JOBS_QUEUE=1` in .env, SMS-bridge messages and phone pushes are saved first and retried (30s, 90s, 4.5m, 13m) so a restart cannot lose them. Default is off: behaviour is unchanged until you turn it on.
 

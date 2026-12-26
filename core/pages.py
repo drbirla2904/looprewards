@@ -50,7 +50,7 @@ DESIGN_BRANDING = {
     "organic": {"brand": "#47785b", "background": "#f5f7ef", "icon_start": "#79a985",
                 "icon_end": "#345a43", "icon_accent": "#d8a84e"},
 }
-ASSET_VERSION = "3.45.0"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
+ASSET_VERSION = "3.46.0"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
 SEO_TITLE = "OFFLet | Digital Loyalty Rewards for Local Shops"
 SEO_DESCRIPTION = ("OFFLet helps local shops bring customers back with digital loyalty cards, QR-code rewards, "
                   "bookings and offers. Start a free trial with no app to install.")
@@ -111,7 +111,7 @@ def shell(request, code=None):
     design = _active_design()
     palette = DESIGN_BRANDING[design]
     html = (WEB / "app.html").read_text(encoding="utf-8").replace("{{V}}", ASSET_VERSION)
-    html = html.replace("{{BRAND}}", palette["brand"])
+    html = html.replace("{{BRAND}}", palette["brand"]).replace("</head>", adsense_snippet() + "</head>", 1)
     html = html.replace("{{DESIGN}}", escape(design))
     donation_url = _donation_url()
     donation_json = json.dumps(donation_url).replace("&", "\\u0026").replace("<", "\\u003c").replace(">", "\\u003e")
@@ -154,6 +154,26 @@ def shell(request, code=None):
     html = html.replace("<!--SEO_TITLE-->", escape(title)).replace("<!--SEO-->", meta)
     response = HttpResponse(html, content_type="text/html")
     response["X-Robots-Tag"] = robots.replace(",", ", ")
+    return response
+
+
+def adsense_snippet():
+    """The AdSense loader for <head>, or "" when ADSENSE_CLIENT is empty or not a valid publisher id."""
+    import re
+    client = getattr(settings, "ADSENSE_CLIENT", "")
+    if not re.fullmatch(r"ca-pub-\d{10,20}", client or ""):
+        return ""
+    return (f'<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={client}" '
+            'crossorigin="anonymous"></script>')
+
+
+def ads_txt(request):
+    """Authorises Google to sell this site's ad space (AdSense checks /ads.txt)."""
+    client = getattr(settings, "ADSENSE_CLIENT", "")
+    pub = client.replace("ca-", "", 1) if client.startswith("ca-pub-") else ""
+    content = f"google.com, {pub}, DIRECT, f08c47fec0942fa0\n" if pub else ""
+    response = HttpResponse(content, content_type="text/plain; charset=utf-8")
+    response["Cache-Control"] = "public, max-age=3600"
     return response
 
 
@@ -224,7 +244,7 @@ def classic(request):
         donation_url, ASSET_VERSION
     ) if donation_url else ""
     html = html.replace("{{DONATION_BUTTON}}", str(donation_button))
-    html = html.replace("</head>", '<style>.brand-mark{background:url("/icon.svg") center/cover no-repeat}.brand-mark svg{display:none}</style></head>', 1)
+    html = html.replace("</head>", adsense_snippet() + '<style>.brand-mark{background:url("/icon.svg") center/cover no-repeat}.brand-mark svg{display:none}</style></head>', 1)
     html = html.replace("</body>", f'<script src="/static/app/install.js?v={ASSET_VERSION}"></script></body>')
     response = HttpResponse(html, content_type="text/html")
     response["X-Robots-Tag"] = "noindex, nofollow"

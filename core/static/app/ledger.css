@@ -56,3 +56,17 @@
 :root:root:root[data-theme=dark] body :is(.tabs .on,.tabs .active) svg *{stroke:#fff!important}
 :root:root:root[data-theme=dark] body .top .logo img{filter:hue-rotate(110deg) saturate(1.2)}
 :root:root:root body .top .logo img,:root:root:root body .side .logo img{filter:hue-rotate(110deg) saturate(1.2)}
+
+/* ===== v3.46 polish: header, notification bell, footer labels ===== */
+:root:root:root body .app .top .iconbtn{background:var(--ig-fill)!important;border:0!important;color:var(--ink)!important}
+:root:root:root body .app .top .iconbtn svg,:root:root:root body .app .top .iconbtn svg *{stroke:var(--ink)!important;fill:none!important}
+:root:root:root body .app .top .iconbtn .dot{background:var(--accent)!important;border:2px solid var(--desk)!important;min-width:10px;height:10px;top:7px;right:7px}
+:root:root:root body .app .top .btn.ghost.sm{height:40px;border-radius:999px!important;border:1.5px solid var(--ink)!important;background:transparent!important;color:var(--ink)!important;padding:0 14px;font-weight:600}
+:root:root:root body .app .top{gap:8px}
+@media(max-width:860px){
+  :root:root:root body .tabs .nav{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:calc(11px*var(--font-scale,.8))}
+  :root:root:root body .tabs:has(.nav:nth-child(5)) .nav{font-size:calc(10.5px*var(--font-scale,.8));letter-spacing:-.01em}
+  :root:root:root body .tabs .nav[aria-current=page]{color:var(--accent)!important;background:var(--soft)!important;border-radius:14px}
+  :root:root:root[data-theme=dark] body .tabs .nav[aria-current=page]{background:var(--soft)!important}
+}
+:root:root:root body .app .btn.ghost.block{background:transparent!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px var(--ink)!important}

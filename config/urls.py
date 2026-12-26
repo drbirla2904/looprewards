@@ -13,7 +13,7 @@ urlpatterns = [
     *[path(f"{p}/", legal.page, {"page": p}) for p in sorted(legal.PAGES)],
     path("healthz", pages.healthz), path("manifest.json", pages.manifest), path("sw.js", pages.sw), path("icon.svg", pages.icon),
     path(".well-known/assetlinks.json", pages.assetlinks),
-    path("robots.txt", pages.robots_txt), path("sitemap.xml", pages.sitemap_xml),
+    path("robots.txt", pages.robots_txt), path("ads.txt", pages.ads_txt), path("sitemap.xml", pages.sitemap_xml),
 ]
 if settings.DEBUG:
     urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

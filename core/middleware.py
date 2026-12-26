@@ -32,12 +32,32 @@ class SecurityHeadersMiddleware:
     ])
     PERMISSIONS = "camera=(self), geolocation=(self), microphone=(self), payment=(self \"https://checkout.razorpay.com\"), usb=(), interest-cohort=()"
 
+    ADS_SCRIPT = "https://pagead2.googlesyndication.com https://*.googlesyndication.com https://*.google.com https://*.doubleclick.net https://*.adtrafficquality.google"
+    ADS_FRAME = "https://googleads.g.doubleclick.net https://*.googlesyndication.com https://*.doubleclick.net https://*.google.com https://*.adtrafficquality.google"
+
+    @classmethod
+    def with_adsense(cls, policy):
+        """Let Google's ad script, ad frames and measurement calls load (AdSense needs all three)."""
+        out = []
+        for part in policy.split("; "):
+            name = part.split(" ", 1)[0]
+            if name == "script-src":
+                part += " " + cls.ADS_SCRIPT
+            elif name == "frame-src":
+                part += " " + cls.ADS_FRAME
+            elif name == "connect-src":
+                part += " " + cls.ADS_SCRIPT
+            out.append(part)
+        return "; ".join(out)
+
     def __init__(self, get_response):
         import os
         self.get_response = get_response
         self.disabled = os.environ.get("CSP_DISABLED", "0") == "1"
         self.report_only = os.environ.get("CSP_REPORT_ONLY", "0") == "1"
         self.policy = os.environ.get("CSP_POLICY") or self.DEFAULT_CSP
+        if not os.environ.get("CSP_POLICY") and os.environ.get("ADSENSE_CLIENT", "ca-pub-4428132528581871"):
+            self.policy = self.with_adsense(self.policy)
 
     def __call__(self, request):
         response = self.get_response(request)

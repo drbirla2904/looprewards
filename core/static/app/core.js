@@ -867,7 +867,7 @@
   const NAV = {
     customer: [['', 'Home', 'home'], ['offers', 'Local offers', 'mega'], ['scan', 'Scan', 'scan'], ['rewards', 'Rewards', 'gift'], ['account', 'Account', 'user']],
     staff: [['', 'Queue', 'check'], ['bookings', 'Bookings', 'cal'], ['counter', 'Counter code', 'scan'], ['account', 'Account', 'user']],
-    vendor: [['', 'Dashboard', 'home'], ['kit', 'Marketing kit', 'mega'], ['ads', 'Posters & banners', 'image'], ['statements', 'Earnings', 'card'], ['account', 'Account', 'user']],
+    vendor: [['', 'Dashboard', 'home'], ['kit', 'Marketing kit', 'mega'], ['ads', 'Posters', 'image'], ['statements', 'Earnings', 'card'], ['account', 'Account', 'user']],
     owner: [['', 'Today', 'home'], ['customers', 'Customers', 'users'], ['rewards', 'Rewards', 'gift'], ['campaigns', 'Offers', 'mega'], ['posts', 'Quick Sell', 'bolt'], ['ugc', 'Customer posts', 'image'],
       ['bookings', 'Bookings', 'cal'], ['insights', 'Insights', 'chart'], ['qr', 'QR card', 'qr'], ['ads', 'Posters & banners', 'image'], ['shop', 'Chai settings', 'sliders'], ['account', 'Account', 'user'],
       ['spin', 'Spin & Win', 'pie'], ['chai', 'Chai Invites', 'chai'], ['refer', 'Refer & Earn', 'share'], ['billing', 'Billing', 'card']]

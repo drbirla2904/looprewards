@@ -48,3 +48,24 @@ class PasswordHashTests(SimpleTestCase):
         except ImportError:
             self.skipTest("argon2-cffi not installed")
         self.assertTrue(make_password("S3cret!pass").startswith("argon2$argon2id$"))
+
+
+class AdSenseTests(TestCase):
+    def test_script_is_in_app_shell_and_landing(self):
+        tag = "pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-4428132528581871"
+        self.assertContains(self.client.get("/app/"), tag)
+        self.assertContains(self.client.get("/"), tag)
+
+    def test_ads_txt(self):
+        r = self.client.get("/ads.txt")
+        self.assertEqual(r.content.decode(), "google.com, pub-4428132528581871, DIRECT, f08c47fec0942fa0\n")
+
+    def test_csp_allows_google_ads(self):
+        csp = self.client.get("/app/")["Content-Security-Policy"]
+        self.assertIn("https://pagead2.googlesyndication.com", csp.split("script-src")[1].split(";")[0])
+        self.assertIn("https://googleads.g.doubleclick.net", csp.split("frame-src")[1].split(";")[0])
+
+    def test_invalid_client_id_is_never_injected(self):
+        from django.test import override_settings
+        with override_settings(ADSENSE_CLIENT='x"><script>alert(1)</script>'):
+            self.assertNotContains(self.client.get("/app/"), "adsbygoogle")
