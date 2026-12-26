@@ -25,6 +25,6 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python manage.py check
       - run: python manage.py makemigrations --check --dry-run
-      - run: python manage.py test core --parallel 2
+      - run: python manage.py test core
       - name: Frontend syntax
         run: for f in core/static/app/*.js; do node --check "$f"; done
