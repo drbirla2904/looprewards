@@ -1,3 +1,4 @@
+from django.conf import settings
 """Tests for partner tiers, shop activity, marketing kit, TDS payouts and statements."""
 from decimal import Decimal, ROUND_HALF_UP
 
@@ -120,6 +121,7 @@ class ShopActivityTests(VendorBase):
         self.assertEqual(self.client.get("/api/vendor/dashboard/").data["businesses"][0]["health"], "idle")
 
 
+@override_settings(PLANS={**settings.PLANS, **settings.LEGACY_PLANS})
 class KitTests(VendorBase):
     def test_kit_requires_approved_vendor(self):
         self.make_vendor(status="pending")

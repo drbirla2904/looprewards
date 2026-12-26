@@ -50,6 +50,10 @@ def shrink_image(upload, max_px=1600, min_bytes=300 * 1024):
         if len(data) >= upload.size and max(width, height) <= max_px:
             upload.seek(0)
             return upload
+        from django.core.files.uploadedfile import InMemoryUploadedFile, TemporaryUploadedFile
+        if isinstance(upload, TemporaryUploadedFile):  # a large upload lives on disk; the shrunk copy is in memory
+            upload.close()
+            upload.__class__ = InMemoryUploadedFile
         upload.file = io.BytesIO(data)
         upload.size = len(data)
         upload.name = os.path.splitext(upload.name or "image")[0] + ext

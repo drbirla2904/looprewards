@@ -625,7 +625,7 @@ class BillingTest(APITestCase):
             proof_response = self.client.get(reverse("admin:core_payment_proof", args=[payment.pk]))
             self.assertEqual(proof_response.status_code, 200)
             self.assertTrue(proof_response["Cache-Control"].startswith("private, no-store"))
-            proof_response.close()
+            getattr(getattr(proof_response, "file_to_stream", None), "close", lambda: None)()  # not .close(): that would end the test transaction's connection
             from django.contrib import admin
             admin.site._registry[Payment].approve(None, Payment.objects.filter(pk=payment.pk))
             payment.refresh_from_db()

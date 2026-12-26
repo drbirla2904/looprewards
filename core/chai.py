@@ -971,7 +971,8 @@ def customer_stats(request):
 @api_view(["GET"])
 def shop_stats(request, code):
     """What chai does for the shop: meet-ups, people brought in, repeat guests, busy hours."""
-    _enabled(request.user)
+    if not settings.CHAI_INVITE_ENABLED:  # shop owners and staff read this, so no customer-role check here
+        raise NotFound("Chai Invite is not available.")
     shop = get_object_or_404(Business, shop_code=code)
     if not can_manage(request.user, shop):
         raise PermissionDenied()

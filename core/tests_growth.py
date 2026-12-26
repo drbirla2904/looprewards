@@ -21,6 +21,14 @@ from .models import (Booking, Boost, Business, CoinProgram, CustomerProfile, Fee
                      RewardGrant, ShopOffer, ShopOfferItem, SocialFollowClaim, TaskProgress, User)
 
 
+
+def _png_bytes():
+    from io import BytesIO
+    from PIL import Image
+    buf = BytesIO()
+    Image.new("RGB", (8, 8), "#c23b22").save(buf, "PNG")
+    return buf.getvalue()
+
 class GrowthBase(APITestCase):
     def login(self, mobile, role):
         r = self.client.post("/api/auth/register/", {"mobile": mobile, "password": "secret1", "role": role, "name": "N" + mobile[-2:], "accepted": True})
@@ -292,7 +300,7 @@ class ShopOfferTests(GrowthBase):
             response = self.client.post(f"/api/b/{self.code}/offers/", {
                 "offer_type": "fixed_price",
                 "items": json.dumps([{"name": "Masala chai", "price": "40", "offer_price": "30"}]),
-                "image_0": SimpleUploadedFile("chai.png", b"image", content_type="image/png"),
+                "image_0": SimpleUploadedFile("chai.png", _png_bytes(), content_type="image/png"),
             }, format="multipart")
             self.assertEqual(response.status_code, 201, response.data)
             self.assertEqual(response.data["items"][0]["name"], "Masala chai")

@@ -1,3 +1,4 @@
+from django.conf import settings
 """Tests for the v2.1 upgrade: subscription flow fixes, redeem preview + QR, nudges, cooldown data, streak reminders."""
 from datetime import timedelta
 from io import BytesIO
@@ -21,6 +22,7 @@ def _png():
     return buf
 
 
+@override_settings(PLANS={**settings.PLANS, **settings.LEGACY_PLANS})
 class SubscriptionFlowTests(GrowthBase):
     def owner(self):
         return User.objects.get(username="9100000001")
@@ -35,7 +37,7 @@ class SubscriptionFlowTests(GrowthBase):
         self.as_owner()
         d = self.client.get("/api/billing/").data
         self.assertEqual(d["payments"][0]["status"], "paid")
-        self.assertEqual(d["yearly_saving"], 9900 * 12 - 99900)
+        self.assertEqual(d["yearly_saving"], 9900 * 12 - settings.PLANS["yearly"]["amount"])
         self.assertIsNone(d["last_rejected"])
 
     def test_admin_reject_only_touches_pending_upi_and_notifies(self):
@@ -364,6 +366,7 @@ class NotificationLinkTests(GrowthBase):
         self.assertEqual(Notification.objects.filter(user=u, read=False).count(), len(ids) - 1)
 
 
+@override_settings(PLANS={**settings.PLANS, **settings.LEGACY_PLANS})
 class AutoPayPlanTests(GrowthBase):
     @override_settings(RAZORPAY_KEY_ID="rzp_test_x", RAZORPAY_KEY_SECRET="s", RZP_PLAN_IDS={"monthly": "", "yearly": ""})
     def test_autopay_creates_plan_once_and_reuses_it(self):

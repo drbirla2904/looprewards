@@ -147,7 +147,7 @@ def _clean_reward(d, partial=False):
 @transaction.atomic
 def reward_update(request, pk):
     """Edit a reward or delete an unused task reward without disturbing customer activity."""
-    r = get_object_or_404(Reward.objects.select_for_update(), Q(task__program__business__owner=request.user) | Q(business__owner=request.user), pk=pk)
+    r = get_object_or_404(Reward.objects.select_for_update(of=("self",)), Q(task__program__business__owner=request.user) | Q(business__owner=request.user), pk=pk)
     if request.method == "DELETE":
         if not r.task_id:
             raise ValidationError("Only task rewards can be deleted here.")

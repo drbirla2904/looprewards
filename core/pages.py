@@ -204,10 +204,11 @@ def offlet_qr_png(request):
     import io
     ref = re.sub(r"[^A-Za-z0-9]", "", request.GET.get("ref", ""))[:10].upper()
     url = f"{settings.BASE_URL}/"
-    if ref and Vendor.objects.filter(code=ref, status="approved").exists():
+    partner = bool(ref) and Vendor.objects.filter(code=ref, status="approved").exists()
+    if partner:
         url = f"{settings.BASE_URL}/app/?ref={ref}"
     buf = io.BytesIO()
-    segno.make(url, error="h" if not ref else "m").save(buf, kind="png", scale=10, border=4)
+    segno.make(url, error="m" if partner else "h").save(buf, kind="png", scale=10, border=4)
     response = HttpResponse(buf.getvalue(), content_type="image/png")
     response["Cache-Control"] = "public, max-age=3600"
     return response
