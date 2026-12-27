@@ -1092,7 +1092,7 @@ html body .app .guide-nudge small{display:block;font-size:13px;color:var(--ig-mu
 html body .app .guide-nudge-ico{width:36px;height:36px;border-radius:12px;background:var(--ig-blue);display:grid;place-items:center;flex:none}
 html body .app .guide-nudge-ico svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 html body .app .guide-nudge-go svg{width:18px;height:18px;stroke:var(--ig-mute);fill:none;stroke-width:2;stroke-linecap:round}
-html body .app .guide-hero{display:flex;align-items:center;gap:14px;padding:20px;border-radius:20px;background:linear-gradient(135deg,var(--ig-blue),#3b2380);color:#fff}
+html body .app .guide-hero{display:flex;align-items:center;gap:14px;padding:20px;border-radius:20px;background:linear-gradient(135deg,#16191d,#3a1f19 60%,#c23b22);color:#fff}
 html body .app .guide-hero h1{color:#fff!important;font-size:22px!important}
 html body .app .guide-hero p{margin:4px 0 0!important;color:rgba(255,255,255,.82)!important;font-size:14px!important}
 html body .app .guide-hero-ico{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.18);display:grid;place-items:center;flex:none}

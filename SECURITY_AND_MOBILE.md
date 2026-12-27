@@ -30,6 +30,9 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.47.0 - UI pass, all roles
+- Guide banner now ink-to-red (was purple); Donate is a solid accent button; Edit profile / ghost buttons are clean outlines; toggle rows (Sound, Chai Invite, bookings) read as normal sentence text instead of small caps.
+
 ## v3.46.0 - UI polish + AdSense
 - Header: ink bell with an accent unread dot, neutral round buttons; footer: labels never clip (vendor tab "Posters"), active tab tinted; neutral "Edit profile" button.
 - Google AdSense loader on the app and landing pages, `/ads.txt`, CSP allow-list for Google ads. `ADSENSE_CLIENT` in .env (empty = off).
