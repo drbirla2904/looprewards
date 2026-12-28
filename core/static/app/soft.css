@@ -1,0 +1,102 @@
+/* ===== v3.48 Soft modern: cool-grey canvas, white rounded cards with soft shadows, pastel tints, bold clean sans,
+   compact list rows, segmented controls, grouped form cards. One accent (coral). Loaded last; no markup/logic changes. ===== */
+:root:root:root{
+  --desk:#f3f4fa;--paper:#fff;--ink:#151826;--ink2:#3b4058;--mute:#6a7090;--rule:#e8eaf3;--accent:#ef4a33;--accent-d:#d33a25;--soft:#ffeceb;
+  --fill:#f1f2f9;--shadow:0 1px 2px rgba(21,24,38,.04),0 10px 28px -14px rgba(21,24,38,.16);--shadow-s:0 1px 2px rgba(21,24,38,.06);
+  --t-blue:#eaf0ff;--t-green:#e6f7ee;--t-amber:#fff3dc;--t-violet:#f3ebff;--r-card:20px;--r-in:14px;--r-btn:14px;
+  --bg:var(--desk);--card:var(--paper);--line:var(--rule);--brand:var(--accent);--brand-d:var(--accent-d);--brand-s:var(--soft);
+  --ig-bg:var(--paper);--ig-sub:var(--fill);--ig-line:var(--rule);--ig-fill:var(--fill);--ig-ink:var(--ink);--ig-mute:var(--mute);--ig-blue:var(--accent);--ig-blue-h:var(--accent-d);
+  --ui-ring:0 0 0 4px rgba(239,74,51,.18);--ui-hero:#151826;
+  --f-d:"Plus Jakarta Sans","Hind","Noto Sans Devanagari","Helvetica Neue",Arial,sans-serif;--f-b:var(--f-d);--f-m:var(--f-d);
+}
+:root:root:root[data-theme=dark]{
+  --desk:#0d0f16;--paper:#171a25;--ink:#f2f3f9;--ink2:#cfd2e2;--mute:#9aa0ba;--rule:#262a3a;--accent:#ff6a52;--accent-d:#ff8671;--soft:#3a201d;
+  --fill:#1f2331;--shadow:0 1px 2px rgba(0,0,0,.3),0 12px 30px -14px rgba(0,0,0,.6);--shadow-s:0 1px 2px rgba(0,0,0,.4);
+  --t-blue:#1b2640;--t-green:#15301f;--t-amber:#3a2c12;--t-violet:#2a1f42;--ui-ring:0 0 0 4px rgba(255,106,82,.25);
+}
+:root:root:root body{background:var(--desk)!important;color:var(--ink)!important;font-family:var(--f-b)!important;letter-spacing:-.005em}
+:root:root:root body .app,:root:root:root body .app .main{background:transparent!important}
+/* type */
+:root:root:root body .app :is(h1,h2,h3,.section-t,.hd,.empty b,.num,.kpi .v){font-family:var(--f-d)!important;font-weight:800!important;letter-spacing:-.025em!important;color:var(--ink)!important}
+:root:root:root body .app h1{font-size:calc(27px*var(--font-scale,.8))!important;line-height:1.12!important}
+:root:root:root body .app h2,:root:root:root body .app .hd{font-size:calc(19px*var(--font-scale,.8))!important}
+:root:root:root body .app :is(.muted,small,.small){color:var(--mute)!important}
+/* header and side */
+:root:root:root body .top{background:color-mix(in srgb,var(--paper) 90%,transparent)!important;border:0!important;box-shadow:0 1px 0 var(--rule),0 8px 24px -18px rgba(21,24,38,.3)!important;backdrop-filter:blur(14px)!important}
+:root:root:root body .side{background:var(--paper)!important;border-right:1px solid var(--rule)!important}
+:root:root:root body .side :is(a,button).nav{border-radius:14px!important;font-weight:600}
+:root:root:root body .side :is(a,button).nav[aria-current=page]{background:var(--soft)!important;color:var(--accent)!important}
+:root:root:root body .app .top .iconbtn{background:var(--fill)!important;border:0!important;border-radius:14px!important;color:var(--ink)!important}
+:root:root:root body .app .top .iconbtn svg,:root:root:root body .app .top .iconbtn svg *{stroke:var(--ink)!important;fill:none!important}
+:root:root:root body .app .top .iconbtn .dot{background:var(--accent)!important;border:2px solid var(--paper)!important;min-width:11px;height:11px;top:7px;right:7px}
+:root:root:root body .app .top .btn.ghost.sm{height:40px;border-radius:14px!important;background:var(--fill)!important;color:var(--ink)!important;box-shadow:none!important;font-weight:700;padding:0 14px}
+/* cards */
+:root:root:root body .app :is(.card,.kpi,.focus,.state-card,.approval-card,.approval-panel,.plan,.reward-detail,.account-section,.tile,.ig-post,.li-group,.local-offer-card,.prog-card,.banner){
+  background:var(--paper)!important;border:0!important;border-radius:var(--r-card)!important;box-shadow:var(--shadow)!important}
+:root:root:root body .app .card{padding:16px!important}
+:root:root:root body .app .banner{background:var(--soft)!important;box-shadow:none!important;color:var(--ink)!important}
+/* KPI + quick tiles: pastel colour coding */
+:root:root:root body .app .kpis>*:nth-child(4n+1),:root:root:root body .app .kpi:nth-child(4n+1){background:var(--t-blue)!important;box-shadow:none!important}
+:root:root:root body .app .kpis>*:nth-child(4n+2),:root:root:root body .app .kpi:nth-child(4n+2){background:var(--t-green)!important;box-shadow:none!important}
+:root:root:root body .app .kpis>*:nth-child(4n+3),:root:root:root body .app .kpi:nth-child(4n+3){background:var(--t-amber)!important;box-shadow:none!important}
+:root:root:root body .app .kpis>*:nth-child(4n+4),:root:root:root body .app .kpi:nth-child(4n+4){background:var(--t-violet)!important;box-shadow:none!important}
+:root:root:root body .app .kpi .l,:root:root:root body .app .kpi small{font-size:calc(12px*var(--font-scale,.8))!important;font-weight:600;color:var(--ink2)!important;text-transform:none!important;letter-spacing:0!important}
+:root:root:root body .app .tile{border-radius:20px!important}
+/* buttons */
+:root:root:root body .app .btn{min-height:46px;border-radius:var(--r-btn)!important;font-weight:700!important;letter-spacing:-.01em;border:0!important;background:var(--accent)!important;color:#fff!important;box-shadow:0 8px 18px -8px rgba(239,74,51,.7)!important;transition:transform .12s,box-shadow .12s}
+:root:root:root body .app .btn:active{transform:scale(.97)}
+:root:root:root body .app .btn.sm{min-height:38px;border-radius:12px!important;font-size:calc(13.5px*var(--font-scale,.8))}
+:root:root:root body .app :is(.btn.ghost,.btn.line,.btn.outline,.btn.sec,.btn.secondary){background:var(--fill)!important;color:var(--ink)!important;box-shadow:none!important}
+:root:root:root body .app .btn.soft{background:var(--soft)!important;color:var(--accent)!important;box-shadow:none!important}
+:root:root:root body .app .btn.danger{background:#fde8e6!important;color:#c62828!important;box-shadow:none!important}
+:root:root:root[data-theme=dark] body .app .btn.danger{background:#3b1f1f!important;color:#ff8a80!important}
+:root:root:root body .app .btn[disabled],:root:root:root body .app .btn.is-busy{opacity:.55;box-shadow:none!important}
+/* forms: soft filled fields, grouped in cards, sticky save */
+:root:root:root body .app label.field{display:grid;gap:6px}
+:root:root:root body .app label.field>span,:root:root:root body .app .lbl{font-size:calc(13px*var(--font-scale,.8))!important;font-weight:700!important;color:var(--ink2)!important;text-transform:none!important;letter-spacing:0!important;font-family:var(--f-b)!important}
+:root:root:root body .app :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]){background:var(--fill)!important;border:2px solid transparent!important;border-radius:var(--r-in)!important;color:var(--ink)!important;min-height:48px;padding:0 14px;font-weight:500}
+:root:root:root body .app textarea{padding:12px 14px!important;min-height:96px}
+:root:root:root body .app :is(input,select,textarea):focus{background:var(--paper)!important;border-color:var(--accent)!important;box-shadow:var(--ui-ring)!important;outline:0}
+:root:root:root body .app ::placeholder{color:var(--mute);opacity:.8}
+:root:root:root body .app label:has(>input[type=checkbox]),:root:root:root body .app label:has(>input[type=radio]),:root:root:root body .app label.check{font-family:var(--f-b)!important;text-transform:none!important;letter-spacing:0!important;font-size:calc(15px*var(--font-scale,.8))!important;font-weight:600;color:var(--ink)!important}
+:root:root:root body .app input[type=checkbox],:root:root:root body .app input[type=radio],:root:root:root body .app progress,:root:root:root body .app input[type=range]{accent-color:var(--accent)}
+:root:root:root body .app .err{background:#fde8e6;color:#b3261e!important;border-radius:12px;padding:10px 12px;font-weight:600}
+:root:root:root[data-theme=dark] body .app .err{background:#3b1f1f;color:#ff8a80!important}
+:root:root:root body #view form>.btn.block:last-child,:root:root:root body #view .card.stack>.btn.block:last-child{position:sticky;bottom:calc(86px + env(safe-area-inset-bottom));z-index:5}
+/* compact list rows */
+:root:root:root body .app .li{display:flex;align-items:center;gap:12px;min-height:56px;padding:8px 14px!important;border:0!important;border-radius:0!important;background:transparent!important}
+:root:root:root body .app .li+.li{box-shadow:inset 0 1px 0 var(--rule)}
+:root:root:root body .app .li:active{background:var(--fill)!important}
+:root:root:root body .app .li :is(b,.t,.title){font-weight:700;color:var(--ink)!important}
+:root:root:root body .app .card.stack>.li,:root:root:root body .app .li-group>.li{border:0!important;border-radius:0!important;padding:8px 4px!important}
+:root:root:root body .app .card:has(>.li){padding:4px 10px!important}
+/* pills, chips, segmented */
+:root:root:root body .app .pill{border:0!important;border-radius:999px!important;background:var(--fill)!important;color:var(--ink2)!important;font-weight:700;font-size:calc(12px*var(--font-scale,.8));padding:4px 10px}
+:root:root:root body .app .pill.green{background:var(--t-green)!important;color:#157a45!important}
+:root:root:root body .app .pill.gold,:root:root:root body .app .pill.warn{background:var(--t-amber)!important;color:#9a6200!important}
+:root:root:root body .app .pill.red,:root:root:root body .app .pill.danger{background:#fde8e6!important;color:#c62828!important}
+:root:root:root body .app .pill.blue{background:var(--t-blue)!important;color:#2b55c9!important}
+:root:root:root body .app .chip{border:0!important;border-radius:999px!important;background:var(--paper)!important;color:var(--ink)!important;font-weight:700;box-shadow:var(--shadow-s)!important}
+:root:root:root body .app :is(.chip.on,.chip.active,.chip[aria-pressed=true]){background:var(--accent)!important;color:#fff!important}
+:root:root:root body .app .seg{display:flex;gap:4px;background:var(--fill)!important;padding:4px!important;border-radius:16px!important;border:0!important}
+:root:root:root body .app .seg button{flex:1;border:0!important;border-radius:12px!important;background:transparent!important;color:var(--mute)!important;font-weight:700;box-shadow:none!important;min-height:40px}
+:root:root:root body .app :is(.seg button.on,.seg button[aria-pressed=true],.seg button[aria-selected=true]){background:var(--paper)!important;color:var(--ink)!important;box-shadow:var(--shadow-s)!important}
+/* bottom bar */
+:root:root:root body .tabs{background:color-mix(in srgb,var(--paper) 94%,transparent)!important;border:0!important;box-shadow:0 -8px 28px -14px rgba(21,24,38,.28)!important;backdrop-filter:blur(14px)}
+:root:root:root body .tabs .nav{font-weight:700;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--mute)!important}
+:root:root:root body .tabs:has(.nav:nth-child(5)) .nav{font-size:calc(10.5px*var(--font-scale,.8))}
+:root:root:root body .tabs .nav[aria-current=page]{background:var(--soft)!important;color:var(--accent)!important;border-radius:16px}
+/* sheets, toasts, tables, misc */
+:root:root:root body :is(.modal,.sheet,dialog){background:var(--paper)!important;color:var(--ink)!important;border-radius:26px 26px 0 0!important;box-shadow:0 -20px 60px rgba(21,24,38,.25)!important}
+:root:root:root body .toast{background:var(--ink)!important;color:var(--paper)!important;border-radius:16px!important;font-weight:600}
+:root:root:root body .app table th{font-size:calc(12px*var(--font-scale,.8));font-weight:700;color:var(--mute);text-transform:none;letter-spacing:0}
+:root:root:root body .app :is(td,th){border-color:var(--rule)!important}
+:root:root:root body .app .skel{background:linear-gradient(90deg,var(--fill),var(--rule),var(--fill))!important;background-size:200% 100%;border-radius:12px}
+:root:root:root body .app .empty{border:0!important;background:transparent!important}
+:root:root:root body .app .empty-spark{color:var(--accent)!important}
+:root:root:root body .app .btn.ghost.block{background:var(--fill)!important;color:var(--ink)!important;box-shadow:none!important}
+:root:root:root body .app .guide-hero{background:linear-gradient(135deg,#ef4a33,#ff8a4c)!important;border-radius:24px!important;box-shadow:0 16px 30px -16px rgba(239,74,51,.7)!important}
+:root:root:root body .app :is(.hero-me,.hero-me>*,.ig-stories,.greet,.home-head){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+:root:root:root body .app .hero-me .tile{background:var(--paper)!important;box-shadow:var(--shadow)!important;border-radius:20px!important}
+:root:root:root:root:root[data-theme=dark] body .app :is(.btn.soft,.btn.ghost.block,.btn.ghost){background:var(--fill)!important;color:var(--ink)!important;box-shadow:none!important}
+:root:root:root:root:root[data-theme=dark] body .app .btn.soft{background:var(--soft)!important;color:var(--accent)!important}
