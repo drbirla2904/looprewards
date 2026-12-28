@@ -30,6 +30,11 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.50.0 - Bell count, footer alignment, no tap sound
+- The header bell count refreshes every 15 s, the moment the app comes to the front or the network returns, and the instant a push notification arrives (service worker tells the open app).
+- Footer icons sit in one fixed box, so Today/Home, Customers, Rewards, Offers and More share one centre line.
+- The app no longer plays its own tap/click sounds; only the phone's own touch sound remains. Sound setting now covers notifications and rewards only.
+
 ## v3.49.0 - Brand purple restored
 - Soft modern theme now uses the OFFLet purple (#5e35b1; light purple in Dark) as its accent; app icon, PWA colour and shop-content colour are purple again.
 

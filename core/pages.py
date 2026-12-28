@@ -50,7 +50,7 @@ DESIGN_BRANDING = {
     "organic": {"brand": "#47785b", "background": "#f5f7ef", "icon_start": "#79a985",
                 "icon_end": "#345a43", "icon_accent": "#d8a84e"},
 }
-ASSET_VERSION = "3.49.0"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
+ASSET_VERSION = "3.50.0"  # bump every frontend release: busts the service-worker + browser cache for /static/app/*
 SEO_TITLE = "OFFLet | Digital Loyalty Rewards for Local Shops"
 SEO_DESCRIPTION = ("OFFLet helps local shops bring customers back with digital loyalty cards, QR-code rewards, "
                   "bookings and offers. Start a free trial with no app to install.")
@@ -353,9 +353,10 @@ def sw(request):
           "const f=fetch(r).then(x=>{if(x.ok)e.waitUntil(c.put(r,x.clone()));return x}).catch(()=>h);return h||f})))});"
           # Web Push: show the notification, and open/focus the app at the in-app path when it is tapped
           "self.addEventListener('push',e=>{let d={};try{d=e.data.json()}catch(x){}"
-          "e.waitUntil(self.registration.showNotification(d.title||'OFFLet',{body:d.body||'',"
+          "e.waitUntil(Promise.all([self.registration.showNotification(d.title||'OFFLet',{body:d.body||'',"
           "icon:'/static/app/offlet-icon-192.png',badge:'/static/app/offlet-icon-192.png',"
-          "data:{url:(typeof d.url==='string'&&d.url[0]==='/'&&d.url[1]!=='/')?d.url:'/app/'}}))});"
+          "data:{url:(typeof d.url==='string'&&d.url[0]==='/'&&d.url[1]!=='/')?d.url:'/app/'}}),"
+          "clients.matchAll({type:'window'}).then(l=>l.forEach(c=>c.postMessage({t:'push'})))]))});"
           "self.addEventListener('notificationclick',e=>{e.notification.close();const u=(e.notification.data&&e.notification.data.url)||'/app/';"
           "e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{"
           "for(const c of l){if(c.url.startsWith(location.origin)&&'focus'in c){c.navigate(u).catch(()=>{});return c.focus()}}"

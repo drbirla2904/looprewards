@@ -315,10 +315,10 @@
       type: 'checkbox',
       id: 'notificationSound',
       checked: notificationSoundEnabled,
-      'aria-label': t('Sound effects for clicks, actions and notifications')
+      'aria-label': t('Sound for notifications and rewards')
     });
     box.append(h('span', h('b', t('Sound')), h('br'),
-      h('small.muted', t('Sound effects for clicks, actions and notifications'))), input);
+      h('small.muted', t('Sound for notifications and rewards'))), input);
     input.addEventListener('change', () => setNotificationSound(input.checked));
     return box;
   }
@@ -328,7 +328,7 @@
   };
   function toast(msg, bad, action, kind) {
     FX.haptic(bad ? [28, 40, 28] : 12);
-    playSound(bad ? 'error' : kind === 'reward' || kind === 'scratch' ? 'reward' : kind === 'coin' ? 'coin' : kind ? 'notification' : 'action');
+    playSound(bad ? 'error' : kind === 'reward' || kind === 'scratch' ? 'reward' : kind === 'coin' ? 'coin' : kind ? 'notification' : null);
     const marks = { coin: '🪙', scratch: '🎟️', reward: '🎁', booking: '📅', notification: '🔔' };
     const el = h('div.toast' + (bad ? '.bad' : ''), { role: bad ? 'alert' : 'status' },
       h('span.toast-mark' + (kind ? '.' + kind : ''), { 'aria-hidden': 'true' }, bad ? '!' : marks[kind] || '✓'),
@@ -341,6 +341,7 @@
   let notificationSoundEnabled = localStorage.fx_notification_sound !== '0';   // v3.31: on unless the person turned it off
   let notificationAudio = null;
   function playSound(type) {
+    if (!type || type === 'click' || type === 'action') return;
     if (!notificationSoundEnabled) return;
     try {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
@@ -375,10 +376,7 @@
       console.error('Notification sound failed:', e);
     }
   }
-  document.addEventListener('click', e => {
-    const target = e.target instanceof Element ? e.target.closest('button, a, [role="button"], input[type="checkbox"], input[type="radio"], summary') : null;
-    if (target && !target.disabled) playSound('click');
-  }, true);
+  /* No sound on taps: the phone's own touch sound (if the person has it on) is the only one. */
   FX.sound = playSound;
   async function setNotificationSound(enabled) {
     if (!enabled) {
@@ -1130,7 +1128,13 @@
       }
     } catch (e) { /* offline: try next tick */ }
   }
-  setInterval(poll, 30000);
+  setInterval(poll, 15000);
+  // check straight away when the app comes back to the front, the network returns, or a push arrives
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+  window.addEventListener('focus', poll);
+  window.addEventListener('online', poll);
+  try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.t === 'push') poll(); }); } catch (e) { /* optional */ }
+  FX.pollNow = poll;
 
   /* ---------------- router ---------------- */
   FX.render = async function (keepScroll) {
