@@ -106,3 +106,5 @@
 :root:root:root body .tabs .nav svg{width:24px!important;height:24px!important;stroke-width:2!important;display:block}
 :root:root:root body .tabs .nav[aria-current=page] svg{stroke-width:2!important}
 :root:root:root body .tabs .nav .dot{top:2px!important;left:calc(50% + 4px)!important}
+:root:root:root body .tabs .scan-action{transform:none!important;padding-top:8px!important}
+:root:root:root body .tabs .scan-bubble{margin-top:-24px!important;margin-bottom:-2px!important;flex:none}
