@@ -48,7 +48,7 @@ class AppAppearanceTests(APITestCase):
 
     def test_branding_palette_follows_each_global_design(self):
         palettes = {
-            "minimal": ("#c23b22", "#d4543a"),
+            "minimal": ("#5e35b1", "#7a4bd1"),
             "aurora": ("#6654d9", "#a7a0ff"),
             "brutal": ("#b33a20", "#ff5c35"),
             "midnight": ("#ad9bff", "#6b56c5"),

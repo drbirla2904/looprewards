@@ -1,18 +1,18 @@
 /* ===== v3.48 Soft modern: cool-grey canvas, white rounded cards with soft shadows, pastel tints, bold clean sans,
    compact list rows, segmented controls, grouped form cards. One accent (coral). Loaded last; no markup/logic changes. ===== */
 :root:root:root{
-  --desk:#f3f4fa;--paper:#fff;--ink:#151826;--ink2:#3b4058;--mute:#6a7090;--rule:#e8eaf3;--accent:#ef4a33;--accent-d:#d33a25;--soft:#ffeceb;
+  --desk:#f3f4fa;--paper:#fff;--ink:#151826;--ink2:#3b4058;--mute:#6a7090;--rule:#e8eaf3;--accent:#5e35b1;--accent-d:#4a2a8c;--soft:#efe9fb;
   --fill:#f1f2f9;--shadow:0 1px 2px rgba(21,24,38,.04),0 10px 28px -14px rgba(21,24,38,.16);--shadow-s:0 1px 2px rgba(21,24,38,.06);
   --t-blue:#eaf0ff;--t-green:#e6f7ee;--t-amber:#fff3dc;--t-violet:#f3ebff;--r-card:20px;--r-in:14px;--r-btn:14px;
   --bg:var(--desk);--card:var(--paper);--line:var(--rule);--brand:var(--accent);--brand-d:var(--accent-d);--brand-s:var(--soft);
   --ig-bg:var(--paper);--ig-sub:var(--fill);--ig-line:var(--rule);--ig-fill:var(--fill);--ig-ink:var(--ink);--ig-mute:var(--mute);--ig-blue:var(--accent);--ig-blue-h:var(--accent-d);
-  --ui-ring:0 0 0 4px rgba(239,74,51,.18);--ui-hero:#151826;
+  --ui-ring:0 0 0 4px rgba(94,53,177,.2);--ui-hero:#151826;
   --f-d:"Plus Jakarta Sans","Hind","Noto Sans Devanagari","Helvetica Neue",Arial,sans-serif;--f-b:var(--f-d);--f-m:var(--f-d);
 }
 :root:root:root[data-theme=dark]{
-  --desk:#0d0f16;--paper:#171a25;--ink:#f2f3f9;--ink2:#cfd2e2;--mute:#9aa0ba;--rule:#262a3a;--accent:#ff6a52;--accent-d:#ff8671;--soft:#3a201d;
+  --desk:#0d0f16;--paper:#171a25;--ink:#f2f3f9;--ink2:#cfd2e2;--mute:#9aa0ba;--rule:#262a3a;--accent:#a98bff;--accent-d:#c4b0ff;--soft:#2a2146;
   --fill:#1f2331;--shadow:0 1px 2px rgba(0,0,0,.3),0 12px 30px -14px rgba(0,0,0,.6);--shadow-s:0 1px 2px rgba(0,0,0,.4);
-  --t-blue:#1b2640;--t-green:#15301f;--t-amber:#3a2c12;--t-violet:#2a1f42;--ui-ring:0 0 0 4px rgba(255,106,82,.25);
+  --t-blue:#1b2640;--t-green:#15301f;--t-amber:#3a2c12;--t-violet:#2a1f42;--ui-ring:0 0 0 4px rgba(169,139,255,.3);
 }
 :root:root:root body{background:var(--desk)!important;color:var(--ink)!important;font-family:var(--f-b)!important;letter-spacing:-.005em}
 :root:root:root body .app,:root:root:root body .app .main{background:transparent!important}
@@ -43,7 +43,7 @@
 :root:root:root body .app .kpi .l,:root:root:root body .app .kpi small{font-size:calc(12px*var(--font-scale,.8))!important;font-weight:600;color:var(--ink2)!important;text-transform:none!important;letter-spacing:0!important}
 :root:root:root body .app .tile{border-radius:20px!important}
 /* buttons */
-:root:root:root body .app .btn{min-height:46px;border-radius:var(--r-btn)!important;font-weight:700!important;letter-spacing:-.01em;border:0!important;background:var(--accent)!important;color:#fff!important;box-shadow:0 8px 18px -8px rgba(239,74,51,.7)!important;transition:transform .12s,box-shadow .12s}
+:root:root:root body .app .btn{min-height:46px;border-radius:var(--r-btn)!important;font-weight:700!important;letter-spacing:-.01em;border:0!important;background:var(--accent)!important;color:#fff!important;box-shadow:0 8px 18px -8px rgba(94,53,177,.6)!important;transition:transform .12s,box-shadow .12s}
 :root:root:root body .app .btn:active{transform:scale(.97)}
 :root:root:root body .app .btn.sm{min-height:38px;border-radius:12px!important;font-size:calc(13.5px*var(--font-scale,.8))}
 :root:root:root body .app :is(.btn.ghost,.btn.line,.btn.outline,.btn.sec,.btn.secondary){background:var(--fill)!important;color:var(--ink)!important;box-shadow:none!important}
@@ -95,7 +95,7 @@
 :root:root:root body .app .empty{border:0!important;background:transparent!important}
 :root:root:root body .app .empty-spark{color:var(--accent)!important}
 :root:root:root body .app .btn.ghost.block{background:var(--fill)!important;color:var(--ink)!important;box-shadow:none!important}
-:root:root:root body .app .guide-hero{background:linear-gradient(135deg,#ef4a33,#ff8a4c)!important;border-radius:24px!important;box-shadow:0 16px 30px -16px rgba(239,74,51,.7)!important}
+:root:root:root body .app .guide-hero{background:linear-gradient(135deg,#5e35b1,#8a5cf0)!important;border-radius:24px!important;box-shadow:0 16px 30px -16px rgba(94,53,177,.6)!important}
 :root:root:root body .app :is(.hero-me,.hero-me>*,.ig-stories,.greet,.home-head){background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
 :root:root:root body .app .hero-me .tile{background:var(--paper)!important;box-shadow:var(--shadow)!important;border-radius:20px!important}
 :root:root:root:root:root[data-theme=dark] body .app :is(.btn.soft,.btn.ghost.block,.btn.ghost){background:var(--fill)!important;color:var(--ink)!important;box-shadow:none!important}

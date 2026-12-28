@@ -50,12 +50,12 @@
 :root:root:root:root:root:root body .app .ig-post .ig-stamp-card,:root:root:root:root:root:root body .app .ig-post .ig-stamp-card *:not(.stamp):not(.stamp *):not(.pill):not(.pill *):not(.ig-unlock.done):not(.ig-unlock.done *){color:var(--ig-ink,#16132b)!important}
 :root:root:root:root:root:root body .app .ig-post .ig-stamp-card small,:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .ig-tier-hint{color:var(--ig-mute,#6f6a86)!important;opacity:1}
 :root:root:root:root:root:root body .app .ig-post .ig-stamp-card .meter{background:rgba(94,53,177,.16)!important}
-:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .meter i{background:#ef4a33!important}
-:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp.on{background:#ef4a33!important;border-color:#ef4a33!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .meter i{background:#5e35b1!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp.on{background:#5e35b1!important;border-color:#5e35b1!important}
 :root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp.on span,:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp.on *{color:#fff!important}
-:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp:not(.on){border-color:rgba(94,53,177,.45)!important;color:#ef4a33!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .stamp:not(.on){border-color:rgba(94,53,177,.45)!important;color:#5e35b1!important}
 :root:root:root:root:root:root body .app .ig-post .ig-stamp-card .ig-unlock{background:var(--ig-bg,#fff)!important;box-shadow:0 1px 2px rgba(30,20,70,.06)}
-:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .ig-unlock svg{color:#ef4a33!important}
+:root:root:root:root:root:root body .app .ig-post .ig-stamp-card .ig-unlock svg{color:#5e35b1!important}
 :root:root:root:root:root:root body .app .ig-post .ig-stamp-card .pill{background:var(--ig-bg,#fff)!important;color:var(--ig-ink,#16132b)!important}
 
 /* ===== v3.39 finishing pass ===== */
@@ -68,7 +68,7 @@
   .app .tabs .scan-action .scan-label,.app .tabs .scan-label{margin-top:2px}
 }
 /* tonal secondary buttons everywhere (Edit profile etc.) */
-:root:root:root:root body .app .btn.ghost:not(.sm),:root:root:root:root body .app .btn.soft:not(.sm){background:color-mix(in srgb,#ef4a33 10%,transparent)!important;color:#ef4a33!important;border:0!important}
+:root:root:root:root body .app .btn.ghost:not(.sm),:root:root:root:root body .app .btn.soft:not(.sm){background:color-mix(in srgb,#5e35b1 10%,transparent)!important;color:#5e35b1!important;border:0!important}
 [data-theme=dark] .app .btn.ghost:not(.sm){color:var(--brand)!important}
 /* quick tiles: crisp white surface with hairline, not grey */
 :root:root:root:root:root body .app .tile{background:var(--ig-bg,#fff)!important;border:1px solid var(--ig-line,#e9e7f1)!important}
@@ -112,7 +112,7 @@
 .seg-chips{scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .seg-chips::-webkit-scrollbar{display:none}
 /* keyboard focus is always visible, mouse focus stays quiet */
-:root:root body .app :is(a,button,[role=button],[tabindex="0"]):focus-visible{outline:2px solid #ef4a33;outline-offset:2px;border-radius:12px}
+:root:root body .app :is(a,button,[role=button],[tabindex="0"]):focus-visible{outline:2px solid #5e35b1;outline-offset:2px;border-radius:12px}
 /* touch targets: icon buttons never smaller than 40px */
 :root:root body .app .iconbtn{min-width:40px;min-height:40px}
 /* long text never breaks cards */

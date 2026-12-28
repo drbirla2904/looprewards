@@ -30,6 +30,9 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.49.0 - Brand purple restored
+- Soft modern theme now uses the OFFLet purple (#5e35b1; light purple in Dark) as its accent; app icon, PWA colour and shop-content colour are purple again.
+
 ## v3.48.0 - Soft modern redesign (all roles)
 - New look: cool-grey canvas, white rounded cards with soft shadows, pastel KPI tints, Plus Jakarta Sans, coral accent. Compact list rows, segmented tab controls, filled form fields in grouped cards with a sticky primary button, tonal chips and status pills, new sheet/toast/bottom-bar styling. Light and Dark. Replaces the v3.43 Ledger layer (`ledger.css` -> `soft.css`); no markup or logic changes.
 
