@@ -30,6 +30,9 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.50.1 - Count badge fix
+- The unread count on the header bell (and footer tabs) is now a proper 19px badge, placed on the corner and never clipped; shows 1-9 and 9+.
+
 ## v3.50.0 - Bell count, footer alignment, no tap sound
 - The header bell count refreshes every 15 s, the moment the app comes to the front or the network returns, and the instant a push notification arrives (service worker tells the open app).
 - Footer icons sit in one fixed box, so Today/Home, Customers, Rewards, Offers and More share one centre line.

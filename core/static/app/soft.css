@@ -108,3 +108,9 @@
 :root:root:root body .tabs .nav .dot{top:2px!important;left:calc(50% + 4px)!important}
 :root:root:root body .tabs .scan-action{transform:none!important;padding-top:8px!important}
 :root:root:root body .tabs .scan-bubble{margin-top:-24px!important;margin-bottom:-2px!important;flex:none}
+/* count badges: big enough for 1-2 digits and never clipped by the button */
+:root:root:root body .app .top .iconbtn{position:relative!important;overflow:visible!important}
+:root:root:root body .app .top .iconbtn .dot,:root:root:root body .app .top .iconbtn #bellDot{position:absolute!important;top:-5px!important;right:-5px!important;left:auto!important;min-width:19px!important;height:19px!important;padding:0 5px!important;border-radius:999px!important;display:flex!important;align-items:center;justify-content:center;font:800 11px/1 var(--f-b)!important;color:#fff!important;background:var(--accent)!important;border:2px solid var(--paper)!important;box-sizing:border-box}
+:root:root:root body .app .top .iconbtn .dot[hidden]{display:none!important}
+:root:root:root body .tabs .nav .dot{min-width:18px!important;height:18px!important;padding:0 4px!important;border-radius:999px!important;display:flex!important;align-items:center;justify-content:center;font:800 10.5px/1 var(--f-b)!important;color:#fff!important;background:var(--accent)!important;border:2px solid var(--paper)!important;box-sizing:border-box;top:0!important;left:calc(50% + 2px)!important}
+:root:root:root body .app .top,:root:root:root body .app .top>*{overflow:visible!important}
