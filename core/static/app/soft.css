@@ -18,8 +18,8 @@
 :root:root:root body .app,:root:root:root body .app .main{background:transparent!important}
 /* type */
 :root:root:root body .app :is(h1,h2,h3,.section-t,.hd,.empty b,.num,.kpi .v){font-family:var(--f-d)!important;font-weight:800!important;letter-spacing:-.025em!important;color:var(--ink)!important}
-:root:root:root body .app h1{font-size:calc(27px*var(--font-scale,.8))!important;line-height:1.12!important}
-:root:root:root body .app h2,:root:root:root body .app .hd{font-size:calc(19px*var(--font-scale,.8))!important}
+:root:root:root body .app h1{font-size:max(24.3px,calc(27px*var(--font-scale,.8)))!important;line-height:1.12!important}
+:root:root:root body .app h2,:root:root:root body .app .hd{font-size:max(14px,calc(19px*var(--font-scale,.8)))!important}
 :root:root:root body .app :is(.muted,small,.small){color:var(--mute)!important}
 /* header and side */
 :root:root:root body .top{background:color-mix(in srgb,var(--paper) 90%,transparent)!important;border:0!important;box-shadow:0 1px 0 var(--rule),0 8px 24px -18px rgba(21,24,38,.3)!important;backdrop-filter:blur(14px)!important}
@@ -40,12 +40,12 @@
 :root:root:root body .app .kpis>*:nth-child(4n+2),:root:root:root body .app .kpi:nth-child(4n+2){background:var(--t-green)!important;box-shadow:none!important}
 :root:root:root body .app .kpis>*:nth-child(4n+3),:root:root:root body .app .kpi:nth-child(4n+3){background:var(--t-amber)!important;box-shadow:none!important}
 :root:root:root body .app .kpis>*:nth-child(4n+4),:root:root:root body .app .kpi:nth-child(4n+4){background:var(--t-violet)!important;box-shadow:none!important}
-:root:root:root body .app .kpi .l,:root:root:root body .app .kpi small{font-size:calc(12px*var(--font-scale,.8))!important;font-weight:600;color:var(--ink2)!important;text-transform:none!important;letter-spacing:0!important}
+:root:root:root body .app .kpi .l,:root:root:root body .app .kpi small{font-size:max(12px,calc(12px*var(--font-scale,.8)))!important;font-weight:600;color:var(--ink2)!important;text-transform:none!important;letter-spacing:0!important}
 :root:root:root body .app .tile{border-radius:20px!important}
 /* buttons */
 :root:root:root body .app .btn{min-height:46px;border-radius:var(--r-btn)!important;font-weight:700!important;letter-spacing:-.01em;border:0!important;background:var(--accent)!important;color:#fff!important;box-shadow:0 8px 18px -8px rgba(94,53,177,.6)!important;transition:transform .12s,box-shadow .12s}
 :root:root:root body .app .btn:active{transform:scale(.97)}
-:root:root:root body .app .btn.sm{min-height:38px;border-radius:12px!important;font-size:calc(13.5px*var(--font-scale,.8))}
+:root:root:root body .app .btn.sm{min-height:38px;border-radius:12px!important;font-size:max(12.5px,calc(13.5px*var(--font-scale,.8)))}
 :root:root:root body .app :is(.btn.ghost,.btn.line,.btn.outline,.btn.sec,.btn.secondary){background:var(--fill)!important;color:var(--ink)!important;box-shadow:none!important}
 :root:root:root body .app .btn.soft{background:var(--soft)!important;color:var(--accent)!important;box-shadow:none!important}
 :root:root:root body .app .btn.danger{background:#fde8e6!important;color:#c62828!important;box-shadow:none!important}
@@ -53,12 +53,12 @@
 :root:root:root body .app .btn[disabled],:root:root:root body .app .btn.is-busy{opacity:.55;box-shadow:none!important}
 /* forms: soft filled fields, grouped in cards, sticky save */
 :root:root:root body .app label.field{display:grid;gap:6px}
-:root:root:root body .app label.field>span,:root:root:root body .app .lbl{font-size:calc(13px*var(--font-scale,.8))!important;font-weight:700!important;color:var(--ink2)!important;text-transform:none!important;letter-spacing:0!important;font-family:var(--f-b)!important}
+:root:root:root body .app label.field>span,:root:root:root body .app .lbl{font-size:max(12.5px,calc(13px*var(--font-scale,.8)))!important;font-weight:700!important;color:var(--ink2)!important;text-transform:none!important;letter-spacing:0!important;font-family:var(--f-b)!important}
 :root:root:root body .app :is(input,select,textarea):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]){background:var(--fill)!important;border:2px solid transparent!important;border-radius:var(--r-in)!important;color:var(--ink)!important;min-height:48px;padding:0 14px;font-weight:500}
 :root:root:root body .app textarea{padding:12px 14px!important;min-height:96px}
 :root:root:root body .app :is(input,select,textarea):focus{background:var(--paper)!important;border-color:var(--accent)!important;box-shadow:var(--ui-ring)!important;outline:0}
 :root:root:root body .app ::placeholder{color:var(--mute);opacity:.8}
-:root:root:root body .app label:has(>input[type=checkbox]),:root:root:root body .app label:has(>input[type=radio]),:root:root:root body .app label.check{font-family:var(--f-b)!important;text-transform:none!important;letter-spacing:0!important;font-size:calc(15px*var(--font-scale,.8))!important;font-weight:600;color:var(--ink)!important}
+:root:root:root body .app label:has(>input[type=checkbox]),:root:root:root body .app label:has(>input[type=radio]),:root:root:root body .app label.check{font-family:var(--f-b)!important;text-transform:none!important;letter-spacing:0!important;font-size:max(14px,calc(15px*var(--font-scale,.8)))!important;font-weight:600;color:var(--ink)!important}
 :root:root:root body .app input[type=checkbox],:root:root:root body .app input[type=radio],:root:root:root body .app progress,:root:root:root body .app input[type=range]{accent-color:var(--accent)}
 :root:root:root body .app .err{background:#fde8e6;color:#b3261e!important;border-radius:12px;padding:10px 12px;font-weight:600}
 :root:root:root[data-theme=dark] body .app .err{background:#3b1f1f;color:#ff8a80!important}
@@ -71,7 +71,7 @@
 :root:root:root body .app .card.stack>.li,:root:root:root body .app .li-group>.li{border:0!important;border-radius:0!important;padding:8px 4px!important}
 :root:root:root body .app .card:has(>.li){padding:4px 10px!important}
 /* pills, chips, segmented */
-:root:root:root body .app .pill{border:0!important;border-radius:999px!important;background:var(--fill)!important;color:var(--ink2)!important;font-weight:700;font-size:calc(12px*var(--font-scale,.8));padding:4px 10px}
+:root:root:root body .app .pill{border:0!important;border-radius:999px!important;background:var(--fill)!important;color:var(--ink2)!important;font-weight:700;font-size:max(12px,calc(12px*var(--font-scale,.8)));padding:4px 10px}
 :root:root:root body .app .pill.green{background:var(--t-green)!important;color:#157a45!important}
 :root:root:root body .app .pill.gold,:root:root:root body .app .pill.warn{background:var(--t-amber)!important;color:#9a6200!important}
 :root:root:root body .app .pill.red,:root:root:root body .app .pill.danger{background:#fde8e6!important;color:#c62828!important}
@@ -84,12 +84,12 @@
 /* bottom bar */
 :root:root:root body .tabs{background:color-mix(in srgb,var(--paper) 94%,transparent)!important;border:0!important;box-shadow:0 -8px 28px -14px rgba(21,24,38,.28)!important;backdrop-filter:blur(14px)}
 :root:root:root body .tabs .nav{font-weight:700;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--mute)!important}
-:root:root:root body .tabs:has(.nav:nth-child(5)) .nav{font-size:calc(10.5px*var(--font-scale,.8))}
+:root:root:root body .tabs:has(.nav:nth-child(5)) .nav{font-size:max(11px,calc(10.5px*var(--font-scale,.8)))}
 :root:root:root body .tabs .nav[aria-current=page]{background:var(--soft)!important;color:var(--accent)!important;border-radius:16px}
 /* sheets, toasts, tables, misc */
 :root:root:root body :is(.modal,.sheet,dialog){background:var(--paper)!important;color:var(--ink)!important;border-radius:26px 26px 0 0!important;box-shadow:0 -20px 60px rgba(21,24,38,.25)!important}
 :root:root:root body .toast{background:var(--ink)!important;color:var(--paper)!important;border-radius:16px!important;font-weight:600}
-:root:root:root body .app table th{font-size:calc(12px*var(--font-scale,.8));font-weight:700;color:var(--mute);text-transform:none;letter-spacing:0}
+:root:root:root body .app table th{font-size:max(12px,calc(12px*var(--font-scale,.8)));font-weight:700;color:var(--mute);text-transform:none;letter-spacing:0}
 :root:root:root body .app :is(td,th){border-color:var(--rule)!important}
 :root:root:root body .app .skel{background:linear-gradient(90deg,var(--fill),var(--rule),var(--fill))!important;background-size:200% 100%;border-radius:12px}
 :root:root:root body .app .empty{border:0!important;background:transparent!important}
@@ -114,3 +114,59 @@
 :root:root:root body .app .top .iconbtn .dot[hidden]{display:none!important}
 :root:root:root body .tabs .nav .dot{min-width:18px!important;height:18px!important;padding:0 4px!important;border-radius:999px!important;display:flex!important;align-items:center;justify-content:center;font:800 10.5px/1 var(--f-b)!important;color:#fff!important;background:var(--accent)!important;border:2px solid var(--paper)!important;box-sizing:border-box;top:0!important;left:calc(50% + 2px)!important}
 :root:root:root body .app .top,:root:root:root body .app .top>*{overflow:visible!important}
+
+/* ===== v3.51 professional pass: type scale, numbers, forms, lists, tables, smooth scrolling ===== */
+:root:root:root body{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;line-height:1.45;font-feature-settings:"ss01" 1,"cv11" 1}
+:root:root:root:lang(hi) body,:root:root:root[lang=hi] body{line-height:1.6}
+/* numbers: aligned digits everywhere, bold and tight so counts read at a glance */
+:root:root:root body .app :is(.num,.kpi .v,.kpi b,.coin-big,.coin-delta,.counter,.big,.price,.amt,.stat b,.pill,.dot,.badge,.code-big,td,th,time){font-variant-numeric:tabular-nums lining-nums!important;font-feature-settings:"tnum" 1,"lnum" 1}
+:root:root:root body .app :is(.kpi .v,.kpi>b,.stat b,.counter,.big){font-size:max(27px,calc(30px*var(--font-scale,.8)))!important;line-height:1.05!important;font-weight:800!important;letter-spacing:-.03em!important}
+:root:root:root body .app .kpi{padding:14px 14px 12px!important;display:grid;gap:4px;align-content:start}
+:root:root:root body .app .kpi .l,:root:root:root body .app .kpi small{order:2}
+/* text scale: title 17 / body 15 / secondary 13 / caption 12 */
+:root:root:root body .app :is(p,.sub,.hint,.desc){font-size:max(14px,calc(15px*var(--font-scale,.8)));color:var(--ink2);text-wrap:pretty}
+:root:root:root body .app :is(.sub,.hint,.desc,small,.muted){font-size:max(12.5px,calc(13px*var(--font-scale,.8)))!important;color:var(--mute)!important;line-height:1.4}
+:root:root:root body .app :is(h1,h2,h3,.hd){text-wrap:balance}
+:root:root:root body .app h3{font-size:max(14px,calc(16.5px*var(--font-scale,.8)))!important}
+:root:root:root body .app :is(b,strong){font-weight:700}
+:root:root:root body .app time,:root:root:root body .app .when{color:var(--mute);font-size:max(12px,calc(12px*var(--font-scale,.8)))}
+/* forms: 16px fields (no iOS zoom on focus), even rhythm, clear help and error text */
+:root:root:root body .app :is(input,select,textarea){font-size:16px!important;font-family:var(--f-b)!important}
+:root:root:root body .app :is(.stack,form){display:grid;gap:14px}
+:root:root:root body .app :is(.card.stack,form.card){gap:14px}
+:root:root:root body .app label.field>:is(.hint,small){font-weight:500}
+:root:root:root body .app :is(input,select,textarea)[aria-invalid=true],:root:root:root body .app .field.bad :is(input,select,textarea){border-color:#d93025!important;background:#fff6f5!important}
+:root:root:root body .app :is(input[type=number],input[inputmode=numeric],input[inputmode=decimal],input[type=tel]){font-variant-numeric:tabular-nums;letter-spacing:.01em}
+:root:root:root body .app select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236a7090' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px!important}
+:root:root:root body .app input[type=checkbox],:root:root:root body .app input[type=radio]{width:22px;height:22px;flex:none}
+:root:root:root body .app input[type=file]{font-size:14px!important;padding:10px!important;border-radius:14px;background:var(--fill)}
+/* lists: press feedback, stable avatars, long text never breaks the row */
+:root:root:root body .app .li{transition:background .15s}
+:root:root:root body .app .li>:is(.grow,div){min-width:0}
+:root:root:root body .app .li :is(b,.t,.title,.sub){overflow:hidden;text-overflow:ellipsis}
+:root:root:root body .app :is(.tile,.card.tap,a.card,button.card){transition:transform .12s ease,box-shadow .12s ease}
+:root:root:root body .app :is(.tile,.card.tap,a.card,button.card):active{transform:scale(.98)}
+:root:root:root body .app :is(img,video){max-width:100%;height:auto}
+:root:root:root body .app :is(.avatar,.ig-ava,.ava){flex:none;aspect-ratio:1;object-fit:cover}
+/* tables: scroll sideways inside their own box on phones, sticky first column, quiet header */
+:root:root:root body .app table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;border:0!important;border-radius:var(--r-card)!important;background:var(--paper)!important;box-shadow:var(--shadow)}
+:root:root:root body .app table :is(th,td){padding:10px 12px;white-space:nowrap;text-align:left}
+:root:root:root body .app table th{background:var(--fill);position:sticky;top:0}
+:root:root:root body .app table :is(td,th):first-child{position:sticky;left:0;background:inherit;z-index:1}
+:root:root:root body .app table td:first-child{background:var(--paper)}
+:root:root:root body .app table :is(td,th):last-child{text-align:right}
+/* smooth scrolling and rendering on mid-range phones */
+:root:root:root html{scroll-behavior:smooth;overscroll-behavior-y:none}
+:root:root:root body .app :is(.ig-feed,.list,.li-group)>*{content-visibility:auto;contain-intrinsic-size:auto 96px}
+:root:root:root body .app :is(.chips,.seg,.stories,.rail,.carousel){overscroll-behavior-x:contain;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+:root:root:root body .app :is(.chips,.seg,.stories,.rail,.carousel)::-webkit-scrollbar{display:none}
+:root:root:root body .app :is(.chips,.stories,.rail,.carousel)>*{scroll-snap-align:start}
+@media(max-width:860px){
+  :root:root:root body .top,:root:root:root body .tabs{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:var(--paper)!important}
+  :root:root:root body #view{padding-bottom:calc(96px + env(safe-area-inset-bottom))!important}
+  :root:root:root body .app :is(.btn,.iconbtn,.li,.chip,.seg button,.nav){min-height:44px}
+}
+@media(hover:none){:root:root:root body .app :is(.btn,.tile,.li,.chip):hover{filter:none;transform:none}}
+@media(prefers-reduced-motion:reduce){:root:root:root html{scroll-behavior:auto}}
+
+:root:root:root body .app .top .iconbtn #bellDot[hidden],:root:root:root body .app .top .iconbtn .dot[hidden]{display:none!important}

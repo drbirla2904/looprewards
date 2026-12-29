@@ -30,6 +30,10 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.51.0 - Professional typography, numbers, forms, lists, tables
+- Numbers: tabular lining digits everywhere, bold 30px KPI counts with quiet labels. Text: clear scale (title/body/secondary/caption) with minimum readable sizes, balanced headings, Hindi line-height.
+- Forms: 16px fields (no zoom on iPhone focus), even spacing, custom select arrow, error state styling. Lists: press feedback, ellipsis for long text, off-screen rows are not rendered until needed (smoother scrolling). Tables: scroll sideways in their own card with a sticky first column. Phones: no blur effects on header/footer, 44px touch targets, momentum scrolling on chip rows, snap on carousels.
+
 ## v3.50.1 - Count badge fix
 - The unread count on the header bell (and footer tabs) is now a proper 19px badge, placed on the corner and never clipped; shows 1-9 and 9+.
 
