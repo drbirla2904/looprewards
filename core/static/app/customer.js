@@ -437,7 +437,7 @@
     const hr = new Date().getHours(), hello = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
     const name = (S.user && S.user.name) || '';
     const chaiOn = S.user && S.user.chai_enabled && !S.user.chai_suspended;
-    const tileItems = [...(chaiOn ? [['chai', 'Chai Invite', '#/chai']] : [['plus', 'Add shop', () => { code.focus(); code.scrollIntoView({ behavior: 'smooth', block: 'center' }); }]]), ['gift', 'My rewards', '#/rewards', w.total_rewards || null], ['cal', 'Bookings', '#/bookings'], ['bell', 'Alerts', FX.inbox, S.unread || null]];
+    const tileItems = [...(chaiOn ? [['chai', 'Chai Invite', '#/chai']] : [['mega', 'Local offers', '#/offers']]), ['gift', 'My rewards', '#/rewards', w.total_rewards || null], ['cal', 'Bookings', '#/bookings'], ['bell', 'Alerts', FX.inbox, S.unread || null]];
     const tiles = FX.tiles(tileItems);
     if (chaiOn) api('chai/invites/').then(list => {   // a number on the Chai tile when someone has invited you
       const n = (list || []).length, icon = tiles.querySelector('.tile .ti');

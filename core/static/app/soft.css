@@ -170,3 +170,64 @@
 @media(prefers-reduced-motion:reduce){:root:root:root html{scroll-behavior:auto}}
 
 :root:root:root body .app .top .iconbtn #bellDot[hidden],:root:root:root body .app .top .iconbtn .dot[hidden]{display:none!important}
+
+/* ===== v3.52 customer home: wallet cards, tidy shop row, quick actions ===== */
+:root:root:root body .app .customer-home{gap:18px!important}
+:root:root:root body .app .customer-home .ig-stories{display:flex!important;gap:14px!important;padding:2px 2px 4px!important;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -2px!important}
+:root:root:root body .app .customer-home .ig-stories::-webkit-scrollbar{display:none}
+:root:root:root body .app .customer-home .ig-story{width:64px!important;scroll-snap-align:start;gap:6px!important}
+:root:root:root body .app .customer-home .ig-story .ig-ring{width:60px!important;height:60px!important;padding:2.5px!important}
+:root:root:root body .app .customer-home .ig-story-name{font-size:max(11.5px,calc(12px*var(--font-scale,.8)))!important;font-weight:600!important;color:var(--sub,#5b6075)!important}
+:root:root:root body .app .customer-home .hero-me{display:grid!important;gap:14px!important;padding:0!important}
+:root:root:root body .app .customer-home .hero-me h1{font-size:max(21px,calc(26px*var(--font-scale,.8)))!important;font-weight:800!important;letter-spacing:-.02em;line-height:1.15!important;margin:0!important}
+:root:root:root body .app .customer-home .hero-me .tiles{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:10px!important}
+:root:root:root body .app .customer-home .hero-me .tile{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:8px!important;min-height:84px;padding:12px 4px!important;border:1px solid var(--line,#e7e9f3)!important;box-shadow:none!important;border-radius:18px!important;background:var(--paper)!important}
+:root:root:root body .app .customer-home .hero-me .tile:active{transform:scale(.97)!important}
+:root:root:root body .app .customer-home .hero-me .tile .ti{width:38px!important;height:38px!important;border-radius:12px!important;display:grid!important;place-items:center;position:relative}
+:root:root:root body .app .customer-home .hero-me .tile .ti svg{width:20px!important;height:20px!important}
+:root:root:root body .app .customer-home .hero-me .tile:nth-child(1) .ti{background:#efe9fb!important}
+:root:root:root body .app .customer-home .hero-me .tile:nth-child(2) .ti{background:#fde8ee!important}
+:root:root:root body .app .customer-home .hero-me .tile:nth-child(3) .ti{background:#e2f4f6!important}
+:root:root:root body .app .customer-home .hero-me .tile:nth-child(4) .ti{background:#fff1da!important}
+:root:root:root body .app .customer-home .hero-me .tile:nth-child(1) .ti svg{stroke:#5e35b1!important}
+:root:root:root body .app .customer-home .hero-me .tile:nth-child(2) .ti svg{stroke:#d81b60!important}
+:root:root:root body .app .customer-home .hero-me .tile:nth-child(3) .ti svg{stroke:#00838f!important}
+:root:root:root body .app .customer-home .hero-me .tile:nth-child(4) .ti svg{stroke:#ef6c00!important}
+:root:root:root body .app .customer-home .hero-me .tile>span:not(.ti),:root:root:root body .app .customer-home .hero-me .tile b{font-size:max(11.5px,calc(13px*var(--font-scale,.8)))!important;font-weight:700!important;line-height:1.2;text-align:center}
+:root:root:root body .app .customer-home .hero-me .tile .ti .dot{position:absolute!important;top:-6px!important;right:-8px!important;min-width:19px;height:19px;padding:0 5px;border-radius:99px;font-size:11px!important;line-height:19px;border:2px solid var(--paper)!important}
+:root:root:root body .app .customer-home .section-t{font-size:max(15px,calc(18px*var(--font-scale,.8)))!important;font-weight:800!important;margin:4px 0 -4px!important}
+/* shop wallet card */
+:root:root:root body .app .customer-home .ig-feed{display:grid!important;gap:14px!important}
+:root:root:root body .app .customer-home .shopcard.ig-post{border:1px solid var(--line,#e7e9f3)!important;border-radius:22px!important;box-shadow:0 6px 22px rgba(40,30,90,.07)!important;background:var(--paper)!important;overflow:hidden;padding:0!important}
+:root:root:root body .app .customer-home .ig-post-head{padding:14px 16px 10px!important;gap:12px!important;align-items:center}
+:root:root:root body .app .customer-home .ig-post-who b{font-size:max(15px,calc(17px*var(--font-scale,.8)))!important;font-weight:800!important}
+:root:root:root body .app .customer-home .ig-post-head>.pill,:root:root:root body .app .customer-home .ig-post-head>span.pill{flex:none;margin:0!important}
+:root:root:root body .app .customer-home .ig-post-media{border:0!important;border-radius:0!important;padding:0 14px 12px!important}
+:root:root:root body .app .customer-home .ig-stamp-card{aspect-ratio:auto!important;border-radius:16px!important;padding:14px!important;gap:12px!important;background:#f5f2fc!important;border:1px solid #e8e0f7!important}
+:root:root:root body .app .customer-home .ig-stamp-card>small{font-weight:700;color:#4a2a8c!important;font-size:max(12px,calc(14px*var(--font-scale,.8)))!important}
+:root:root:root body .app .customer-home .ig-spend-row{font-weight:700;font-variant-numeric:tabular-nums}
+:root:root:root body .app .customer-home .ig-unlock{background:var(--paper)!important;border-radius:14px!important;padding:10px 12px!important;border:1px solid #e8e0f7!important}
+:root:root:root body .app .customer-home .ig-unlock>span b{font-size:max(13.5px,calc(15px*var(--font-scale,.8)))!important;font-weight:800}
+:root:root:root body .app .customer-home .ig-ready{display:inline-flex;align-self:flex-start;background:#e7f6ec!important;color:#1b7a3d!important;padding:5px 11px;border-radius:99px;font-size:max(12px,calc(13px*var(--font-scale,.8)))!important}
+:root:root:root body .app .customer-home .ig-chips{display:flex;flex-wrap:wrap;gap:6px}
+:root:root:root body .app .customer-home .ig-actions{display:grid!important;grid-template-columns:repeat(3,1fr);gap:0!important;margin:0!important;padding:0!important;border-top:1px solid var(--line,#eceef6)}
+:root:root:root body .app .customer-home .ig-act{width:auto!important;height:46px!important;border-radius:0!important;color:var(--sub,#5b6075)!important}
+:root:root:root body .app .customer-home .ig-act+.ig-act{border-left:1px solid var(--line,#eceef6)}
+:root:root:root body .app .customer-home .ig-act:active{background:var(--soft,#efe9fb)!important;color:var(--accent,#5e35b1)!important}
+:root:root:root body .app .customer-home .ig-act svg{width:21px!important;height:21px!important}
+:root:root:root body .app .customer-home .shopcard.ready{border-color:#cdbdf0!important}
+/* dark */
+:root:root:root[data-theme=dark] body .app .customer-home .hero-me .tile .ti{background:#2a2540!important}
+:root:root:root[data-theme=dark] body .app .customer-home .hero-me .tile .ti svg{stroke:#c9b6ff!important}
+:root:root:root[data-theme=dark] body .app .customer-home .ig-stamp-card{background:#241f38!important;border-color:#3a3259!important}
+:root:root:root[data-theme=dark] body .app .customer-home .ig-stamp-card>small{color:#c9b6ff!important}
+:root:root:root[data-theme=dark] body .app .customer-home .ig-unlock{border-color:#3a3259!important}
+:root:root:root[data-theme=dark] body .app .customer-home .ig-ready{background:#143826!important;color:#7be0a3!important}
+/* v3.52 discover search + bottom cards */
+:root:root:root body .app .customer-home .ig-explore>.row{display:flex!important;align-items:center;justify-content:space-between;gap:10px;flex-wrap:nowrap}
+:root:root:root body .app .customer-home .ig-explore .btn{white-space:nowrap;flex:none;min-height:40px;padding:0 14px}
+:root:root:root body .app .customer-home .ig-search{display:grid!important;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;padding:6px 12px!important;border-radius:16px!important;background:var(--fill,#eceef6)!important}
+:root:root:root body .app .customer-home .ig-search select{grid-column:1/-1;max-width:none!important;width:100%;border-top:1px solid var(--line,#dfe2ee)!important;border-radius:0!important;font-size:16px!important;padding:8px 4px!important;color:var(--ink)!important}
+:root:root:root body .app .customer-home .card.stack .row .btn{white-space:nowrap;flex:none}
+:root:root:root body .app .customer-home .card.stack>.btn.block,:root:root:root body .app .customer-home .card.stack>button.btn{position:static!important;transform:none!important;margin:0!important;width:100%}
+:root:root:root body .app .customer-home .card.stack>div{display:grid;gap:6px}
