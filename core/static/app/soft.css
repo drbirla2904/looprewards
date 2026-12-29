@@ -251,3 +251,32 @@
 :root:root:root body .app .section-t{font-size:max(15px,calc(18px*var(--font-scale,.8)))!important;font-weight:800!important;margin:4px 0 -4px!important}
 :root:root:root[data-theme=dark] body .app .tiles .tile .ti{background:#2a2540!important}
 :root:root:root[data-theme=dark] body .app .tiles .tile .ti svg{stroke:#c9b6ff!important}
+
+/* ===== v3.53 Local offers: full-screen Instagram-style reel, no heading gap ===== */
+:root:root:root body #view:has(.local-offers-template){padding:0!important}
+:root:root:root body .app .local-offers-template{position:relative;width:100%!important;max-width:470px!important;margin:0 auto!important;padding:0!important}
+:root:root:root body .app .local-offers-heading{position:absolute;top:10px;right:10px;z-index:7;margin:0!important;gap:8px}
+:root:root:root body .app .local-offers-heading>div:first-child{display:none!important}
+:root:root:root body .app .local-offers-heading .iconbtn{width:36px!important;height:36px!important;min-width:36px!important;border:0!important;border-radius:50%!important;background:rgba(17,17,28,.45)!important;color:#fff!important;font-size:15px;box-shadow:none!important}
+:root:root:root body .app .local-offers-template .offer-chips{position:absolute;top:10px;left:10px;right:98px;z-index:7;display:flex!important;gap:6px!important;margin:0!important;padding:0!important;overflow-x:auto;scrollbar-width:none;background:none!important}
+:root:root:root body .app .local-offers-template .offer-chips::-webkit-scrollbar{display:none}
+:root:root:root body .app .local-offers-template .offer-chips button{flex:none;min-height:34px!important;padding:0 13px!important;border:0!important;border-radius:99px!important;background:rgba(17,17,28,.45)!important;color:#fff!important;font-size:12.5px!important;font-weight:700!important;box-shadow:none!important}
+:root:root:root body .app .local-offers-template .offer-chips button[aria-selected=true]{background:#fff!important;color:#17172b!important}
+:root:root:root body .app .local-offers-template .local-offers-feed,:root:root:root body .app .offer-chips+.local-offers-feed{height:calc(100dvh - 58px - var(--tabs) - env(safe-area-inset-bottom))!important;min-height:420px;border-radius:0!important}
+:root:root:root body .app .local-offers-template .local-offer-card{border-radius:0!important}
+:root:root:root body .app .local-offers-template .local-offer-overlay{background:linear-gradient(180deg,rgba(0,0,0,.45) 0,transparent 22%,transparent 52%,rgba(0,0,0,.82) 100%)!important}
+@media (min-width:760px){:root:root:root body #view:has(.local-offers-template){padding:16px!important}:root:root:root body .app .local-offers-template .local-offers-feed{height:calc(100dvh - 120px)!important;border-radius:18px!important}}
+:root:root:root body .app .local-offer-card :is(h2,h3,b,p,small,span,s):not(.local-offer-badge):not(.save-chip){color:#fff!important}
+/* v3.53 tighter spacing on phones */
+@media (max-width:760px){
+:root:root:root body .app #view{padding:10px 12px calc(92px + env(safe-area-inset-bottom))!important}
+:root:root:root body #view:has(.local-offers-template){padding:0!important}
+:root:root:root body .app #view .stack{gap:10px!important}
+:root:root:root body .app #view .stack.l{gap:14px!important}
+:root:root:root body .app #view :is(.card,.state-card){padding:14px!important;border-radius:18px!important}
+:root:root:root body .app #view h1{margin:2px 0 6px!important}
+:root:root:root body .app #view .section-t{margin:2px 0 -2px!important}
+:root:root:root body .app #view .li{padding:10px 12px!important}
+:root:root:root body .app .customer-home{gap:12px!important}
+:root:root:root body .app .customer-home .hero-me .tile{min-height:76px;padding:10px 4px!important}
+}

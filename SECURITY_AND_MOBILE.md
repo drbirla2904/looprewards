@@ -30,6 +30,10 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.54.0 - Reel-style Local offers, tighter spacing
+- Local offers is a full-screen snap-scrolling feed directly under the header: no title, filter chips and saved/refresh buttons float over the media. Text on media always white.
+- Phones: smaller page padding, card padding and gaps on every screen.
+
 ## v3.53.0 - One style on every page
 - The colour-coded tile and section-title style from the customer home now applies to owner, staff and vendor pages too. Fixed the notification bell sometimes showing a stray 0.
 
