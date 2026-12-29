@@ -941,7 +941,7 @@
     const main = items.slice(0, items.length > 5 ? 4 : 5), rest = items.length > 5 ? items.slice(4) : [];
     tabs.replaceChildren(...main.map(i => navLink(i)));
     if (rest.length) tabs.appendChild(h('a.nav', { href: '#/account', 'aria-current': rest.some(i => i[0] === curPath()) ? 'page' : null }, ico('more'), t('More')));
-    const bell = $('#bellDot'); if (bell) { bell.textContent = S.unread > 9 ? '9+' : S.unread; bell.hidden = !S.unread; }
+    const bell = $('#bellDot'); if (bell) { const un = Number(S.unread) || 0; bell.textContent = un > 9 ? '9+' : un; bell.hidden = !un; }
     const notificationButton = $('#notificationToggle');
     if (notificationButton) {
       const label = S.unread ? t('Notifications: {n} unread', { n: S.unread }) : t('Notifications');

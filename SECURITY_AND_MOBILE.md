@@ -30,6 +30,9 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.53.0 - One style on every page
+- The colour-coded tile and section-title style from the customer home now applies to owner, staff and vendor pages too. Fixed the notification bell sometimes showing a stray 0.
+
 ## v3.52.0 - Customer home redesign
 - Wallet-style shop cards (header, stamp/progress panel, reward row, three action buttons), tidy shop row, 4 quick actions with colour-coded icons and count badges (the duplicate Add shop tile became Local offers), cleaner Discover search and bottom cards. Light and dark.
 
