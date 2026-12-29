@@ -30,6 +30,9 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.55.0 - Local offers as compact post cards
+- Local offers is no longer full screen: square post cards with rounded corners, light filter chips and saved/refresh buttons in one row above, fewer details on each card (shop, distance, badge, item, price; rating and directions live on the shop page).
+
 ## v3.54.0 - Reel-style Local offers, tighter spacing
 - Local offers is a full-screen snap-scrolling feed directly under the header: no title, filter chips and saved/refresh buttons float over the media. Text on media always white.
 - Phones: smaller page padding, card padding and gaps on every screen.
