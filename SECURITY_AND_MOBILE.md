@@ -30,6 +30,9 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.56.0 - Settings, billing and Quick Sell polish
+- On/off switches sit in tidy rows (label left, switch right) in brand purple. Billing: stronger plan card with highlighted yearly plan, larger price, cleaner feature list, slimmer progress bar. Quick Sell: shorter photo box so the form fits on screen.
+
 ## v3.55.0 - Local offers as compact post cards
 - Local offers is no longer full screen: square post cards with rounded corners, light filter chips and saved/refresh buttons in one row above, fewer details on each card (shop, distance, badge, item, price; rating and directions live on the shop page).
 

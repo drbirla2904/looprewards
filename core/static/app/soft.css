@@ -309,3 +309,19 @@
 :root:root:root body .app .local-offers-template .local-offer-side svg{width:20px!important;height:20px!important}
 :root:root:root body .app .local-offers-template .local-offer-side .ig-like span{position:absolute;bottom:-15px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 3px #000}
 :root:root:root body .app .local-offers-template .local-offer-side{gap:18px!important}
+
+/* ===== v3.56 switches as rows, billing status, smaller photo box ===== */
+:root:root:root body .app label.field:has(>input[type=checkbox]){display:flex!important;flex-direction:row-reverse;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:0;background:var(--fill,#f1f2f9);border-radius:14px}
+:root:root:root body .app label.field:has(>input[type=checkbox])>span{font-weight:700;color:var(--ink)}
+:root:root:root body .app label.field:has(>input[type=checkbox])>small{display:none}
+:root:root:root body .app .g2:has(input[type=checkbox]){grid-template-columns:1fr!important;gap:8px!important}
+:root:root:root body .app input[type=checkbox]:checked{background:var(--accent,#5e35b1)!important}
+:root:root:root body .app .post-drop{min-height:0!important;height:150px!important;aspect-ratio:auto!important;border-radius:16px!important}
+:root:root:root body .app .post-drop.has{height:auto!important;aspect-ratio:1/1!important}
+:root:root:root body .app .state-card .pill,:root:root:root body .app .plan-state .pill{margin-top:6px}
+:root:root:root body .app .card:has(>.bar) .bar,:root:root:root body .app .bar{height:8px;border-radius:99px;background:var(--fill,#e9eaf3);overflow:hidden}
+:root:root:root body .app .plan{border-radius:20px!important;padding:18px!important}
+:root:root:root body .app .plan .price{font-size:max(28px,calc(34px*var(--font-scale,.8)))!important;font-weight:800!important;font-variant-numeric:tabular-nums}
+:root:root:root body .app .plan ul{display:grid;gap:8px;margin:12px 0!important;padding:0!important;list-style:none}
+:root:root:root body .app .plan li{padding-left:0}
+:root:root:root body .app .plan.best{border:2px solid var(--accent,#5e35b1)!important;box-shadow:0 8px 26px rgba(94,53,177,.14)!important}
