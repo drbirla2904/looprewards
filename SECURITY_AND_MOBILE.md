@@ -30,6 +30,9 @@
 `core/tests_hardening.py` covers the above (plus push and expiry). Run: `python manage.py test core`.
 Static assets were version-bumped to 2.8.0 so installed apps refresh.
 
+## v3.57.0 - Design-system pass
+- One button system (sizes, press, disabled, keyboard focus ring), one heading scale (h1/h2/h3), rewards tabs as a scrolling segmented control, no-wrap labels, readable My rewards banner.
+
 ## v3.56.0 - Settings, billing and Quick Sell polish
 - On/off switches sit in tidy rows (label left, switch right) in brand purple. Billing: stronger plan card with highlighted yearly plan, larger price, cleaner feature list, slimmer progress bar. Quick Sell: shorter photo box so the form fits on screen.
 

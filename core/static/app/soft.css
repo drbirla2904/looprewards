@@ -325,3 +325,40 @@
 :root:root:root body .app .plan ul{display:grid;gap:8px;margin:12px 0!important;padding:0!important;list-style:none}
 :root:root:root body .app .plan li{padding-left:0}
 :root:root:root body .app .plan.best{border:2px solid var(--accent,#5e35b1)!important;box-shadow:0 8px 26px rgba(94,53,177,.14)!important}
+
+/* ===== v3.57 design-system pass: found on real-data screenshots ===== */
+/* owner rewards header: flat, no eyebrow, tabs scroll as segmented rail */
+:root:root:root body .app .reward-subhead,:root:root:root body .app .reward-home-head{background:none!important;box-shadow:none!important;border:0!important;padding:0!important;gap:12px!important}
+:root:root:root body .app .reward-subhead>div:first-child>small,:root:root:root body .app .reward-home-head>div:first-child>small{display:none}
+:root:root:root body .app .reward-tabs{display:flex!important;gap:4px;padding:4px;background:var(--fill,#eceef6);border-radius:14px;overflow-x:auto;scrollbar-width:none}
+:root:root:root body .app .reward-tabs::-webkit-scrollbar{display:none}
+:root:root:root body .app .reward-tabs button{flex:1 0 auto;min-height:38px;border:0!important;border-radius:11px!important;background:transparent!important;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;white-space:nowrap;color:var(--sub,#5b6075)!important;box-shadow:none!important}
+:root:root:root body .app .reward-tabs button[aria-selected=true]{background:var(--paper,#fff)!important;color:var(--accent,#5e35b1)!important;box-shadow:0 1px 4px rgba(40,30,90,.12)!important}
+:root:root:root body .app .reward-tabs button b{font-size:max(12.5px,calc(14px*var(--font-scale,.8)))}
+/* labels next to inputs must not wrap */
+:root:root:root body .app label.row.s.small{flex-wrap:nowrap;white-space:nowrap;align-items:center}
+:root:root:root body .app label.row.s.small input{flex:1;min-width:0}
+/* customer My rewards banner: readable subtitle */
+:root:root:root body .app .rw-hero-txt small{color:rgba(255,255,255,.88)!important;opacity:1!important;font-weight:600}
+:root:root:root body .app .rw-hero{border-radius:20px!important;padding:16px!important}
+/* owner offer cards: shorter media */
+:root:root:root body .app .offer-media,:root:root:root body .app .co-offer>.media,:root:root:root body .app .co-img{max-height:150px!important;min-height:0!important}
+/* search + sort row on customer list: full-width search, sort beside */
+:root:root:root body .app #view input[type=search],:root:root:root body .app #view input[placeholder*=Search]{min-width:0}
+@media (max-width:760px){
+:root:root:root body .app .cust-tools,:root:root:root body .app .toolbar{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important}
+}
+/* unified button system */
+:root:root:root body .app .btn{border-radius:14px!important;font-weight:700!important;letter-spacing:0;min-height:44px;transition:transform .12s,background .15s,box-shadow .15s}
+:root:root:root body .app .btn:active{transform:scale(.98)}
+:root:root:root body .app .btn.sm{min-height:38px!important;border-radius:12px!important;padding:0 14px!important}
+:root:root:root body .app .btn.lg{min-height:52px!important;border-radius:16px!important}
+:root:root:root body .app .btn[disabled],:root:root:root body .app .btn:disabled{opacity:.5;cursor:not-allowed}
+:root:root:root body .app .btn:focus-visible,:root:root:root body .app a:focus-visible,:root:root:root body .app button:focus-visible{outline:2px solid var(--accent,#5e35b1)!important;outline-offset:2px}
+/* unified icon size + stroke */
+:root:root:root body .app svg.ico,:root:root:root body .app .ico svg{stroke-linecap:round;stroke-linejoin:round}
+/* headings scale */
+:root:root:root body .app #view h1{font-size:max(22px,calc(28px*var(--font-scale,.8)))!important;font-weight:800!important;letter-spacing:-.02em;line-height:1.15!important}
+:root:root:root body .app #view h2{font-size:max(17px,calc(20px*var(--font-scale,.8)))!important;font-weight:800!important;letter-spacing:-.01em}
+:root:root:root body .app #view h3{font-size:max(15px,calc(17px*var(--font-scale,.8)))!important;font-weight:700!important}
+:root:root:root body .app #view p.muted,:root:root:root body .app #view .muted{color:var(--sub,#5b6075)}
